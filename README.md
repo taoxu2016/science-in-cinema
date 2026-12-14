@@ -29,6 +29,16 @@ move, caption and label re-times itself.
 
 Fonts: DM Sans and Crimson Text must be installed on the render machine (or swap in local `.woff2`).
 
+## Media policy
+
+Audio and video are never committed (`.gitignore`), and neither are real photographs.
+A fresh clone therefore has no narration and no portraits, and still works:
+
+- `npm run assets` creates the placeholder portraits and the two stand-in media files (ambient bed, test clip).
+- `public/pilot/words.json` (word timings) is in git, so the film is timed correctly without the audio.
+- Put the narration at `public/pilot/narration.mp3` to hear it in Studio and get it in the joined file;
+  without it the join step reports what it found and writes a silent or ambient-only picture.
+
 ## Render cost (2 CPU cores, no GPU, 1080p, 30 fps)
 
 | Look | Per frame | 73 s pilot |

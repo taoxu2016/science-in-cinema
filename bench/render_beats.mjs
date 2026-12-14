@@ -15,7 +15,7 @@ const dir = path.join(ROOT, 'out', `${id}_${scale}`);
 fs.mkdirSync(dir, {recursive: true});
 const chrome = process.env.SIC_CHROME ?? (fs.existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined);
 const opts = {...(chrome ? {browserExecutable: chrome, chromeMode: 'chrome-for-testing'} : {}), chromiumOptions: {gl: process.env.SIC_GL ?? 'swangle'}};
-const inputProps = {audio: false};
+const inputProps = {audio: false};   // beats are rendered silent; sound is added once at the join
 const {serveUrl} = await getBundle();
 const composition = await selectComposition({serveUrl, id, inputProps, ...opts});
 const beats = composition.props.beats;
@@ -28,9 +28,21 @@ if (a === 'join') {
   fs.writeFileSync(list, beats.map((_, i) => `file '${file(i)}'`).join('\n'));
   const silent = path.join(dir, 'picture.mp4');
   execFileSync('ffmpeg', ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', silent]);
+  // Sound is whatever media is present locally: narration and ambient bed are not in git.
   const pub = path.join(ROOT, 'public');
-  execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', silent, '-i', path.join(pub, composition.props.narration), '-stream_loop', '-1', '-i', path.join(pub, 'audio/ambient.wav'),
-    '-filter_complex', '[2:a]volume=0.35[bed];[1:a][bed]amix=inputs=2:duration=first:normalize=0,apad[a]', '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-t', String(composition.durationInFrames / composition.fps), b]);
+  const narration = composition.props.narration && path.join(pub, composition.props.narration);
+  const ambient = composition.props.ambient && path.join(pub, composition.props.ambient);
+  const dur = String(composition.durationInFrames / composition.fps);
+  const tail = ['-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-t', dur, b];
+  if (narration && ambient) {
+    execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', silent, '-i', narration, '-stream_loop', '-1', '-i', ambient,
+      '-filter_complex', '[2:a]volume=0.35[bed];[1:a][bed]amix=inputs=2:duration=first:normalize=0,apad[a]', ...tail]);
+  } else if (narration || ambient) {
+    execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', silent, ...(ambient ? ['-stream_loop', '-1'] : []), '-i', narration || ambient, '-filter_complex', '[1:a]apad[a]', ...tail]);
+  } else {
+    fs.copyFileSync(silent, b);
+  }
+  console.log('sound:', [narration && 'narration', ambient && 'ambient'].filter(Boolean).join(' + ') || 'none found (silent picture)');
   console.log('joined', beats.length, 'beats ->', b);
 } else {
   for (let i = Number(a); i <= Number(b); i++) {

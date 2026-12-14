@@ -20,7 +20,8 @@ export type EpisodeProps = {
   beats: Beat[];
   post: PostMode | 'auto'; // none | cheap (baked glow + CSS vignette) | bloom | full (DOF + bloom) | auto (DOF only around lock beats)
   startYear?: number;
-  narration?: string;      // public/ path of the narration track
+  narration?: string;      // public/ path of the narration track (kept outside git; optional)
+  ambient?: string;        // public/ path of the ambient bed (generated; optional)
   hud: boolean;
   heroClip: boolean;
   audio: boolean;
@@ -34,7 +35,7 @@ export type EpisodeProps = {
 
 const WINDOW_AHEAD = 44, WINDOW_BEHIND = 9;   // world units; beyond this the fog has eaten the card anyway
 
-export const Episode: React.FC<EpisodeProps> = ({beats, post: postProp, hud, heroClip, audio, stress, dofScale, bakedSet, startYear, narration, msaa = 0, bloom = 0.9, realAssets}) => {
+export const Episode: React.FC<EpisodeProps> = ({beats, post: postProp, hud, heroClip, audio, stress, dofScale, bakedSet, startYear, narration, ambient, msaa = 0, bloom = 0.9, realAssets}) => {
   const frame = useCurrentFrame();
   const {width, height} = useVideoConfig();
   const cards = useMemo(() => layoutCards(LAUREATES), []);
@@ -84,7 +85,7 @@ export const Episode: React.FC<EpisodeProps> = ({beats, post: postProp, hud, her
       </ThreeCanvas>
       <WorldLabels pose={pose} labels={labels} occluders={visible.map((c) => cardOccluder(c, partOf(c)))} />
       {hud ? <HudOverlay pose={pose} accent={era.accent} eraLabel={era.label} vignette={post === 'cheap'} /> : null}
-      {audio ? <Audio src={staticFile('audio/ambient.wav')} volume={narration ? 0.35 : 1} loop /> : null}
+      {audio && ambient ? <Audio src={staticFile(ambient)} volume={narration ? 0.35 : 1} loop /> : null}
       {audio && narration ? <Audio src={staticFile(narration)} /> : null}
     </AbsoluteFill>
   );

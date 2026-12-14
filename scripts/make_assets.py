@@ -1,11 +1,14 @@
-"""Generates PLACEHOLDER assets for the render benchmark (no real archival media).
-Unique file per card so texture decode/upload cost is realistic."""
-import json, math, random, sys
+"""Generates everything that is NOT kept in git: placeholder portraits (one unique file per card),
+the glow sprite, stand-in benchmark timings, and the two stand-in media files the benchmark
+uses (ambient bed, test clip). Safe to re-run. Needs pillow, numpy and, for the media, ffmpeg."""
+import json, math, os, random, shutil, subprocess, sys
 from PIL import Image, ImageDraw, ImageFilter
 import numpy as np
 
 out = sys.argv[1]
 N = int(sys.argv[2])
+for d in ('plates', 'cutouts', 'rims', 'vo', 'audio', 'hero'):      # git does not store empty folders
+    os.makedirs(f'{out}/{d}', exist_ok=True)
 rng = random.Random(7)
 
 def plate(i):
@@ -85,4 +88,15 @@ for (t0, text), t1 in zip(script, ends):
     for k, wd in enumerate(ws):
         words.append({"word": wd, "start": round(t0 + k * dur, 3), "end": round(t0 + (k + 0.86) * dur, 3)})
 json.dump({"language": "en", "duration": 10.0, "words": words}, open(f"{out}/vo/words.json", "w"), indent=1)
-print("assets ok", N)
+# Stand-in media (ignored by git as audio/video). Skipped quietly if ffmpeg is not installed.
+made = []
+if shutil.which('ffmpeg'):
+    jobs = {
+        f'{out}/audio/ambient.wav': ['-f', 'lavfi', '-i', 'anoisesrc=d=10:c=brown:r=48000:a=0.25,lowpass=f=180,afade=t=in:d=1,afade=t=out:st=9:d=1', '-ac', '2'],
+        f'{out}/hero/clip.mp4': ['-f', 'lavfi', '-i', 'mandelbrot=s=1920x1080:rate=30:maxiter=90:start_scale=2.2:end_scale=0.4,format=gray,eq=brightness=-0.36:contrast=1.7,gblur=sigma=3,format=gbrp,colorchannelmixer=rr=0.25:gg=0.75:bb=1.0',
+                                 '-t', '10', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-g', '30'],
+    }
+    for path, args in jobs.items():
+        if not os.path.exists(path):
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', *args, path], check=True); made.append(os.path.basename(path))
+print("assets ok", N, "portraits;", "media made:", ", ".join(made) or "none (already present or no ffmpeg)")
