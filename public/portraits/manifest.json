@@ -1,0 +1,23 @@
+{
+ "Charles W. Bachman": {
+  "slug": "bachman",
+  "dir": "portraits",
+  "aspect": 0.6558,
+  "cleared": true,
+  "source": "784x1200 px; Wikimedia Commons, File:Charles_Bachman_2012.jpg"
+ },
+ "Michael Stonebraker": {
+  "slug": "stonebraker",
+  "dir": "portraits",
+  "aspect": 1.1799,
+  "cleared": true,
+  "source": "2576x1712 px; Wikimedia Commons, File:Michael_Stonebraker_1.jpg"
+ },
+ "Jim Gray": {
+  "slug": "gray",
+  "dir": "portraits",
+  "aspect": 0.8161,
+  "cleared": true,
+  "source": "642x917 px; Wikimedia Commons, File:Jim_Gray_Computing_in_the_21st_Century_2006.jpg"
+ }
+}

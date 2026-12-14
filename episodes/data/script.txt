@@ -1,0 +1,87 @@
+You tap a card. A second later, a bank you have never visited agrees that the money is yours to spend.
+
+<break time="0.8s" />
+
+Somewhere, a machine found one fact among billions. It is worth asking how it knew where to look.
+
+<break time="1.0s" />
+
+Four winners of the Turing Award spent their careers on that question. They did not all agree on the answer.
+
+<break time="0.8s" />
+
+Start in the early nineteen-sixties, at General Electric. Data is moving from reels of tape onto spinning disks, and nobody is sure how to organize it.
+
+Charles Bachman builds a system that links one record to the next, like rooms joined by doors. To answer a question, a programmer walks the route: this customer, through this door, to that order, and on to that part.
+
+<break time="0.6s" />
+
+Bachman has a name for the person doing the walking. The programmer as navigator.
+
+<break time="0.6s" />
+
+It works. In 1973 it earns him the Turing Award.
+
+But every question needs its own hand-written route. And when someone rearranges the rooms, the old routes lead nowhere.
+
+<break time="1.2s" />
+
+Three years before that award, at an IBM laboratory in California, Edgar Codd publishes a paper with a strange suggestion.
+
+Stop navigating.
+
+<break time="0.6s" />
+
+Put the facts in plain tables. Let a shared value, a customer number, an order number, be the only link between them. Then say what you want, and leave the route to the machine.
+
+<break time="0.8s" />
+
+In May of 1974, the two ideas meet at a workshop in Ann Arbor, Michigan. Codd and his colleague Chris Date argue for tables. Bachman leads the case for the map.
+
+The case against Codd is simple, and it is not foolish. A machine choosing its own route will never be as quick as an expert who knows the way.
+
+<break time="1.0s" />
+
+So the claim is put to the test. At IBM, a team builds a system called System R. Donald Chamberlin and Raymond Boyce give it a language for asking questions, which becomes SQL. Patricia Selinger gives it a way to weigh the possible routes and pick the cheapest.
+
+At Berkeley, Michael Stonebraker and Eugene Wong build another, called Ingres.
+
+<break time="0.6s" />
+
+Both work. A rare expert could still out-steer the machine. Almost nobody else could.
+
+In 1981, the Turing Award goes to Codd.
+
+<break time="1.2s" />
+
+One problem is left, and it is the one your bank cares about.
+
+Picture two moments. First, you send five hundred dollars across town. The machine takes it from your account — and then the power cuts out before it reaches the other side. The money is simply gone.
+
+<break time="0.6s" />
+
+Second, two people swipe cards against the same five hundred dollars at the exact same instant. Both machines check the balance. Both see enough. Both say yes.
+
+<break time="0.8s" />
+
+Jim Gray, working on that same IBM system, makes the idea of a transaction precise. Every step is written down before it counts, and hidden from everyone else until the whole change is done. If anything fails halfway, the machine rewinds to the moment before you began. And when two changes reach for the same record, one of them waits its turn.
+
+A set of changes that happens completely, or not at all. Nothing is ever left halfway.
+
+<break time="0.6s" />
+
+That promise is why strangers can trade through machines that neither of them owns. Gray receives the award in 1998.
+
+<break time="1.0s" />
+
+Stonebraker keeps building. He releases Ingres, and later its successor Postgres, as open software — carrying these ideas out of a few laboratories and underneath the software the world runs on today. His award comes in 2014.
+
+<break time="1.0s" />
+
+So, where does the data live?
+
+You are not supposed to know. That was the idea.
+
+<break time="0.6s" />
+
+It took four Turing Awards, and a good many people who never won one, to make it true.

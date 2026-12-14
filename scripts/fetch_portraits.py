@@ -15,9 +15,9 @@ for r in get("https://query.wikidata.org/sparql", query=SPARQL, format="json").j
         missing.append(f"- {year} {name} ({qid}): no image on Wikidata"); continue
     title = "File:" + urllib.parse.unquote(r["image"]["value"].rsplit("/", 1)[-1])
     page = next(iter(get("https://commons.wikimedia.org/w/api.php", action="query", titles=title, prop="imageinfo",
-                         iiprop="url|size|extmetadata", iiurlwidth=2400, format="json").json()["query"]["pages"].values()))
+                         iiprop="url|size|extmetadata", iiurlwidth=1920, format="json").json()["query"]["pages"].values()))
     ii = page["imageinfo"][0]; m = {k: text(v["value"]) for k, v in ii["extmetadata"].items()}
-    url = ii.get("thumburl", ii["url"])                       # capped at 2400 px wide; some originals are 50 MB scans
+    url = ii.get("thumburl", ii["url"])                       # 1920 px wide: Wikimedia only serves standard widths (others get HTTP 429)
     dest = OUT / f"{year}_{qid}_{re.sub(r'[^A-Za-z]+', '-', name).strip('-').lower()}{pathlib.Path(urllib.parse.urlparse(url).path).suffix.lower()}"
     if not dest.exists():
         dest.write_bytes(get(url).content); time.sleep(1)     # be polite to upload.wikimedia.org

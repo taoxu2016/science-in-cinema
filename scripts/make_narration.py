@@ -21,6 +21,7 @@ SPECIAL = {'1966': 5, '1970': 5, '1981': 5, 'a.m.': 2, "ibm's": 3, 'sql': 3, 'db
 def syllables(w):
     k = w.lower().strip('.,:;?!—-"')
     if k in SPECIAL: return SPECIAL[k]
+    if re.fullmatch(r'(19|20)\d\d', k): return 5      # a year, read aloud
     k = re.sub(r"[^a-z]", '', k)
     n = len(re.findall(r'[aeiouy]+', k))
     if k.endswith('e') and not k.endswith(('le', 'ee')) and n > 1: n -= 1

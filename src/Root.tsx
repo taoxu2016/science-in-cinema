@@ -8,8 +8,6 @@ import {resolveBeats, type Word} from './timeline/beats';
 
 const FPS = 30;
 
-// Real photographs live outside git until they are cleared (public/real/ is ignored). If the
-// manifest is missing, every card simply uses its placeholder.
 // Audio and video are not in git (see .gitignore). A composition only references a media file
 // that is actually present, so a fresh clone previews and renders silently instead of failing.
 const present = async (path?: string) => {
@@ -21,13 +19,19 @@ const present = async (path?: string) => {
   }
 };
 
+// Portrait manifests: public/portraits (cleared, in git) and public/real (uncleared, ignored by
+// git, so usually absent). Anyone not listed in either gets a placeholder silhouette.
 const loadRealAssets = async () => {
-  try {
-    const r = await fetch(staticFile('real/manifest.json'));
-    return r.ok ? await r.json() : {};
-  } catch {
-    return {};
+  const merged = {};
+  for (const dir of ['portraits', 'real']) {
+    try {
+      const r = await fetch(staticFile(`${dir}/manifest.json`));
+      if (r.ok) Object.assign(merged, await r.json());
+    } catch {
+      // no manifest in this folder
+    }
   }
+  return merged;
 };
 
 export const Root: React.FC = () => (
@@ -62,6 +66,20 @@ export const Root: React.FC = () => (
         const vo = (await (await fetch(staticFile('pilot/words.json'))).json()) as {duration: number; words: Word[]};
         const beats = resolveBeats(PILOT_BEATS, vo.words, FPS, vo.duration);
         return {durationInFrames: Math.round(vo.duration * FPS), props: {...props, beats, realAssets: await loadRealAssets(), narration: await present(props.narration), ambient: await present(props.ambient)}};
+      }}
+    />
+    {/* Look at any card: node bench/stills.mjs 10 CardCheck 1 bloom 4 0.5 1998 */}
+    <Composition
+      id="CardCheck"
+      component={Episode}
+      width={1920}
+      height={1080}
+      fps={FPS}
+      durationInFrames={30}
+      defaultProps={{beats: [], post: 'bloom', msaa: 4, bloom: 0.5, hud: false, heroClip: false, audio: false, stress: 0, dofScale: 0.5, year: 1973} as EpisodeProps & {year: number}}
+      calculateMetadata={async ({props}) => {
+        const y = (props as EpisodeProps & {year: number}).year + 0.95;
+        return {props: {...props, startYear: y - 0.01, realAssets: await loadRealAssets(), beats: [{id: 'check', gear: 'glide' as const, cue: '', year: y, startFrame: 0, endFrame: 30}]}};
       }}
     />
   </>

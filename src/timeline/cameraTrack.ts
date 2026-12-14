@@ -59,7 +59,8 @@ export function buildTrack(beats: Beat[], heroX = 1.15, startYear = START_YEAR -
   return (frame: number): Pose => {
     const beat = beats.find((b) => frame >= b.startFrame && frame < b.endFrame) ?? beats[beats.length - 1];
     const year = yearAt(frame);
-    const lock = smooth(lockStart - 18, lockStart + 30, frame) * (1 - smooth(lockEnd - 6, lockEnd + 14, frame));
+    // no lock beats at all (a pure glide): stay unlocked instead of dividing infinities
+    const lock = locks.length ? smooth(lockStart - 18, lockStart + 30, frame) * (1 - smooth(lockEnd - 6, lockEnd + 14, frame)) : 0;
     const wide = reset ? smooth(reset.startFrame, reset.endFrame, frame) : 0;
 
     let heroT = 0;
@@ -75,7 +76,7 @@ export function buildTrack(beats: Beat[], heroX = 1.15, startYear = START_YEAR -
     const position: [number, number, number] = [
       lerp(0, 0.25 * Math.sign(heroX), lock) + drift,
       lerp(1.55, 1.7, lock) + wide * 3.4,
-      zNow + lerp(6.2, 6.7, lock) - lock * smooth(lockStart, lockEnd, frame) * 0.6 + wide * 7,
+      zNow + lerp(6.2, 6.7, lock) - (locks.length ? lock * smooth(lockStart, lockEnd, frame) * 0.6 : 0) + wide * 7,
     ];
     const ahead: [number, number, number] = [0, 1.25 - wide * 0.4, zNow - 9];
     // frame the pair: portrait on one side of the rail, its idea on the other

@@ -6,6 +6,6 @@ const id = process.argv[3] ?? 'Pilot', scale = Number(process.argv[4] ?? 1), pos
 const {serveUrl} = await getBundle();
 for (const f of frames) {
   const t = Date.now();
-  await still({serveUrl, id, frame: f, scale, props: {post, hud: true, audio: false, msaa: Number(process.argv[6] ?? 4), bloom: Number(process.argv[7] ?? 0.5)}, out: path.join(ROOT, 'out', `${id}_${String(f).padStart(4, '0')}.jpg`)});
+  await still({serveUrl, id, frame: f, scale, props: {post, hud: true, audio: false, msaa: Number(process.argv[6] ?? 4), bloom: Number(process.argv[7] ?? 0.5), ...(process.argv[8] ? {year: Number(process.argv[8])} : {})}, out: path.join(ROOT, 'out', `${id}_${process.argv[8] ?? ''}${String(f).padStart(4, '0')}.jpg`)});
   console.log('frame', f, Date.now() - t, 'ms');
 }

@@ -7,8 +7,9 @@ import {useTex} from './useTex';
 import type {Occluder, WorldLabel} from './WorldLabels';
 
 export type CardLayout = {index: number; side: -1 | 1; z: number; data: Laureate};
-// One entry of public/real/manifest.json (written by scripts/make_cutout.py).
-export type RealAsset = {slug: string; aspect: number; cleared: boolean; source: string};
+// One entry of a portrait manifest (written by scripts/make_cutout.py): public/portraits/ holds
+// cleared photographs and is in git; public/real/ holds uncleared ones and is ignored.
+export type RealAsset = {slug: string; dir?: string; aspect: number; cleared: boolean; source: string};
 
 // Lay the whole dataset out on the rail automatically. Shared years fan out front/back.
 export function layoutCards(data: Laureate[]): CardLayout[] {
@@ -55,9 +56,9 @@ export function cardLabel(card: CardLayout, part = 0, emphasis = 0): WorldLabel 
 export const DioramaCard25D: React.FC<{card: CardLayout; glow: 'none' | 'sprite'; emphasis?: number; part?: number; real?: RealAsset}> = ({card, glow, emphasis = 0, part = 0, real}) => {
   const {data, side, index} = card;
   const accent = ERAS[data.era].accent;
-  const plate = useTex(staticFile(real ? `real/${real.slug}_plate.jpg` : `plates/p${pad(index)}.jpg`));
-  const cut = useTex(staticFile(real ? `real/${real.slug}_cutout.png` : `cutouts/c${pad(index)}.png`));
-  const rim = useTex(staticFile(real ? `real/${real.slug}_rim.png` : `rims/r${pad(index)}.png`));
+  const plate = useTex(staticFile(real ? `${real.dir ?? 'real'}/${real.slug}_plate.jpg` : `plates/p${pad(index)}.jpg`));
+  const cut = useTex(staticFile(real ? `${real.dir ?? 'real'}/${real.slug}_cutout.png` : `cutouts/c${pad(index)}.png`));
+  const rim = useTex(staticFile(real ? `${real.dir ?? 'real'}/${real.slug}_rim.png` : `rims/r${pad(index)}.png`));
   const cw = 1.5 * (real?.aspect ?? 0.8);          // cutout plane follows the photograph's proportions
   const glowTex = useTex(staticFile('glow.png'));
   const rimColor = useMemo(() => new THREE.Color(accent).multiplyScalar(1.6 + emphasis * 1.4), [accent, emphasis]);

@@ -13,7 +13,7 @@ Python for asset preparation. Renders on a CPU-only machine; no GPU or desktop a
 |---|---|---|---|
 | 1. Script | `episodes/<name>/script.txt` | `python3 scripts/make_narration.py episodes/pilot/script.txt public/pilot` | `words.json`: a time for every word |
 | 2. Beats | `src/data/<name>.ts` | | camera stops, captions and labels keyed to phrases of the script |
-| 3. Portraits | | `npm run portraits`, then `python3 scripts/make_cutout.py <photo> public/real <slug> "<Name>"` | cutout, rim and plate layers + `credits.md` |
+| 3. Portraits | `credits.md` | `python3 scripts/make_cutout.py <photo> public/portraits <slug> "<Name>" "<source>" --cleared` | cutout, rim and plate layers. `public/portraits` is for cleared photographs (in git); use `public/real` for anything not yet cleared (ignored). Check a card with `node bench/stills.mjs 10 CardCheck 1 bloom 4 0.5 <year>` |
 | 4. Look | | `node bench/stills.mjs 700,1440 Pilot 1` | full-size stills of chosen frames |
 | 5. Render | | `npm run pilot:draft` (540p) or `npm run pilot` (1080p) | one file per beat, joined, sound added once |
 
@@ -70,10 +70,10 @@ Finished beats are kept in `out/<Composition>_<scale>/`; delete one file to re-r
 4. Antialiasing is on (`msaa: 4`); bloom is restrained (`bloom: 0.5`); depth of field is opt-in.
 5. Assets that appear mid-shot hold the frame and force a redraw (`useTex`).
 6. Only animate live uniforms on post effects; constructor arguments rebuild the effect.
-7. Real photographs stay out of git (`public/real/`, `assets/portraits/`) until cleared.
+7. A photograph enters git (`public/portraits/`) only when its row in `credits.md` is complete; until then it lives in `public/real/`, which is ignored.
 
 ## Status of the content
 
-Everything except the Codd portrait is placeholder: the other 80 portraits, the scratch narration
-voice, and the opening, Perlis, Dijkstra and ripple visuals. `src/data/laureates.ts` was written
+Three portraits are real (Bachman, Gray, Stonebraker); the other 78 are placeholders, as are the scratch narration
+voice and the opening, Perlis, Dijkstra and ripple visuals. `src/data/laureates.ts` was written
 from general knowledge and must be verified against amturing.acm.org.
