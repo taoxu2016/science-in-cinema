@@ -1,0 +1,60 @@
+{
+ "env": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cores": 2,
+  "memGB": 8,
+  "gpu": "none (software GL)",
+  "node": "v22.23.5",
+  "bundleMs": 3302
+ },
+ "results": [
+  {
+   "name": "T3_hero_bloom_re_run_",
+   "frames": 24,
+   "gl": "swangle",
+   "concurrency": 1,
+   "scale": 1,
+   "setupS": 4.2,
+   "msPerFrame": 367,
+   "totalS": 13.9,
+   "label": "T3 hero, bloom (re-run)",
+   "realtimeX": 11
+  },
+  {
+   "name": "T3_hero_bloom_baked_Blender_room",
+   "frames": 24,
+   "gl": "swangle",
+   "concurrency": 1,
+   "scale": 1,
+   "setupS": 4.9,
+   "msPerFrame": 415,
+   "totalS": 15.7,
+   "label": "T3 hero, bloom + baked Blender room",
+   "realtimeX": 12.4
+  },
+  {
+   "name": "T4_hero_bloom_DOF_re_run_",
+   "frames": 24,
+   "gl": "swangle",
+   "concurrency": 1,
+   "scale": 1,
+   "setupS": 6,
+   "msPerFrame": 964,
+   "totalS": 29.3,
+   "label": "T4 hero, bloom + DOF (re-run)",
+   "realtimeX": 28.9
+  },
+  {
+   "name": "T4_hero_bloom_DOF_baked_Blender_room",
+   "frames": 24,
+   "gl": "swangle",
+   "concurrency": 1,
+   "scale": 1,
+   "setupS": 7.1,
+   "msPerFrame": 972,
+   "totalS": 30.7,
+   "label": "T4 hero, bloom + DOF + baked Blender room",
+   "realtimeX": 29.2
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+# Big media stay out of Git, so nothing large goes to GitHub: narration audio,
+# renders and masters. The maker keeps two copies, on the computer and in cloud
+# storage; each media.csv lists them, and tools/check_media.py checks a copy.
+*.wav
+*.flac
+*.mp3
+*.aif
+*.aiff
+*.m4a
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.avi
+media/
+renders/
+masters/
+audio/
+
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Website builds
+node_modules/
+dist/
+.astro/
+
+# Local files
+.DS_Store
+Thumbs.db
+.env
+.env.*
+
+
+node_modules
+out
+
+# generated placeholders: recreate with `npm run assets`
+public/plates
+public/cutouts
+public/rims
+
+# real photographs stay out of git until each one is cleared (see credits.md)
+assets_src
+assets/portraits
+public/real

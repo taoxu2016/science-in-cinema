@@ -1,0 +1,84 @@
+{
+ "env": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cores": 2,
+  "memGB": 8,
+  "gpu": "none (software GL)",
+  "node": "v22.23.5",
+  "bundleMs": 3380
+ },
+ "results": [
+  {
+   "name": "T4_hero_concurrency_2",
+   "frames": 24,
+   "gl": "swangle",
+   "concurrency": 2,
+   "scale": 1,
+   "setupS": 10,
+   "msPerFrame": 960,
+   "totalS": 33.8,
+   "label": "T4 hero, concurrency 2",
+   "realtimeX": 28.8
+  },
+  {
+   "name": "T4_hero_full_res_DOF",
+   "frames": 24,
+   "gl": "swangle",
+   "concurrency": 1,
+   "scale": 1,
+   "setupS": 9,
+   "msPerFrame": 1724,
+   "totalS": 49.9,
+   "label": "T4 hero, full-res DOF",
+   "realtimeX": 51.7
+  },
+  {
+   "name": "T4_hero_960x540_preview",
+   "frames": 24,
+   "gl": "swangle",
+   "concurrency": 1,
+   "scale": 0.5,
+   "setupS": 6,
+   "msPerFrame": 929,
+   "totalS": 27.9,
+   "label": "T4 hero, 960x540 preview",
+   "realtimeX": 27.9
+  },
+  {
+   "name": "T4_hero_3840x2160",
+   "frames": 8,
+   "gl": "swangle",
+   "concurrency": 1,
+   "scale": 2,
+   "setupS": 13.9,
+   "msPerFrame": 3570,
+   "totalS": 40.2,
+   "label": "T4 hero, 3840x2160",
+   "realtimeX": 107.1
+  },
+  {
+   "name": "T2_hero_3840x2160",
+   "frames": 8,
+   "gl": "swangle",
+   "concurrency": 1,
+   "scale": 2,
+   "setupS": 4.1,
+   "msPerFrame": 753,
+   "totalS": 10.7,
+   "label": "T2 hero, 3840x2160",
+   "realtimeX": 22.6
+  },
+  {
+   "name": "T4_hero_gl_swiftshader",
+   "frames": 24,
+   "gl": "swiftshader",
+   "concurrency": 1,
+   "scale": 1,
+   "setupS": 5.8,
+   "msPerFrame": 966,
+   "totalS": 29.2,
+   "label": "T4 hero, gl=swiftshader",
+   "realtimeX": 29
+  }
+ ]
+}

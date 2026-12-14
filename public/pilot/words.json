@@ -1,0 +1,733 @@
+{
+ "mode": "scratch-tts",
+ "duration": 73.258,
+ "sentences": [
+  {
+   "text": "Every payment, every search, every page you open \u2014 stands on invisible architecture.",
+   "start": 0.35,
+   "end": 6.155
+  },
+  {
+   "text": "Since 1966, the A.M. Turing Award has traced the lineage of modern computing, stretching back to Alan Turing himself.",
+   "start": 6.955,
+   "end": 16.334
+  },
+  {
+   "text": "Alan Perlis turned human instructions into compiled programs.",
+   "start": 16.934,
+   "end": 21.17
+  },
+  {
+   "text": "Edsger Dijkstra proved how machines find the shortest path through complexity.",
+   "start": 21.55,
+   "end": 26.172
+  },
+  {
+   "text": "Before 1970, data lived in rigid physical mazes.",
+   "start": 26.972,
+   "end": 31.866
+  },
+  {
+   "text": "Move one file, and programs broke.",
+   "start": 32.246,
+   "end": 34.464
+  },
+  {
+   "text": "Then Edgar Codd asked a radical question: what if software ignored where data lived?",
+   "start": 35.664,
+   "end": 41.363
+  },
+  {
+   "text": "Separate facts into independent tables.",
+   "start": 41.913,
+   "end": 44.332
+  },
+  {
+   "text": "Link them by shared values.",
+   "start": 44.712,
+   "end": 46.454
+  },
+  {
+   "text": "Ask what you want \u2014 not where it sits.",
+   "start": 46.834,
+   "end": 48.881
+  },
+  {
+   "text": "That 1970 paper sparked IBM's System R, Chamberlin and Boyce's SQL, a 1981 Turing Award, and DB2 \u2014 quietly powering banking, travel, and commerce.",
+   "start": 49.681,
+   "end": 64.495
+  },
+  {
+   "text": "One award recognizes an achievement.",
+   "start": 65.495,
+   "end": 67.998
+  },
+  {
+   "text": "One idea can change the world for generations.",
+   "start": 68.378,
+   "end": 71.658
+  }
+ ],
+ "words": [
+  {
+   "word": "Every",
+   "start": 0.35,
+   "end": 0.959
+  },
+  {
+   "word": "payment",
+   "start": 0.959,
+   "end": 1.365
+  },
+  {
+   "word": "every",
+   "start": 1.629,
+   "end": 2.238
+  },
+  {
+   "word": "search",
+   "start": 2.238,
+   "end": 2.441
+  },
+  {
+   "word": "every",
+   "start": 2.705,
+   "end": 3.314
+  },
+  {
+   "word": "page",
+   "start": 3.314,
+   "end": 3.517
+  },
+  {
+   "word": "you",
+   "start": 3.517,
+   "end": 3.719
+  },
+  {
+   "word": "open",
+   "start": 3.719,
+   "end": 4.125
+  },
+  {
+   "word": "stands",
+   "start": 4.125,
+   "end": 4.328
+  },
+  {
+   "word": "on",
+   "start": 4.328,
+   "end": 4.531
+  },
+  {
+   "word": "invisible",
+   "start": 4.531,
+   "end": 5.343
+  },
+  {
+   "word": "architecture",
+   "start": 5.343,
+   "end": 6.155
+  },
+  {
+   "word": "Since",
+   "start": 6.955,
+   "end": 7.211
+  },
+  {
+   "word": "1966",
+   "start": 7.211,
+   "end": 8.493
+  },
+  {
+   "word": "the",
+   "start": 8.826,
+   "end": 9.082
+  },
+  {
+   "word": "A.M",
+   "start": 9.082,
+   "end": 9.338
+  },
+  {
+   "word": "Turing",
+   "start": 9.338,
+   "end": 9.851
+  },
+  {
+   "word": "Award",
+   "start": 9.851,
+   "end": 10.363
+  },
+  {
+   "word": "has",
+   "start": 10.363,
+   "end": 10.619
+  },
+  {
+   "word": "traced",
+   "start": 10.619,
+   "end": 11.132
+  },
+  {
+   "word": "the",
+   "start": 11.132,
+   "end": 11.388
+  },
+  {
+   "word": "lineage",
+   "start": 11.388,
+   "end": 11.901
+  },
+  {
+   "word": "of",
+   "start": 11.901,
+   "end": 12.157
+  },
+  {
+   "word": "modern",
+   "start": 12.157,
+   "end": 12.669
+  },
+  {
+   "word": "computing",
+   "start": 12.669,
+   "end": 13.438
+  },
+  {
+   "word": "stretching",
+   "start": 13.771,
+   "end": 14.284
+  },
+  {
+   "word": "back",
+   "start": 14.284,
+   "end": 14.54
+  },
+  {
+   "word": "to",
+   "start": 14.54,
+   "end": 14.796
+  },
+  {
+   "word": "Alan",
+   "start": 14.796,
+   "end": 15.309
+  },
+  {
+   "word": "Turing",
+   "start": 15.309,
+   "end": 15.821
+  },
+  {
+   "word": "himself",
+   "start": 15.821,
+   "end": 16.334
+  },
+  {
+   "word": "Alan",
+   "start": 16.934,
+   "end": 17.404
+  },
+  {
+   "word": "Perlis",
+   "start": 17.404,
+   "end": 17.875
+  },
+  {
+   "word": "turned",
+   "start": 17.875,
+   "end": 18.346
+  },
+  {
+   "word": "human",
+   "start": 18.346,
+   "end": 18.817
+  },
+  {
+   "word": "instructions",
+   "start": 18.817,
+   "end": 19.523
+  },
+  {
+   "word": "into",
+   "start": 19.523,
+   "end": 19.993
+  },
+  {
+   "word": "compiled",
+   "start": 19.993,
+   "end": 20.7
+  },
+  {
+   "word": "programs",
+   "start": 20.7,
+   "end": 21.17
+  },
+  {
+   "word": "Edsger",
+   "start": 21.55,
+   "end": 22.013
+  },
+  {
+   "word": "Dijkstra",
+   "start": 22.013,
+   "end": 22.475
+  },
+  {
+   "word": "proved",
+   "start": 22.475,
+   "end": 22.937
+  },
+  {
+   "word": "how",
+   "start": 22.937,
+   "end": 23.168
+  },
+  {
+   "word": "machines",
+   "start": 23.168,
+   "end": 23.861
+  },
+  {
+   "word": "find",
+   "start": 23.861,
+   "end": 24.092
+  },
+  {
+   "word": "the",
+   "start": 24.092,
+   "end": 24.324
+  },
+  {
+   "word": "shortest",
+   "start": 24.324,
+   "end": 24.786
+  },
+  {
+   "word": "path",
+   "start": 24.786,
+   "end": 25.017
+  },
+  {
+   "word": "through",
+   "start": 25.017,
+   "end": 25.248
+  },
+  {
+   "word": "complexity",
+   "start": 25.248,
+   "end": 26.172
+  },
+  {
+   "word": "Before",
+   "start": 26.972,
+   "end": 27.455
+  },
+  {
+   "word": "1970",
+   "start": 27.455,
+   "end": 28.66
+  },
+  {
+   "word": "data",
+   "start": 28.973,
+   "end": 29.456
+  },
+  {
+   "word": "lived",
+   "start": 29.456,
+   "end": 29.938
+  },
+  {
+   "word": "in",
+   "start": 29.938,
+   "end": 30.179
+  },
+  {
+   "word": "rigid",
+   "start": 30.179,
+   "end": 30.661
+  },
+  {
+   "word": "physical",
+   "start": 30.661,
+   "end": 31.384
+  },
+  {
+   "word": "mazes",
+   "start": 31.384,
+   "end": 31.866
+  },
+  {
+   "word": "Move",
+   "start": 32.246,
+   "end": 32.485
+  },
+  {
+   "word": "one",
+   "start": 32.485,
+   "end": 32.723
+  },
+  {
+   "word": "file",
+   "start": 32.723,
+   "end": 33.2
+  },
+  {
+   "word": "and",
+   "start": 33.51,
+   "end": 33.749
+  },
+  {
+   "word": "programs",
+   "start": 33.749,
+   "end": 34.226
+  },
+  {
+   "word": "broke",
+   "start": 34.226,
+   "end": 34.464
+  },
+  {
+   "word": "Then",
+   "start": 35.664,
+   "end": 35.889
+  },
+  {
+   "word": "Edgar",
+   "start": 35.889,
+   "end": 36.34
+  },
+  {
+   "word": "Codd",
+   "start": 36.34,
+   "end": 36.565
+  },
+  {
+   "word": "asked",
+   "start": 36.565,
+   "end": 37.015
+  },
+  {
+   "word": "a",
+   "start": 37.015,
+   "end": 37.241
+  },
+  {
+   "word": "radical",
+   "start": 37.241,
+   "end": 37.916
+  },
+  {
+   "word": "question",
+   "start": 37.916,
+   "end": 38.367
+  },
+  {
+   "word": "what",
+   "start": 38.66,
+   "end": 38.885
+  },
+  {
+   "word": "if",
+   "start": 38.885,
+   "end": 39.11
+  },
+  {
+   "word": "software",
+   "start": 39.11,
+   "end": 39.561
+  },
+  {
+   "word": "ignored",
+   "start": 39.561,
+   "end": 40.236
+  },
+  {
+   "word": "where",
+   "start": 40.236,
+   "end": 40.462
+  },
+  {
+   "word": "data",
+   "start": 40.462,
+   "end": 40.912
+  },
+  {
+   "word": "lived",
+   "start": 40.912,
+   "end": 41.363
+  },
+  {
+   "word": "Separate",
+   "start": 41.913,
+   "end": 42.517
+  },
+  {
+   "word": "facts",
+   "start": 42.517,
+   "end": 42.719
+  },
+  {
+   "word": "into",
+   "start": 42.719,
+   "end": 43.122
+  },
+  {
+   "word": "independent",
+   "start": 43.122,
+   "end": 43.929
+  },
+  {
+   "word": "tables",
+   "start": 43.929,
+   "end": 44.332
+  },
+  {
+   "word": "Link",
+   "start": 44.712,
+   "end": 44.961
+  },
+  {
+   "word": "them",
+   "start": 44.961,
+   "end": 45.21
+  },
+  {
+   "word": "by",
+   "start": 45.21,
+   "end": 45.459
+  },
+  {
+   "word": "shared",
+   "start": 45.459,
+   "end": 45.957
+  },
+  {
+   "word": "values",
+   "start": 45.957,
+   "end": 46.454
+  },
+  {
+   "word": "Ask",
+   "start": 46.834,
+   "end": 47.09
+  },
+  {
+   "word": "what",
+   "start": 47.09,
+   "end": 47.346
+  },
+  {
+   "word": "you",
+   "start": 47.346,
+   "end": 47.602
+  },
+  {
+   "word": "want",
+   "start": 47.602,
+   "end": 47.858
+  },
+  {
+   "word": "not",
+   "start": 47.858,
+   "end": 48.113
+  },
+  {
+   "word": "where",
+   "start": 48.113,
+   "end": 48.369
+  },
+  {
+   "word": "it",
+   "start": 48.369,
+   "end": 48.625
+  },
+  {
+   "word": "sits",
+   "start": 48.625,
+   "end": 48.881
+  },
+  {
+   "word": "That",
+   "start": 49.681,
+   "end": 49.938
+  },
+  {
+   "word": "1970",
+   "start": 49.938,
+   "end": 51.227
+  },
+  {
+   "word": "paper",
+   "start": 51.227,
+   "end": 51.742
+  },
+  {
+   "word": "sparked",
+   "start": 51.742,
+   "end": 52.257
+  },
+  {
+   "word": "IBM's",
+   "start": 52.257,
+   "end": 53.03
+  },
+  {
+   "word": "System",
+   "start": 53.03,
+   "end": 53.545
+  },
+  {
+   "word": "R",
+   "start": 53.545,
+   "end": 53.803
+  },
+  {
+   "word": "Chamberlin",
+   "start": 54.138,
+   "end": 54.911
+  },
+  {
+   "word": "and",
+   "start": 54.911,
+   "end": 55.168
+  },
+  {
+   "word": "Boyce's",
+   "start": 55.168,
+   "end": 55.684
+  },
+  {
+   "word": "SQL",
+   "start": 55.684,
+   "end": 56.457
+  },
+  {
+   "word": "a",
+   "start": 56.792,
+   "end": 57.049
+  },
+  {
+   "word": "1981",
+   "start": 57.049,
+   "end": 58.337
+  },
+  {
+   "word": "Turing",
+   "start": 58.337,
+   "end": 58.853
+  },
+  {
+   "word": "Award",
+   "start": 58.853,
+   "end": 59.368
+  },
+  {
+   "word": "and",
+   "start": 59.703,
+   "end": 59.96
+  },
+  {
+   "word": "DB2",
+   "start": 59.96,
+   "end": 60.733
+  },
+  {
+   "word": "quietly",
+   "start": 60.733,
+   "end": 61.249
+  },
+  {
+   "word": "powering",
+   "start": 61.249,
+   "end": 62.022
+  },
+  {
+   "word": "banking",
+   "start": 62.022,
+   "end": 62.537
+  },
+  {
+   "word": "travel",
+   "start": 62.872,
+   "end": 63.387
+  },
+  {
+   "word": "and",
+   "start": 63.722,
+   "end": 63.98
+  },
+  {
+   "word": "commerce",
+   "start": 63.98,
+   "end": 64.495
+  },
+  {
+   "word": "One",
+   "start": 65.495,
+   "end": 65.703
+  },
+  {
+   "word": "award",
+   "start": 65.703,
+   "end": 66.121
+  },
+  {
+   "word": "recognizes",
+   "start": 66.121,
+   "end": 66.955
+  },
+  {
+   "word": "an",
+   "start": 66.955,
+   "end": 67.163
+  },
+  {
+   "word": "achievement",
+   "start": 67.163,
+   "end": 67.998
+  },
+  {
+   "word": "One",
+   "start": 68.378,
+   "end": 68.651
+  },
+  {
+   "word": "idea",
+   "start": 68.651,
+   "end": 69.198
+  },
+  {
+   "word": "can",
+   "start": 69.198,
+   "end": 69.471
+  },
+  {
+   "word": "change",
+   "start": 69.471,
+   "end": 69.745
+  },
+  {
+   "word": "the",
+   "start": 69.745,
+   "end": 70.018
+  },
+  {
+   "word": "world",
+   "start": 70.018,
+   "end": 70.291
+  },
+  {
+   "word": "for",
+   "start": 70.291,
+   "end": 70.565
+  },
+  {
+   "word": "generations",
+   "start": 70.565,
+   "end": 71.658
+  }
+ ]
+}

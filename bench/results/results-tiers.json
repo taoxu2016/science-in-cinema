@@ -1,0 +1,144 @@
+{
+ "env": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cores": 2,
+  "memGB": 8,
+  "gpu": "none (software GL)",
+  "node": "v22.23.5",
+  "bundleMs": 3515
+ },
+ "results": [
+  {
+   "name": "T0_flat_DOM_SVG_baseline",
+   "frames": 24,
+   "gl": "swangle",
+   "concurrency": 1,
+   "scale": 1,
+   "setupS": 2.5,
+   "msPerFrame": 72,
+   "totalS": 5,
+   "label": "T0 flat DOM/SVG baseline",
+   "realtimeX": 2.2
+  },
+  {
+   "name": "T1_3D_world_no_post_glide_",
+   "frames": 24,
+   "gl": "swangle",
+   "concurrency": 1,
+   "scale": 1,
+   "setupS": 3.8,
+   "msPerFrame": 252,
+   "totalS": 11.3,
+   "label": "T1 3D world, no post (glide)",
+   "realtimeX": 7.6
+  },
+  {
+   "name": "T1_3D_world_no_post_hero_",
+   "frames": 24,
+   "gl": "swangle",
+   "concurrency": 1,
+   "scale": 1,
+   "setupS": 3.5,
+   "msPerFrame": 197,
+   "totalS": 9.2,
+   "label": "T1 3D world, no post (hero)",
+   "realtimeX": 5.9
+  },
+  {
+   "name": "T2_HUD_baked_glow_glide_",
+   "frames": 24,
+   "gl": "swangle",
+   "concurrency": 1,
+   "scale": 1,
+   "setupS": 3.3,
+   "msPerFrame": 350,
+   "totalS": 13.1,
+   "label": "T2 + HUD + baked glow (glide)",
+   "realtimeX": 10.5
+  },
+  {
+   "name": "T2_HUD_baked_glow_hero_",
+   "frames": 24,
+   "gl": "swangle",
+   "concurrency": 1,
+   "scale": 1,
+   "setupS": 3.3,
+   "msPerFrame": 252,
+   "totalS": 10.1,
+   "label": "T2 + HUD + baked glow (hero)",
+   "realtimeX": 7.6
+  },
+  {
+   "name": "T3_HUD_bloom_glide_",
+   "frames": 24,
+   "gl": "swangle",
+   "concurrency": 1,
+   "scale": 1,
+   "setupS": 4,
+   "msPerFrame": 439,
+   "totalS": 15.9,
+   "label": "T3 + HUD + bloom (glide)",
+   "realtimeX": 13.2
+  },
+  {
+   "name": "T3_HUD_bloom_hero_",
+   "frames": 24,
+   "gl": "swangle",
+   "concurrency": 1,
+   "scale": 1,
+   "setupS": 3.8,
+   "msPerFrame": 347,
+   "totalS": 12.9,
+   "label": "T3 + HUD + bloom (hero)",
+   "realtimeX": 10.4
+  },
+  {
+   "name": "T4_HUD_bloom_DOF_glide_",
+   "frames": 24,
+   "gl": "swangle",
+   "concurrency": 1,
+   "scale": 1,
+   "setupS": 6,
+   "msPerFrame": 1134,
+   "totalS": 33.9,
+   "label": "T4 + HUD + bloom + DOF (glide)",
+   "realtimeX": 34
+  },
+  {
+   "name": "T4_HUD_bloom_DOF_hero_",
+   "frames": 24,
+   "gl": "swangle",
+   "concurrency": 1,
+   "scale": 1,
+   "setupS": 5.9,
+   "msPerFrame": 940,
+   "totalS": 28.8,
+   "label": "T4 + HUD + bloom + DOF (hero)",
+   "realtimeX": 28.2
+  },
+  {
+   "name": "T5_T4_in_world_video_clip_hero_",
+   "frames": 24,
+   "gl": "swangle",
+   "concurrency": 1,
+   "scale": 1,
+   "setupS": 7.2,
+   "msPerFrame": 1022,
+   "totalS": 32.1,
+   "label": "T5 T4 + in-world video clip (hero)",
+   "realtimeX": 30.7
+  },
+  {
+   "name": "T6_T5_20k_extra_line_segments_hero_",
+   "frames": 24,
+   "gl": "swangle",
+   "concurrency": 1,
+   "scale": 1,
+   "setupS": 8.4,
+   "msPerFrame": 1260,
+   "totalS": 39,
+   "label": "T6 T5 + 20k extra line segments (hero)",
+   "realtimeX": 37.8
+  }
+ ]
+}

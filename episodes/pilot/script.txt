@@ -1,0 +1,27 @@
+Every payment, every search, every page you open — stands on invisible architecture.
+
+<break time="0.8s" />
+
+Since 1966, the A.M. Turing Award has traced the lineage of modern computing, stretching back to Alan Turing himself.
+
+<break time="0.6s" />
+
+Alan Perlis turned human instructions into compiled programs. Edsger Dijkstra proved how machines find the shortest path through complexity.
+
+<break time="0.8s" />
+
+Before 1970, data lived in rigid physical mazes. Move one file, and programs broke.
+
+<break time="1.2s" />
+
+Then Edgar Codd asked a radical question: what if software ignored where data lived?
+
+Separate facts into independent tables. Link them by shared values. Ask what you want — not where it sits.
+
+<break time="0.8s" />
+
+That 1970 paper sparked IBM's System R, Chamberlin and Boyce's SQL, a 1981 Turing Award, and DB2 — quietly powering banking, travel, and commerce.
+
+<break time="1.0s" />
+
+One award recognizes an achievement. One idea can change the world for generations.

@@ -1,0 +1,241 @@
+{
+ "language": "en",
+ "duration": 10.0,
+ "words": [
+  {
+   "word": "For",
+   "start": 0.25,
+   "end": 0.436
+  },
+  {
+   "word": "sixty",
+   "start": 0.467,
+   "end": 0.653
+  },
+  {
+   "word": "years",
+   "start": 0.683,
+   "end": 0.87
+  },
+  {
+   "word": "one",
+   "start": 0.9,
+   "end": 1.086
+  },
+  {
+   "word": "award",
+   "start": 1.117,
+   "end": 1.303
+  },
+  {
+   "word": "has",
+   "start": 1.333,
+   "end": 1.52
+  },
+  {
+   "word": "traced",
+   "start": 1.55,
+   "end": 1.736
+  },
+  {
+   "word": "the",
+   "start": 1.767,
+   "end": 1.953
+  },
+  {
+   "word": "people",
+   "start": 1.983,
+   "end": 2.17
+  },
+  {
+   "word": "who",
+   "start": 2.2,
+   "end": 2.386
+  },
+  {
+   "word": "built",
+   "start": 2.417,
+   "end": 2.603
+  },
+  {
+   "word": "computing",
+   "start": 2.633,
+   "end": 2.82
+  },
+  {
+   "word": "Before",
+   "start": 3.05,
+   "end": 3.205
+  },
+  {
+   "word": "nineteen",
+   "start": 3.23,
+   "end": 3.385
+  },
+  {
+   "word": "seventy",
+   "start": 3.41,
+   "end": 3.565
+  },
+  {
+   "word": "data",
+   "start": 3.59,
+   "end": 3.745
+  },
+  {
+   "word": "lived",
+   "start": 3.77,
+   "end": 3.925
+  },
+  {
+   "word": "inside",
+   "start": 3.95,
+   "end": 4.105
+  },
+  {
+   "word": "a",
+   "start": 4.13,
+   "end": 4.285
+  },
+  {
+   "word": "maze",
+   "start": 4.31,
+   "end": 4.465
+  },
+  {
+   "word": "of",
+   "start": 4.49,
+   "end": 4.645
+  },
+  {
+   "word": "pointers",
+   "start": 4.67,
+   "end": 4.825
+  },
+  {
+   "word": "Edgar",
+   "start": 5.05,
+   "end": 5.202
+  },
+  {
+   "word": "Codd",
+   "start": 5.227,
+   "end": 5.379
+  },
+  {
+   "word": "asked",
+   "start": 5.404,
+   "end": 5.556
+  },
+  {
+   "word": "what",
+   "start": 5.581,
+   "end": 5.733
+  },
+  {
+   "word": "if",
+   "start": 5.758,
+   "end": 5.91
+  },
+  {
+   "word": "we",
+   "start": 5.935,
+   "end": 6.087
+  },
+  {
+   "word": "stopped",
+   "start": 6.112,
+   "end": 6.264
+  },
+  {
+   "word": "caring",
+   "start": 6.288,
+   "end": 6.441
+  },
+  {
+   "word": "where",
+   "start": 6.465,
+   "end": 6.618
+  },
+  {
+   "word": "the",
+   "start": 6.642,
+   "end": 6.794
+  },
+  {
+   "word": "data",
+   "start": 6.819,
+   "end": 6.971
+  },
+  {
+   "word": "was",
+   "start": 6.996,
+   "end": 7.148
+  },
+  {
+   "word": "stored",
+   "start": 7.173,
+   "end": 7.325
+  },
+  {
+   "word": "Tables",
+   "start": 7.55,
+   "end": 7.703
+  },
+  {
+   "word": "linked",
+   "start": 7.728,
+   "end": 7.881
+  },
+  {
+   "word": "by",
+   "start": 7.906,
+   "end": 8.058
+  },
+  {
+   "word": "shared",
+   "start": 8.083,
+   "end": 8.236
+  },
+  {
+   "word": "values",
+   "start": 8.261,
+   "end": 8.414
+  },
+  {
+   "word": "one",
+   "start": 8.439,
+   "end": 8.592
+  },
+  {
+   "word": "query",
+   "start": 8.617,
+   "end": 8.77
+  },
+  {
+   "word": "any",
+   "start": 8.794,
+   "end": 8.947
+  },
+  {
+   "word": "answer",
+   "start": 8.972,
+   "end": 9.125
+  },
+  {
+   "word": "and",
+   "start": 9.35,
+   "end": 9.508
+  },
+  {
+   "word": "everything",
+   "start": 9.533,
+   "end": 9.691
+  },
+  {
+   "word": "changed",
+   "start": 9.717,
+   "end": 9.874
+  }
+ ]
+}

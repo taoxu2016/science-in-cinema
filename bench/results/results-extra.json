@@ -1,0 +1,60 @@
+{
+ "env": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cores": 2,
+  "memGB": 8,
+  "gpu": "none (software GL)",
+  "node": "v22.23.5",
+  "bundleMs": 5084
+ },
+ "results": [
+  {
+   "name": "T4_hero_960x540_draft_dpr_follows_scale_",
+   "frames": 24,
+   "gl": "swangle",
+   "concurrency": 1,
+   "scale": 0.5,
+   "setupS": 4.1,
+   "msPerFrame": 287,
+   "totalS": 11.2,
+   "label": "T4 hero, 960x540 draft (dpr follows scale)",
+   "realtimeX": 8.6
+  },
+  {
+   "name": "T3_hero_960x540_draft_bloom_only_",
+   "frames": 24,
+   "gl": "swangle",
+   "concurrency": 1,
+   "scale": 0.5,
+   "setupS": 3.3,
+   "msPerFrame": 136,
+   "totalS": 6.9,
+   "label": "T3 hero, 960x540 draft (bloom only)",
+   "realtimeX": 4.1
+  },
+  {
+   "name": "T4_hero_quarter_res_DOF",
+   "frames": 24,
+   "gl": "swangle",
+   "concurrency": 1,
+   "scale": 1,
+   "setupS": 5.1,
+   "msPerFrame": 742,
+   "totalS": 23.3,
+   "label": "T4 hero, quarter-res DOF",
+   "realtimeX": 22.3
+  },
+  {
+   "name": "T4_hero_1080p_re_check_after_dpr_change",
+   "frames": 24,
+   "gl": "swangle",
+   "concurrency": 1,
+   "scale": 1,
+   "setupS": 5.8,
+   "msPerFrame": 949,
+   "totalS": 28.8,
+   "label": "T4 hero, 1080p re-check after dpr change",
+   "realtimeX": 28.5
+  }
+ ]
+}
