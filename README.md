@@ -74,6 +74,7 @@ Finished beats are kept in `out/<Composition>_<scale>/`; delete one file to re-r
 
 ## Status of the content
 
-Three portraits are real (Bachman, Gray, Stonebraker); the other 78 are placeholders, as are the scratch narration
+Three portraits are real (Bachman, Gray, Stonebraker) and Codd's card shows his 1970 paper as a drawn stand-in
+(`scripts/make_document_card.py`); the other 77 are placeholders, as are the scratch narration
 voice and the opening, Perlis, Dijkstra and ripple visuals. `src/data/laureates.ts` was written
 from general knowledge and must be verified against amturing.acm.org.

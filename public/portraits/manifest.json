@@ -19,5 +19,13 @@
   "aspect": 0.8161,
   "cleared": true,
   "source": "642x917 px; Wikimedia Commons, File:Jim_Gray_Computing_in_the_21st_Century_2006.jpg"
+ },
+ "Edgar F. Codd": {
+  "slug": "codd",
+  "dir": "portraits",
+  "aspect": 0.7674,
+  "cleared": true,
+  "kind": "document",
+  "source": "Drawn for the series: title page typeset from the citation of the 1970 paper. Not a photograph."
  }
 }
