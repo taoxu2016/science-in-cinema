@@ -27,5 +27,26 @@
   "cleared": true,
   "kind": "document",
   "source": "Drawn for the series: title page typeset from the citation of the 1970 paper. Not a photograph."
+ },
+ "Maurice V. Wilkes": {
+  "slug": "wilkes",
+  "dir": "portraits",
+  "aspect": 0.6782,
+  "cleared": true,
+  "source": "314x463 px; Wikimedia Commons, File:Maurice_Vincent_Wilkes_1980_(3).jpg (cropped)"
+ },
+ "John L. Hennessy": {
+  "slug": "hennessy",
+  "dir": "portraits",
+  "aspect": 0.8169,
+  "cleared": true,
+  "source": "1996x2576 px; Wikimedia Commons, File:John_L._Hennessy_by_Christopher_Michel_in_2024_01.jpg"
+ },
+ "David A. Patterson": {
+  "slug": "patterson",
+  "dir": "portraits",
+  "aspect": 1.2637,
+  "cleared": true,
+  "source": "300x200 px; Wikimedia Commons, File:David_A_Patterson.jpg"
  }
 }

@@ -38,6 +38,7 @@ The code is in two parts:
 | Film | id | Scenes | Script | Word timings and narration |
 |---|---|---|---|---|
 | Episode 1, "Where does the data live?" | `data` | `src/films/data/` | `episodes/data/script.txt` | `public/story/` (`public/data/` belongs to the earlier timeline draft) |
+| Episode 2, "How do you make a computer faster?" (in progress: scene `Bench` only) | `faster` | `src/films/faster/` | `episodes/faster/script.txt` | `public/faster/` |
 
 Every command takes the film's id. Compositions are named `<film>-<Scene>`, for example `data-Rooms`.
 
@@ -56,6 +57,7 @@ Every command takes the film's id. Compositions are named `<film>-<Scene>`, for 
 - A scene draws all of its own frames. Its first frame can fall a few milliseconds before its cue on the 30 fps grid; it is still drawn by that scene, and the scene before must arrive at exactly the same picture (the opening reads the rooms scene's first state for this).
 - Episode 1 is 7,081 frames (3:56). On 2 cores without a GPU it renders in about 35 minutes at 1080p.
 - Fonts: the text uses DM Sans, Crimson Text and Courier 10 Pitch from the machine's installed fonts. Install them before rendering elsewhere.
+- Episode 2's workshop (cards, drawers with their lists of steps, the bench, the tangle of wires) is drawn by the shared `ModelScene.tsx` from optional parts of `ModelState`; `src/films/faster/workshop.ts` holds where things stand.
 
 ### Adding a film
 

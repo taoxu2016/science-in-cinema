@@ -1,0 +1,83 @@
+You pick up your phone, and it is awake before you have finished the thought.
+
+<break time="0.8s" />
+
+Inside it, a chip is carrying out billions of small instructions every second. It is worth asking how anything gets to be that fast.
+
+<break time="1.0s" />
+
+A great deal of that speed came from making transistors smaller. But part of it came from an argument about design. Should each instruction do more, or less?
+
+For thirty years, the answer was more.
+
+<break time="0.8s" />
+
+Start in Cambridge, England, in 1951. Maurice Wilkes has built one of the first working computers, and its control is a tangle of wiring, worked out afresh for every instruction.
+
+He proposes something tidier. Picture the machine as a workshop with one bench. Each instruction is a drawer, and in the drawer is a short list of small steps. An instruction arrives, its drawer opens, and the bench works down the list.
+
+<break time="0.6s" />
+
+It is orderly. And it makes a new instruction cheap: just add a drawer.
+
+In 1964 IBM builds most of a new family of computers this way. In 1967 Wilkes receives the Turing Award, for the computer he built.
+
+<break time="0.6s" />
+
+And the wall of drawers grows. Memory is scarce and programs are written by hand, so an instruction that does a great deal in one line is exactly what people want. By 1977, a new machine from Digital has more than two hundred instructions. Some take a few steps. Some take dozens.
+
+The long lists begin to hide mistakes of their own. In 1979 a young professor from Berkeley, David Patterson, spends a few months at Digital working on ways to reduce them.
+
+<break time="1.2s" />
+
+A few years earlier, at IBM, John Cocke's group had asked a plain question. When real programs run, which drawers are actually opened?
+
+They count. A handful of simple instructions are used over and over. Most of the wall is hardly touched.
+
+<break time="0.6s" />
+
+So Cocke builds a machine that keeps only the simple ones. The rare, complicated jobs are not lost. Most programs now pass through a compiler, a translator from human code, and it can build those jobs from simple pieces.
+
+Cocke receives the Turing Award in 1987.
+
+<break time="1.0s" />
+
+In 1980 Patterson, back at Berkeley, and his former student David Ditzel put the case for the simple machine in print. Two engineers at Digital, Douglas Clark and William Strecker, reply in the same issue. They are not persuaded. A fair test, they say, would mean building both kinds of machine and measuring them.
+
+The obvious objection is not foolish. A simple machine needs more instructions to do the same job. How can more be faster?
+
+<break time="0.8s" />
+
+The answer is in the workshop. If every instruction is the same size and made of the same few steps, the bench can become a line. One instruction moves on to the next station, and another starts behind it. Several are in work at once.
+
+The line itself was not a new idea. What is new is that almost nothing on it needs special handling.
+
+<break time="0.6s" />
+
+At Berkeley, and at Stanford under John Hennessy, students build chips this way. They work.
+
+In 1985, back in Cambridge, at a small company called Acorn, Sophie Wilson and Steve Furber finish a simple processor of their own.
+
+<break time="0.8s" />
+
+The fair test asked for in 1980 comes, in the end, from Digital itself. In 1991 two of its engineers compare one of their own machines with a simple one of similar build, counting every tick of the clock. The simple machine runs more than twice as many instructions, and still finishes in well under half the ticks.
+
+<break time="0.6s" />
+
+One of the two authors is Douglas Clark.
+
+<break time="1.0s" />
+
+Today the descendants of that Cambridge chip are in nearly every phone. Even the chips that still accept the old, complicated instructions now break them into simple steps inside.
+
+In 2017, the Turing Award goes to Patterson and Hennessy.
+
+<break time="1.0s" />
+
+So, how do you make a computer faster?
+
+Ask it to do less each time. It will get more done.
+
+<break time="0.6s" />
+
+It took three Turing Awards, and a good many people who never won one, to settle the argument.

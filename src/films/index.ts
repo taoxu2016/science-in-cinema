@@ -2,7 +2,9 @@
 // times, its thumbnails) and one line below; src/Root.tsx and the scripts in bench/ pick it up by its id.
 import type {Film} from '../story/film';
 import {DATA} from './data/film';
+import {FASTER} from './faster/film';
 
 export const FILMS: Film[] = [
   DATA,      // episode 1: Where does the data live?
+  FASTER,    // episode 2: How do you make a computer faster?
 ];

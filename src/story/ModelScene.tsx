@@ -3,9 +3,10 @@ import {staticFile} from 'remotion';
 import * as THREE from 'three';
 import {useTex} from '../components/useTex';
 import {ease} from './kit';
-import {AMBER, BOX, CYAN, DISK_AT, DOOR, FLOOR_T, KIND_TINT, RED, REEL_AT, SURFACE_Y, TABLE, WALL_H, WALL_T, rowZ,
-  type BeamView, type FieldView, type MachinesView, type ModelState, type PaneView, type PulseView, type RecordView, type RoomView, type SlabsView,
-  type StandView, type StripView, type SurfaceView, type TableView, type TokenView} from './model';
+import {AMBER, BOX, CYAN, DISK_AT, DOOR, DRAWER, FLOOR_T, KIND_TINT, RED, REEL_AT, SURFACE_Y, TABLE, WALL_H, WALL_T, benchTopY, rowZ,
+  type BeamView, type BenchView, type CardView, type DrawerView, type FieldView, type Frame, type MachinesView, type ModelState, type PaneView, type PulseView,
+  type RecordView, type RoomView, type SlabsView, type SparkView, type StandView, type StripView, type SurfaceView, type TableView, type TokenView, type WireView} from './model';
+import {padZ, workZ} from './model';
 
 // Draws a ModelState. Nothing here knows about time: every number arrives from the scene files.
 const hot = (hex: string, k: number) => new THREE.Color(hex).multiplyScalar(k);
@@ -122,7 +123,7 @@ const Beam: React.FC<{b: BeamView}> = ({b}) => {
   }, [b.from.join(), b.to.join(), b.lift]);       // eslint-disable-line react-hooks/exhaustive-deps
   geo.setDrawRange(0, Math.round(b.f * SEG) * RAD * 6);
   if (b.f < 0.02 || b.opacity < 0.01) return null;
-  return <mesh geometry={geo}><meshBasicMaterial color={hot('#c9f3ff', b.gain ?? 2.3)} toneMapped={false} transparent opacity={b.opacity} /></mesh>;
+  return <mesh geometry={geo}><meshBasicMaterial color={hot(b.tint ?? '#c9f3ff', b.gain ?? 2.3)} toneMapped={false} transparent opacity={b.opacity} /></mesh>;
 };
 
 // A coin of money, or a bank card held over the table.
@@ -269,6 +270,121 @@ const Machines: React.FC<{m: MachinesView}> = ({m}) => (
   </>
 );
 
+// ---- The workshop (episode 2): cards, drawers, the bench, the tangle of wires.
+const Framed: React.FC<{frame?: Frame; children: React.ReactNode}> = ({frame, children}) => (frame ? <group position={frame.at} scale={frame.s}>{children}</group> : <>{children}</>);
+
+/** The dots that say which instruction this is. Drawn on a face w wide whose top edge is at y = top (x right, y up, facing +z). */
+const Pips: React.FC<{n: number; w: number; top: number; color: THREE.Color; opacity: number}> = ({n, w, top, color, opacity}) => (
+  <>
+    {Array.from({length: n}, (_, i) => (
+      <mesh key={i} position={[-w / 2 + 0.085 + (i % 3) * 0.095, top - 0.075 - Math.floor(i / 3) * 0.095, 0]}>
+        <circleGeometry args={[0.034, 20]} /><meshBasicMaterial color={color} toneMapped={false} transparent={opacity < 0.995} opacity={opacity} />
+      </mesh>
+    ))}
+  </>
+);
+
+// One instruction. It lies flat while it travels and is worked on; standing upright it is the front of a drawer.
+const Card: React.FC<{c: CardView}> = ({c}) => {
+  if (c.show < 0.01) return null;
+  const see = c.show < 0.995, bar = c.len - 0.12;
+  return (
+    <group position={c.at} rotation={[-(Math.PI / 2) * (1 - (c.tilt ?? 0)), 0, 0]}>
+      <mesh><boxGeometry args={[c.len, c.d, 0.02]} /><meshLambertMaterial color="#a9b6bd" emissive="#fff1dc" emissiveIntensity={0.06 + c.glow * 0.55} transparent={see} opacity={c.show} /></mesh>
+      <group position={[0, 0, 0.0115]}>
+        <Pips n={c.pips} w={c.len} top={c.d / 2} color={new THREE.Color('#2a343b')} opacity={c.show} />
+        <mesh position={[0, -c.d / 2 + 0.085, 0]}><planeGeometry args={[bar, 0.05]} /><meshBasicMaterial color="#59666e" transparent={see} opacity={c.show} /></mesh>
+        {c.done > 0.004 ? <mesh position={[-bar / 2 + (bar * c.done) / 2, -c.d / 2 + 0.085, 0.001]}><planeGeometry args={[bar * c.done, 0.05]} /><meshBasicMaterial color={hot('#ffcf8a', 2.1)} toneMapped={false} transparent={see} opacity={c.show} /></mesh> : null}
+      </group>
+    </group>
+  );
+};
+
+// One drawer: its housing, its front, and (pulled out) its list of steps standing like index cards.
+const Drawer: React.FC<{d: DrawerView}> = ({d}) => {
+  if (d.show < 0.01) return null;
+  const {w, h, deep, gap, lead, tab} = DRAWER, heat = d.heat ?? 0, face = ease(0.5, 1, d.show), out = d.pull > 0.01;
+  const tabs = out ? Array.from({length: d.steps}, (_, k) => ({k, z: d.pull - lead - k * gap})).filter((x) => x.z > 0.03) : [];
+  return (
+    <Framed frame={d.frame}>
+      <group position={d.at}>
+        <mesh position={[0, 0, -0.02 - (deep * d.show) / 2]} scale={[1, 1, d.show]}><boxGeometry args={[DRAWER.pitchX - 0.012, DRAWER.pitchY - 0.012, deep]} /><meshLambertMaterial color="#1a2833" /></mesh>
+        <group position={[0, 0, d.pull]}>
+          <mesh position={[0, 0, 0.015]}><boxGeometry args={[w - 0.05, h - 0.05, 0.03]} /><meshLambertMaterial color={mix('#30424f', '#6a4420', heat)} emissive={AMBER} emissiveIntensity={0.05 + heat * 0.85} transparent={face < 0.995} opacity={face} /></mesh>
+          <mesh position={[0, h / 2 - 0.032, 0.036]}><boxGeometry args={[w - 0.05, 0.014, 0.014]} /><meshBasicMaterial color={hot(AMBER, 0.95 + heat * 1.5)} toneMapped={false} transparent opacity={face} /></mesh>
+          <mesh position={[0, -0.07, 0.045]}><boxGeometry args={[0.26, 0.04, 0.03]} /><meshBasicMaterial color={hot('#ffe2b8', 0.95 + heat * 1.1)} toneMapped={false} transparent opacity={face} /></mesh>
+          {d.pips ? <group position={[0, 0, 0.0315]}><Pips n={d.pips} w={w - 0.05} top={(h - 0.05) / 2} color={hot('#ffe9cc', 1.05)} opacity={face} /></group> : null}
+        </group>
+        {out ? (
+          <>
+            <mesh position={[0, -h / 2 + 0.04, d.pull / 2]}><boxGeometry args={[w - 0.1, 0.02, d.pull]} /><meshLambertMaterial color="#1b2c37" /></mesh>
+            {[-1, 1].map((sx) => <mesh key={sx} position={[sx * (w / 2 - 0.06), -h / 2 + 0.05 + tab * 0.35, d.pull / 2]}><boxGeometry args={[0.02, tab * 0.7, d.pull]} /><meshLambertMaterial color="#1b2c37" /></mesh>)}
+            {tabs.map(({k, z}) => {
+              const on = d.active < -0.5 ? 0 : Math.max(0, 1 - Math.abs(d.active - k)), past = d.active - k > 0.5 ? 1 : 0;
+              return <mesh key={k} position={[0, -h / 2 + 0.05 + tab / 2, z]}><boxGeometry args={[w - 0.22, tab, 0.024]} /><meshBasicMaterial color={mix(AMBER, '#ffe6bf', on, 0.5 + 0.4 * past + 1.05 * on)} toneMapped={false} /></mesh>;
+            })}
+          </>
+        ) : null}
+      </group>
+    </Framed>
+  );
+};
+
+const VALVES: [number, number][] = [[-0.07, -0.06], [0.08, -0.03], [-0.01, 0.08]];
+// The machine: a chassis of valve units lying on the table, or (risen) a bench whose pads do the steps.
+const Bench: React.FC<{b: BenchView; pool: THREE.Texture}> = ({b, pool}) => {
+  if (b.show < 0.01) return null;
+  const top = benchTopY(b.h, b.rise), body = top - 0.05, mz = workZ(b.d), MW = 1.3, MD = 0.66;
+  const edge = <meshBasicMaterial color={hot(AMBER, 1.5 + (b.glow ?? 0))} toneMapped={false} transparent opacity={b.show} />;
+  const mat = <meshBasicMaterial color={hot(AMBER, 0.55)} toneMapped={false} transparent opacity={b.show * b.rise} />;
+  return (
+    <Framed frame={b.frame}>
+      <group position={b.at} scale={b.show}>
+        <mesh position={[0, body / 2, 0]}><boxGeometry args={[b.w - 0.16, body, b.d - 0.16]} /><meshLambertMaterial color="#16232c" /></mesh>
+        <mesh position={[0, top - 0.025, 0]}><boxGeometry args={[b.w, 0.05, b.d]} /><meshLambertMaterial color="#223545" /></mesh>
+        {[-b.d / 2, b.d / 2].map((z) => <mesh key={z} position={[0, top + 0.002, z]}><boxGeometry args={[b.w, 0.014, 0.024]} />{edge}</mesh>)}
+        {[-b.w / 2, b.w / 2].map((x) => <mesh key={x} position={[x, top + 0.002, 0]}><boxGeometry args={[0.024, 0.014, b.d]} />{edge}</mesh>)}
+        {/* where a card lies while it is worked on */}
+        {b.rise > 0.02 && !b.plain ? (
+          <>
+            {[-MD / 2, MD / 2].map((z) => <mesh key={z} position={[0, top + 0.003, mz + z]}><boxGeometry args={[MW, 0.006, 0.014]} />{mat}</mesh>)}
+            {[-MW / 2, MW / 2].map((x) => <mesh key={x} position={[x, top + 0.003, mz]}><boxGeometry args={[0.014, 0.006, MD]} />{mat}</mesh>)}
+          </>
+        ) : null}
+        {b.pads.map((pad, i) => {
+          const base = 0.07 + 0.1 * pad.valve;
+          return (
+            <group key={i} position={[pad.x, top, padZ(b.d)]}>
+              <mesh position={[0, base / 2, 0]}><cylinderGeometry args={[0.165, 0.165, base, 32]} /><meshLambertMaterial color="#1e2e3a" /></mesh>
+              <mesh position={[0, base + 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[0.1, 0.14, 40]} /><meshBasicMaterial color={hot(AMBER, 0.6 + pad.fire * 2.4)} toneMapped={false} /></mesh>
+              {pad.fire > 0.02 && pad.valve < 0.5 ? <mesh position={[0, base + 0.003, 0]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[0.085, 28]} /><meshBasicMaterial color={hot('#ffe9c4', 2.6)} toneMapped={false} transparent opacity={pad.fire * (1 - pad.valve * 2)} /></mesh> : null}
+              {pad.valve > 0.02 ? VALVES.map(([x, z], k) => <mesh key={k} position={[x, base + 0.13 * pad.valve, z]} scale={[1, pad.valve, 1]}><cylinderGeometry args={[0.042, 0.042, 0.26, 16]} /><meshBasicMaterial color={hot('#ffc98a', 0.7 + pad.fire * 2.2)} toneMapped={false} /></mesh>) : null}
+              {pad.fire > 0.02 ? <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, base + 0.02 + 0.26 * pad.valve, 0]} scale={1.15}><planeGeometry args={[1, 1]} /><meshBasicMaterial map={pool} color={hot(AMBER, 1.1)} transparent opacity={pad.fire * 0.75} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} /></mesh> : null}
+            </group>
+          );
+        })}
+      </group>
+    </Framed>
+  );
+};
+
+// One wire of the tangle: a curve through four points, drawn as far as f.
+const Wire: React.FC<{w: WireView}> = ({w}) => {
+  const SEG = 40, RAD = 6;
+  const geo = useMemo(() => new THREE.TubeGeometry(new THREE.CubicBezierCurve3(...(w.pts.map((p) => new THREE.Vector3(...p)) as [THREE.Vector3, THREE.Vector3, THREE.Vector3, THREE.Vector3])), SEG, 0.017, RAD, false),
+    [w.pts.map((p) => p.join()).join()]);       // eslint-disable-line react-hooks/exhaustive-deps
+  geo.setDrawRange(0, Math.round(w.f * SEG) * RAD * 6);
+  if (w.f < 0.02 || w.opacity < 0.01) return null;
+  return <Framed frame={w.frame}><mesh geometry={geo}><meshBasicMaterial color={hot(AMBER, 0.5 + w.lit * 2.2)} toneMapped={false} transparent opacity={w.opacity} /></mesh></Framed>;
+};
+
+const Spark: React.FC<{s: SparkView; pool: THREE.Texture}> = ({s, pool}) => (s.show < 0.01 ? null : (
+  <group position={s.at}>
+    <mesh scale={s.show}><sphereGeometry args={[s.r ?? 0.055, 20, 14]} /><meshBasicMaterial color={hot(s.tint ?? '#fff3e0', 3)} toneMapped={false} /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.03, 0]} scale={0.9}><planeGeometry args={[1, 1]} /><meshBasicMaterial map={pool} color={hot(AMBER, 1.2)} transparent opacity={s.show * 0.9} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} /></mesh>
+  </group>
+));
+
 function poolTexture() {
   const n = 256, data = new Uint8Array(n * n * 4);
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
@@ -327,6 +443,11 @@ export const ModelScene: React.FC<{state: ModelState; az: number}> = ({state, az
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.11, 0]} scale={1.5}><planeGeometry args={[1, 1]} /><meshBasicMaterial map={pool} color={mix(AMBER, RED, w.red, 1.2)} transparent opacity={w.show * 0.9} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} /></mesh>
         </group>
       ) : null))}
+      {(state.benches ?? []).map((b) => <Bench key={b.key} b={b} pool={pool} />)}
+      {(state.drawers ?? []).map((d) => <Drawer key={d.key} d={d} />)}
+      {(state.wires ?? []).map((w) => <Wire key={w.key} w={w} />)}
+      {(state.cards ?? []).map((c) => <Card key={c.key} c={c} />)}
+      {(state.sparks ?? []).map((k) => <Spark key={k.key} s={k} pool={pool} />)}
       {state.beams.map((b) => <Beam key={b.key} b={b} />)}
       {(state.panes ?? []).map((p) => <Pane key={p.key} p={p} />)}
       {(state.tokens ?? []).map((k) => <Token key={k.key} k={k} pool={pool} />)}

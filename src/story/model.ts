@@ -33,7 +33,7 @@ export type WalkerView = {key: string; x: number; y: number; z: number; show: nu
 export type MarkView = {key: string; x: number; z: number; alongX: boolean; show: number};
 export type StandView = {key: string; image: string; at: V3; height: number; aspect: number; show: number; tint: string; backing: boolean};
 export type TableView = {key: string; x: number; z?: number; show: number};
-export type BeamView = {key: string; from: V3; to: V3; f: number; opacity: number; lift?: number; gain?: number};   // lift: how high the arc rises
+export type BeamView = {key: string; from: V3; to: V3; f: number; opacity: number; lift?: number; gain?: number; tint?: string};   // lift: how high the arc rises
 export type TextView = {
   key: string; at: V3; dx?: number; dy?: number; leader?: boolean; align?: 'left' | 'center'; opacity: number;
   style: 'tag' | 'title' | 'serif' | 'quote' | 'name' | 'side' | 'cell' | 'query' | 'code' | 'cost' | 'badge' | 'count' | 'credit' | 'cast';
@@ -54,6 +54,49 @@ export type FieldView = {show: number};                       // facts beyond co
 export type SlabsView = {wave: number; show: number};         // copies of the tables spreading out: wave = how far they have reached
 export type MachinesView = {reel: number; disk: number; spin: number; turn: number};   // a tape reel and a disk, about 1962
 export const REEL_AT: V3 = [-3.9, 0, 1.1], DISK_AT: V3 = [2.8, 0, -0.1];
+// ---- The workshop (episode 2). An instruction is a card; a drawer holds its list of small steps;
+// the bench does one step at a time. Every part is optional in ModelState, so earlier films are untouched.
+export const DRAWER = {w: 0.8, h: 0.42, deep: 0.7, pitchX: 0.9, pitchY: 0.5, gap: 0.125, lead: 0.17, tab: 0.25};   // tab: how tall a step stands in its drawer
+/** How far a drawer must be pulled out to show a list of this many steps. */
+export const pullFor = (steps: number) => DRAWER.lead + (steps - 1) * DRAWER.gap + 0.13;
+/** A part drawn small somewhere else: its own coordinates are scaled by s about the origin and moved to `at`. */
+export type Frame = {at: V3; s: number};
+export type CardView = {
+  key: string; at: V3;               // centre of the card
+  len: number; d: number;            // its size: along x, and across
+  pips: number;                      // which instruction it is, as dots (no words)
+  done: number;                      // 0..1: how much of its work has been done
+  glow: number; show: number;
+  tilt?: number;                     // 0 lying flat, 1 standing upright facing the viewer (a drawer front)
+};
+export type DrawerView = {
+  key: string; at: V3;               // centre of its front face when shut; it pulls out towards the viewer (+z)
+  pull: number;                      // how far it is pulled out
+  steps: number;                     // the length of its list
+  active: number;                    // which step is lit (2.5 = half way from step 2 to step 3); -1 = none
+  show: number;                      // 0..1: the drawer grows backwards out of its front
+  pips?: number; heat?: number;      // heat 0..1: how often it has been opened
+  frame?: Frame;
+};
+export type PadView = {x: number; fire: number; valve: number};   // one working part of the machine; valve 0..1: drawn as a unit of valves
+export type BenchView = {
+  key: string; at: V3;               // centre of its footprint on the table
+  w: number; d: number; h: number;   // size; h is the height of the top when fully risen
+  rise: number;                      // 0..1: from a chassis lying on the table to a bench
+  show: number; pads: PadView[];
+  glow?: number;                     // extra light on its edges
+  plain?: boolean;                   // a plain block with nothing on it: what the drawers stand on
+  frame?: Frame;
+};
+/** Height of a bench's top surface: a chassis 0.12 high when rise is 0, the full bench when 1. */
+export const benchTopY = (h: number, rise: number) => 0.12 + (h - 0.12) * rise;
+/** On a bench d deep: how far in front of its centre the pads stand (negative: behind), and where a card lies to be worked on. */
+export const padZ = (d: number) => -d / 2 + 0.26;
+export const workZ = (d: number) => d / 2 - 0.375;
+/** Height of a pad above the bench top: its base, and its valves when they stand. */
+export const padTop = (valve: number) => 0.07 + 0.36 * valve;
+export type WireView = {key: string; pts: [V3, V3, V3, V3]; f: number; lit: number; opacity: number; frame?: Frame};   // one wire of the tangle, drawn as far as f
+export type SparkView = {key: string; at: V3; show: number; tint?: string; r?: number};   // a point of light on its way somewhere
 export type ModelState = {
   rooms: RoomView[]; records: RecordView[]; strips: StripView[]; walkers: WalkerView[]; marks: MarkView[];
   stands: StandView[]; tables: TableView[]; beams: BeamView[]; texts: TextView[];
@@ -61,4 +104,5 @@ export type ModelState = {
   tokens?: TokenView[]; panes?: PaneView[];
   dark?: number;                    // 0..1: the power is out
   surface?: SurfaceView; pulses?: PulseView[]; field?: FieldView; slabs?: SlabsView; machines?: MachinesView;
+  benches?: BenchView[]; drawers?: DrawerView[]; cards?: CardView[]; wires?: WireView[]; sparks?: SparkView[];
 };
