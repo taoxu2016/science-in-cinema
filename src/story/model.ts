@@ -36,20 +36,29 @@ export type TableView = {key: string; x: number; z?: number; show: number};
 export type BeamView = {key: string; from: V3; to: V3; f: number; opacity: number; lift?: number; gain?: number};   // lift: how high the arc rises
 export type TextView = {
   key: string; at: V3; dx?: number; dy?: number; leader?: boolean; align?: 'left' | 'center'; opacity: number;
-  style: 'tag' | 'title' | 'serif' | 'quote' | 'name' | 'side' | 'cell' | 'query' | 'code' | 'cost' | 'badge' | 'count' | 'credit';
+  style: 'tag' | 'title' | 'serif' | 'quote' | 'name' | 'side' | 'cell' | 'query' | 'code' | 'cost' | 'badge' | 'count' | 'credit' | 'cast';
   text: string; sub?: string; tint?: string; cursor?: boolean;
   full?: string;                    // typed text: the whole text, so its box has its final size from the first letter
   world?: number;                   // text height in world units: the text grows and shrinks with the model
 };
 // Money, and the cards that reach for it
 export const MONEY = '#8df5b0';
-export type TokenView = {key: string; shape: 'coin' | 'card'; at: V3; yaw?: number; tint: string; show: number};
+export type TokenView = {key: string; shape: 'coin' | 'card' | 'reader'; at: V3; yaw?: number; tint: string; show: number};
 // A veil hides what is underneath; a frame marks what belongs together.
 export type PaneView = {key: string; kind: 'veil' | 'frame'; at: V3; w: number; d: number; show: number; tint?: string; gain?: number};
+// The plain surface that hides the machinery: it covers everything from behind the camera as far as `far`.
+export const SURFACE_Y = 0.55;
+export type SurfaceView = {far: number; opacity: number};
+export type PulseView = {key: string; at: V3; r: number; show: number; tint: string};   // a ring spreading on the surface
+export type FieldView = {show: number};                       // facts beyond counting, as far as the eye can see
+export type SlabsView = {wave: number; show: number};         // copies of the tables spreading out: wave = how far they have reached
+export type MachinesView = {reel: number; disk: number; spin: number; turn: number};   // a tape reel and a disk, about 1962
+export const REEL_AT: V3 = [-3.9, 0, 1.1], DISK_AT: V3 = [2.8, 0, -0.1];
 export type ModelState = {
   rooms: RoomView[]; records: RecordView[]; strips: StripView[]; walkers: WalkerView[]; marks: MarkView[];
   stands: StandView[]; tables: TableView[]; beams: BeamView[]; texts: TextView[];
   rim: number;                      // brightness of the lit wall edges
   tokens?: TokenView[]; panes?: PaneView[];
   dark?: number;                    // 0..1: the power is out
+  surface?: SurfaceView; pulses?: PulseView[]; field?: FieldView; slabs?: SlabsView; machines?: MachinesView;
 };

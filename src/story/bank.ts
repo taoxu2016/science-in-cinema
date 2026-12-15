@@ -41,7 +41,7 @@ export function dealTimes(words: Word[]): DealTimes {
 // ---- the stage
 const ROW = 2;                                               // "your account": the row that was customer 1042
 const SHIFT = 1.1;                                           // the two ledgers move in towards each other
-const ledgerX = (table: number) => tableX(table) + (table === 0 ? SHIFT : -SHIFT);
+export const ledgerX = (table: number) => tableX(table) + (table === 0 ? SHIFT : -SHIFT);
 const balance = (table: number, row: number): V3 => { const c = cellAt(table, row, 1); return [c[0] + (table === 0 ? SHIFT : -SHIFT), c[1], c[2]]; };
 const CELL_L = balance(0, ROW), CELL_R = balance(2, ROW);
 const ACCOUNT = '#6fb6cc', EMPTY = '#3f6a55';                // an account number; a balance cell with nothing to show
@@ -71,6 +71,7 @@ type Play = {
   seen?: [string, string];         // ...and this is what everyone else still sees
   glow?: (side: number, row: number) => number;   // other accounts lighting up
   town: number;                    // 0..1: "across town" is named
+  named?: number;                  // 0..1: the ledgers still carry their bank names (default 1)
   tokens: TokenView[]; panes: PaneView[]; beams: BeamView[]; texts: TextView[]; dark: number;
 };
 
@@ -82,7 +83,7 @@ function ledgers(base: ModelState, t: number, play: Play): ModelState {
     const {table, row} = SLOT[rec.id];
     if (table === 1) return {...rec, scale: (rec.scale ?? 1) * (1 - ease(0.05, 0.7, turn))};        // the orders leave: a gap, "across town"
     const v = side[table]!, story = row === ROW, extra = play.glow?.(table, row) ?? 0;
-    const tint = story ? mixHex(TONE[v.was.tone].tint, TONE[v.now.tone].tint, v.w) : extra > 0 ? mixHex(EMPTY, MONEY, extra) : EMPTY;
+    const tint = story ? mixHex(EMPTY, mixHex(TONE[v.was.tone].tint, TONE[v.now.tone].tint, v.w), play.named ?? 1) : extra > 0 ? mixHex(EMPTY, MONEY, extra) : EMPTY;
     const glow = story ? lerp(TONE[v.was.tone].glow, TONE[v.now.tone].glow, v.w) * told * (1 - hidden * 0.85) : extra * 0.8;
     return {
       ...rec, glow: lerp(rec.glow, 0, turn), x: rec.x + (table === 0 ? SHIFT : -SHIFT) * ease(0.1, 1, turn),
@@ -109,8 +110,8 @@ function ledgers(base: ModelState, t: number, play: Play): ModelState {
     tokens: play.tokens, panes: [...veils, ...play.panes], dark: play.dark,
     texts: [
       ...base.texts.map((x) => (x.key.startsWith('title-') ? {...x, opacity: x.opacity * (1 - ease(0, 0.5, turn))} : x)),
-      {key: 'bank-left', at: titleAt(0), dy: -30, opacity: ease(0.5, 1, turn), style: 'title', text: 'your bank'},
-      {key: 'bank-right', at: titleAt(2), dy: -30, opacity: play.town, style: 'title', text: 'across town'},
+      {key: 'bank-left', at: titleAt(0), dy: -30, opacity: ease(0.5, 1, turn) * (play.named ?? 1), style: 'title', text: 'your bank'},
+      {key: 'bank-right', at: titleAt(2), dy: -30, opacity: play.town * (play.named ?? 1), style: 'title', text: 'across town'},
       {key: 'your-account', at: [ledgerX(0) + 1.65, 0.05, rowZ(ROW)], dx: 150, dy: -64, leader: true, opacity: told * (1 - hidden), style: 'tag', text: 'your account', tint: '#d9f7e4'},
       ...values, ...play.texts,
     ],
@@ -236,7 +237,7 @@ export function dealState(t: number, S: StoryTimes, rest = 0): ModelState {
   const fade = <T extends {show: number}>(x: T): T => ({...x, show: x.show * (1 - reset)});
   const said = (key: string, i: number, text: string, tint: string, opacity: number): TextView => ({key, at: above(cards[i], cards[i][1] + 0.55), dy: -44, opacity, style: 'tag', text, tint});
   const play: Play = {
-    turn: 1, told: 1, town: 1,
+    turn: 1, told: keep, town: 1, named: keep,
     left: [...before.left, {at: G.start + 1.0, text: '$500', tone: 'has'}, {at: G.counts + 0.1, text: '$0', tone: 'zero'}, {at: G.rewinds + 1.3, text: '$500', tone: 'has'},
       {at: G.reach + 1.0, text: '$0', tone: 'zero'}, {at: G.set + 0.15, text: '$500', tone: 'has'}, {at: G.set + 0.9, text: '$0', tone: 'zero'}],
     right: [...before.right, {at: G.completely - 0.1, text: '$500', tone: 'has'}],

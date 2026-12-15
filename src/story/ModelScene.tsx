@@ -1,10 +1,11 @@
-import React, {useMemo} from 'react';
+import React, {useLayoutEffect, useMemo, useRef} from 'react';
 import {staticFile} from 'remotion';
 import * as THREE from 'three';
 import {useTex} from '../components/useTex';
 import {ease} from './kit';
-import {AMBER, BOX, CYAN, DOOR, FLOOR_T, KIND_TINT, RED, TABLE, WALL_H, WALL_T, rowZ,
-  type BeamView, type ModelState, type PaneView, type RecordView, type RoomView, type StandView, type StripView, type TableView, type TokenView} from './model';
+import {AMBER, BOX, CYAN, DISK_AT, DOOR, FLOOR_T, KIND_TINT, RED, REEL_AT, SURFACE_Y, TABLE, WALL_H, WALL_T, rowZ,
+  type BeamView, type FieldView, type MachinesView, type ModelState, type PaneView, type PulseView, type RecordView, type RoomView, type SlabsView,
+  type StandView, type StripView, type SurfaceView, type TableView, type TokenView} from './model';
 
 // Draws a ModelState. Nothing here knows about time: every number arrives from the scene files.
 const hot = (hex: string, k: number) => new THREE.Color(hex).multiplyScalar(k);
@@ -91,7 +92,7 @@ const Rec: React.FC<{r: RecordView}> = ({r}) => {
 const Strip: React.FC<{s: StripView}> = ({s}) => {
   const x = s.a[0] + (s.b[0] - s.a[0]) * s.f, z = s.a[1] + (s.b[1] - s.a[1]) * s.f;
   return (
-    <mesh position={[(s.a[0] + x) / 2, s.y, (s.a[1] + z) / 2]} rotation={[-Math.PI / 2, 0, 0]} scale={[Math.abs(x - s.a[0]) + s.w, Math.abs(z - s.a[1]) + s.w, 1]}>
+    <mesh position={[(s.a[0] + x) / 2, s.y, (s.a[1] + z) / 2]} rotation={[-Math.PI / 2, 0, 0]} scale={[Math.abs(x - s.a[0]) + s.w, Math.abs(z - s.a[1]) + s.w, 1]} renderOrder={s.y > 0.5 ? 2 : 0}>
       <planeGeometry args={[1, 1]} /><meshBasicMaterial color={mix(s.color, s.to, s.mix, s.gain)} toneMapped={false} transparent opacity={s.opacity} depthWrite={false} />
     </mesh>
   );
@@ -133,6 +134,13 @@ const Token: React.FC<{k: TokenView; pool: THREE.Texture}> = ({k, pool}) => {
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.04, 0]} scale={1.5}><planeGeometry args={[1, 1]} /><meshBasicMaterial map={pool} color={hot(k.tint, 1.1)} transparent opacity={k.show * 0.9} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} /></mesh>
     </group>
   );
+  if (k.shape === 'reader') return (
+    <group position={k.at} rotation={[0, k.yaw ?? 0, 0]} scale={k.show}>
+      <mesh position={[0, 0.06, 0]}><boxGeometry args={[1.05, 0.12, 1.5]} /><meshLambertMaterial color="#27394a" /></mesh>
+      <mesh position={[0, 0.125, -0.42]}><boxGeometry args={[0.72, 0.01, 0.36]} /><meshBasicMaterial color={hot(k.tint, 0.55)} toneMapped={false} /></mesh>
+      <mesh position={[0, 0.127, 0.22]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={2}><ringGeometry args={[0.24, 0.31, 48]} /><meshBasicMaterial color={hot(k.tint, 2.2)} toneMapped={false} transparent opacity={0.95} /></mesh>
+    </group>
+  );
   return (
     <group position={k.at} rotation={[0, k.yaw ?? 0, 0]} scale={k.show * 1.45}>
       <group rotation={[0.85, 0, 0]}>
@@ -158,6 +166,109 @@ const Pane: React.FC<{p: PaneView}> = ({p}) => {
   );
 };
 
+// The plain surface. Things on it draw after it (renderOrder 2), things under it before.
+const Surface: React.FC<{s: SurfaceView}> = ({s}) => {
+  const near = 90, len = near - s.far, solid = s.opacity > 0.99;
+  if (s.opacity < 0.01 || len < 0.5) return null;
+  return (
+    <group position={[0, SURFACE_Y, 0]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, (near + s.far) / 2]} renderOrder={1}><planeGeometry args={[500, len]} /><meshBasicMaterial color="#060a10" transparent={!solid} opacity={s.opacity} depthWrite={solid} /></mesh>
+      <mesh position={[0, 0.008, s.far]} renderOrder={2}><boxGeometry args={[500, 0.012, 0.07]} /><meshBasicMaterial color={hot(CYAN, 1.3)} toneMapped={false} transparent opacity={0.9} /></mesh>
+    </group>
+  );
+};
+const Pulse: React.FC<{p: PulseView}> = ({p}) => (p.show < 0.01 ? null : (
+  <mesh position={p.at} rotation={[-Math.PI / 2, 0, 0]} scale={Math.max(p.r, 0.001)} renderOrder={1.5}><ringGeometry args={[0.965, 1, 128]} /><meshBasicMaterial color={hot(p.tint, 1.9)} toneMapped={false} transparent opacity={p.show} depthWrite={false} /></mesh>
+));
+
+function rand(seed: number) { let a = seed; return () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; }; }
+
+// Facts beyond counting: small cards lying as far as the eye can see.
+const Field: React.FC<{f: FieldView}> = ({f}) => {
+  const ref = useRef<THREE.InstancedMesh>(null), N = 9000;
+  useLayoutEffect(() => {
+    const r = rand(11), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1), p = new THREE.Vector3();
+    for (let i = 0; i < N; i++) {
+      p.set((r() - 0.5) * 190, 0.02, 14 - r() ** 1.35 * 150);
+      q.setFromEuler(e.set(-Math.PI / 2, 0, (r() - 0.5) * 1.2, 'YXZ'));
+      ref.current!.setMatrixAt(i, m.compose(p, q, one));
+    }
+    ref.current!.instanceMatrix.needsUpdate = true;
+  }, []);
+  return (
+    <instancedMesh ref={ref} args={[undefined, undefined, N]} visible={f.show > 0.01} frustumCulled={false}>
+      <planeGeometry args={[0.34, 0.44]} /><meshBasicMaterial color={hot('#8fa6b3', 0.62)} transparent opacity={f.show} depthWrite={false} />
+    </instancedMesh>
+  );
+};
+
+// A whole table drawn as one picture, for the copies that spread across the world.
+function slabTexture() {
+  const n = 64, data = new Uint8Array(n * n * 4), put = (x: number, y: number, c: number[]) => data.set(c, (y * n + x) * 4);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const v = (n - 1 - y) / n, row = Math.floor(v * 9), gap = (v * 9) % 1 > 0.8 || x < 1 || x > n - 2;   // v = 0 at the back, where the header is
+    put(x, y, gap ? [0, 0, 0, 0] : row === 0 ? [47, 111, 134, 255] : x < n * 0.27 ? [111, 182, 204, 255] : [44, 67, 83, 255]);
+  }
+  const t = new THREE.DataTexture(data, n, n, THREE.RGBAFormat); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
+  return t;
+}
+const SLABS = (() => {
+  const out: {x: number; z: number; d: number}[] = [];
+  for (let j = -3; j < 20; j++) for (let i = -16; i <= 16; i++) {
+    const x = i * 5.0 + (j % 2 ? 2.5 : 0), z = 0.3 - j * 5.6;
+    if (Math.abs(x) < 6.2 && Math.abs(z) < 4) continue;                      // where the first tables stand
+    out.push({x, z, d: Math.hypot(x, z)});
+  }
+  return out;
+})();
+const Slabs: React.FC<{s: SlabsView}> = ({s}) => {
+  const ref = useRef<THREE.InstancedMesh>(null), tex = useMemo(slabTexture, []);
+  const tools = useMemo(() => ({m: new THREE.Matrix4(), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)), p: new THREE.Vector3(), k: new THREE.Vector3()}), []);
+  useLayoutEffect(() => {
+    SLABS.forEach((slab, i) => {
+      const size = ease(slab.d, slab.d + 5, s.wave);
+      ref.current!.setMatrixAt(i, tools.m.compose(tools.p.set(slab.x, 0.04 + (1 - size) * 0.8, slab.z), tools.q, tools.k.set(3.3 * size, 3.9 * size, 1)));
+    });
+    ref.current!.instanceMatrix.needsUpdate = true;
+  });
+  return (
+    <instancedMesh ref={ref} args={[undefined, undefined, SLABS.length]} visible={s.show > 0.01} frustumCulled={false}>
+      <planeGeometry args={[1, 1]} /><meshBasicMaterial map={tex} color={hot('#ffffff', 0.72)} toneMapped={false} transparent opacity={s.show} depthWrite={false} />
+    </instancedMesh>
+  );
+};
+
+// About 1962: data on reels of tape, and the new spinning disk.
+const Machines: React.FC<{m: MachinesView}> = ({m}) => (
+  <>
+    {m.reel > 0.01 ? (
+      <group position={REEL_AT} scale={m.reel}>
+        {[-1.25, 1.25].map((x, i) => (
+          <group key={x} position={[x, 0, 0]} rotation={[0, m.turn * (i ? 1.6 : 1), 0]}>
+            <mesh position={[0, 0.07, 0]}><cylinderGeometry args={[1.1, 1.1, 0.14, 48]} /><meshLambertMaterial color="#22313c" /></mesh>
+            <mesh position={[0, 0.15, 0]}><cylinderGeometry args={[i ? 0.62 : 0.95, i ? 0.62 : 0.95, 0.03, 48]} /><meshLambertMaterial color="#7a5a3c" /></mesh>
+            <mesh position={[0, 0.17, 0]}><cylinderGeometry args={[0.3, 0.3, 0.04, 24]} /><meshLambertMaterial color="#9fb2bd" /></mesh>
+            {[0, 1, 2].map((k) => <mesh key={k} position={[Math.cos((k * 2 * Math.PI) / 3) * 0.17, 0.195, Math.sin((k * 2 * Math.PI) / 3) * 0.17]}><cylinderGeometry args={[0.055, 0.055, 0.02, 12]} /><meshBasicMaterial color="#0c1218" /></mesh>)}
+          </group>
+        ))}
+        <mesh position={[0, 0.15, -0.92]}><boxGeometry args={[2.5, 0.02, 0.07]} /><meshLambertMaterial color="#7a5a3c" /></mesh>
+        <mesh position={[0, 0.02, 0]}><boxGeometry args={[5.2, 0.04, 2.7]} /><meshLambertMaterial color="#141f28" /></mesh>
+      </group>
+    ) : null}
+    {m.disk > 0.01 ? (
+      <group position={DISK_AT} scale={m.disk}>
+        <group rotation={[0, m.spin, 0]}>
+          <mesh position={[0, 0.05, 0]}><cylinderGeometry args={[2.6, 2.6, 0.1, 96]} /><meshLambertMaterial color="#1d2b36" /></mesh>
+          {[0.7, 1.3, 1.9, 2.5].map((r) => <mesh key={r} position={[0, 0.104, 0]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[r - 0.012, r + 0.012, 96]} /><meshBasicMaterial color={hot(AMBER, 0.9)} toneMapped={false} /></mesh>)}
+          <mesh position={[1.3, 0.104, 0]}><boxGeometry args={[2.5, 0.006, 0.03]} /><meshBasicMaterial color={hot(AMBER, 0.6)} toneMapped={false} /></mesh>
+          <mesh position={[0, 0.12, 0]}><cylinderGeometry args={[0.28, 0.28, 0.08, 32]} /><meshLambertMaterial color="#9fb2bd" /></mesh>
+        </group>
+        <mesh position={[2.2, 0.22, 2.0]} rotation={[0, 0.8, 0]}><boxGeometry args={[2.3, 0.05, 0.12]} /><meshLambertMaterial color="#9fb2bd" /></mesh>
+      </group>
+    ) : null}
+  </>
+);
+
 function poolTexture() {
   const n = 256, data = new Uint8Array(n * n * 4);
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
@@ -169,18 +280,18 @@ function poolTexture() {
 }
 
 // A person, or their paper, standing beside the model.
-const Stand: React.FC<{s: StandView; az: number; pool: THREE.Texture}> = ({s, az, pool}) => {
+const Stand: React.FC<{s: StandView; az: number; pool: THREE.Texture; order: number}> = ({s, az, pool, order}) => {
   const cut = useTex(staticFile(`${s.image}_cutout.png`)), rim = useTex(staticFile(`${s.image}_rim.png`));
   const H = s.height, W = H * s.aspect, p = s.show;
   if (p < 0.01 || !cut) return null;
   return (
     <group position={s.at} rotation={[0, az, 0]}>
       {s.backing
-        ? <mesh position={[0, H / 2 + 0.12, -0.03]}><planeGeometry args={[W + 0.16, H + 0.16]} /><meshBasicMaterial color="#0b1118" transparent opacity={p} /></mesh>
-        : <mesh position={[0, H / 2 + 0.12, -0.05]} scale={[W * 1.9, H * 1.5, 1]}><planeGeometry args={[1, 1]} /><meshBasicMaterial map={pool} color={hot(s.tint, 0.3)} transparent opacity={p} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} /></mesh>}
-      {rim && s.backing ? <mesh position={[0, H / 2 + 0.12, -0.01]}><planeGeometry args={[W, H]} /><meshBasicMaterial map={rim} color={hot(s.tint, 1.2)} transparent opacity={p * 0.8} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} /></mesh> : null}
-      <mesh position={[0, H / 2 + 0.12, 0]}><planeGeometry args={[W, H]} /><meshBasicMaterial map={cut} color={hot('#ffffff', 0.92)} transparent opacity={p} depthWrite={false} /></mesh>
-      <mesh position={[0, 0.05, 0]}><boxGeometry args={[W + 0.16, 0.02, 0.05]} /><meshBasicMaterial color={hot(s.tint, 1.6)} toneMapped={false} transparent opacity={p} /></mesh>
+        ? <mesh position={[0, H / 2 + 0.12, -0.03]} renderOrder={order}><planeGeometry args={[W + 0.16, H + 0.16]} /><meshBasicMaterial color="#0b1118" transparent opacity={p} /></mesh>
+        : <mesh position={[0, H / 2 + 0.12, -0.05]} scale={[W * 1.9, H * 1.5, 1]} renderOrder={order}><planeGeometry args={[1, 1]} /><meshBasicMaterial map={pool} color={hot(s.tint, 0.3)} transparent opacity={p} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} /></mesh>}
+      {rim && s.backing ? <mesh position={[0, H / 2 + 0.12, -0.01]} renderOrder={order}><planeGeometry args={[W, H]} /><meshBasicMaterial map={rim} color={hot(s.tint, 1.2)} transparent opacity={p * 0.8} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} /></mesh> : null}
+      <mesh position={[0, H / 2 + 0.12, 0]} renderOrder={order}><planeGeometry args={[W, H]} /><meshBasicMaterial map={cut} color={hot('#ffffff', 0.92)} transparent opacity={p} depthWrite={false} /></mesh>
+      <mesh position={[0, 0.05, 0]} renderOrder={order}><boxGeometry args={[W + 0.16, 0.02, 0.05]} /><meshBasicMaterial color={hot(s.tint, 1.6)} toneMapped={false} transparent opacity={p} /></mesh>
     </group>
   );
 };
@@ -195,6 +306,11 @@ export const ModelScene: React.FC<{state: ModelState; az: number}> = ({state, az
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]}><planeGeometry args={[200, 200]} /><meshBasicMaterial color="#05070b" /></mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.005, 0]} scale={[30, 24, 1]}><planeGeometry args={[1, 1]} /><meshBasicMaterial map={pool} color="#1c3140" transparent depthWrite={false} /></mesh>
 
+      {state.field ? <Field f={state.field} /> : null}
+      {state.slabs ? <Slabs s={state.slabs} /> : null}
+      {state.machines ? <Machines m={state.machines} /> : null}
+      {state.surface ? <Surface s={state.surface} /> : null}
+      {(state.pulses ?? []).map((p) => <Pulse key={p.key} p={p} />)}
       {state.strips.filter((s) => s.y < 0.05).map((s) => <Strip key={s.key} s={s} />)}
       {state.rooms.map((room) => <Room key={room.id} room={room} rim={state.rim} />)}
       {state.tables.map((tb) => <Table key={tb.key} tb={tb} />)}
@@ -214,7 +330,7 @@ export const ModelScene: React.FC<{state: ModelState; az: number}> = ({state, az
       {state.beams.map((b) => <Beam key={b.key} b={b} />)}
       {(state.panes ?? []).map((p) => <Pane key={p.key} p={p} />)}
       {(state.tokens ?? []).map((k) => <Token key={k.key} k={k} pool={pool} />)}
-      {state.stands.map((s) => <Stand key={s.key} s={s} az={az} pool={pool} />)}
+      {state.stands.map((s) => <Stand key={s.key} s={s} az={az} pool={pool} order={state.surface ? 2 : 0} />)}
     </>
   );
 };

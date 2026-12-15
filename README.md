@@ -32,11 +32,15 @@ The current film is in `src/story/`. It is one model on a dark table that change
 |---|---|
 | Time the recorded narration | `python3 scripts/time_recording.py episodes/data/script.txt public/story part1.mp3 part2.mp3 part3.mp3` |
 | Look at single frames of a scene | `node bench/stills.mjs 120,400 Rooms 1` |
-| Render scenes, check every frame, join, add sound | `node bench/render_story.mjs out/film.mp4 Rooms Tables` |
+| Render the whole film, check every frame, join, add sound | `node bench/render_story.mjs out/film.mp4 Opening Rooms Tables Debate Test Bank Deal Coda Close` |
+| Render part of it | the same command with fewer scene names, in order |
+| Thumbnails, drawn by the film's own model | `node bench/thumbs.mjs tap,rooms 1 1` (last argument 0 leaves the headline off) |
 | Re-render one scene only | change it, then the same command with `--keep` after deleting `out/<Scene>_1_a.mp4` and `_b.mp4` |
 
 - `public/story/words.json` (word timings) is in git. `public/story/narration.mp3` is not: put the recording there.
-- A scene is one file (`rooms.ts`, `tables.ts`): cue times taken from the narration, a camera, and the state of the model at any moment. `story.ts` lists the scenes in order; each starts exactly where the one before stops.
+- A scene is cue times taken from the narration, a camera, and the state of the model at any moment. `story.ts` lists the nine scenes in order (`opening.ts`, `rooms.ts`, `tables.ts`, `debate.ts`, `test.ts`, `bank.ts` for Bank and Deal, `ending.ts` for Coda and Close); each starts exactly where the one before stops.
+- A scene draws all of its own frames. Its first frame can fall a few milliseconds before its cue on the 30 fps grid; it is still drawn by that scene, and the scene before must arrive at exactly the same picture (the opening reads the rooms scene's first state for this).
+- The whole film is 7,081 frames (3:56). On 2 cores without a GPU it renders in about 35 minutes at 1080p.
 - Fonts: the text uses DM Sans, Crimson Text and Courier 10 Pitch from the machine's installed fonts. Install them before rendering elsewhere.
 
 ## Setup

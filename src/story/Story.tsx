@@ -5,7 +5,7 @@ import React, {useLayoutEffect, useMemo} from 'react';
 import {AbsoluteFill, useCurrentFrame, useVideoConfig} from 'remotion';
 import * as THREE from 'three';
 import type {CamPose, Word} from './kit';
-import type {TextView} from './model';
+import type {ModelState, TextView} from './model';
 import {ModelScene} from './ModelScene';
 import {storyAt, storyTimes} from './story';
 
@@ -28,6 +28,7 @@ function dress(x: TextView): React.ReactNode {
     case 'quote': return <div style={{font: `italic 104px ${SERIF}`, color: '#f2fbff'}}>{x.text}</div>;
     case 'name': return <div style={{textAlign: 'center'}}><div style={{font: `46px ${SERIF}`, color: '#fff4e2'}}>{x.text}</div><div style={{...TAG, fontSize: 21, color: x.tint, marginTop: 8}}>{x.sub}</div></div>;
     case 'credit': return <div style={{...TAG, fontSize: 21, letterSpacing: 5, color: '#cfeaf5'}}>{x.text}</div>;
+    case 'cast': return <div style={{textAlign: 'center'}}><div style={{font: `36px ${SERIF}`, color: '#fff4e2'}}>{x.text}</div>{x.sub ? <div style={{...TAG, fontSize: 16, letterSpacing: 4, color: x.tint, marginTop: 6}}>{x.sub}</div> : null}</div>;
     case 'side': return <div><div style={{font: `44px ${SERIF}`, color: '#fff4e2'}}>{x.text}</div>{x.sub ? <div style={{...TAG, fontSize: 20, color: x.tint, marginTop: 6}}>{x.sub}</div> : null}</div>;
     case 'count': return <div style={{font: `500 34px ${SANS}`, letterSpacing: 2, color: x.tint, fontVariantNumeric: 'tabular-nums'}}>{x.text}</div>;
     case 'cost': return <div style={{font: `600 40px ${SANS}`, color: x.tint, fontVariantNumeric: 'tabular-nums'}}><span style={{...TAG, fontSize: 17, letterSpacing: 4, marginRight: 12, color: '#9fc3d2'}}>cost</span>{x.text}</div>;
@@ -88,15 +89,9 @@ const Texts: React.FC<{pose: CamPose; items: TextView[]}> = ({pose, items}) => {
   );
 };
 
-export type StoryProps = {words: Word[]; from: number; to: number};
-
-/** The story film between `from` and `to` seconds of the narration. */
-export const Story: React.FC<StoryProps> = ({words, from}) => {
-  const frame = useCurrentFrame();
-  const {fps, width, height} = useVideoConfig();
-  const T = useMemo(() => (words.length ? storyTimes(words) : null), [words]);
-  if (!T) return <AbsoluteFill style={{backgroundColor: '#04060a'}} />;
-  const {state, pose} = storyAt(from + frame / fps, T);
+/** One picture of the model: the 3D scene, the words pinned to it, and the dark of a power cut. */
+export const Picture: React.FC<{state: ModelState; pose: CamPose}> = ({state, pose}) => {
+  const {width, height} = useVideoConfig();
   return (
     <AbsoluteFill style={{backgroundColor: '#04060a'}}>
       <ThreeCanvas width={width} height={height} dpr={[0.25, 4]} flat gl={{antialias: false, powerPreference: 'high-performance'}} camera={{fov: 24, near: 0.5, far: 200, position: [0, 10, 20]}}>
@@ -111,4 +106,16 @@ export const Story: React.FC<StoryProps> = ({words, from}) => {
       {state.dark ? <AbsoluteFill style={{backgroundColor: '#010203', opacity: state.dark}} /> : null}
     </AbsoluteFill>
   );
+};
+
+export type StoryProps = {scene: string; words: Word[]; duration: number; from: number; to: number};
+
+/** The story film between `from` and `to` seconds of the narration. */
+export const Story: React.FC<StoryProps> = ({scene, words, duration, from}) => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const T = useMemo(() => (words.length ? storyTimes(words, duration) : null), [words, duration]);
+  if (!T) return <AbsoluteFill style={{backgroundColor: '#04060a'}} />;
+  const {state, pose} = storyAt(scene, from + frame / fps, T);
+  return <Picture state={state} pose={pose} />;
 };

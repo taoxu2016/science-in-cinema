@@ -8,6 +8,7 @@ import {Episode, type EpisodeProps} from './Episode';
 import {resolveBeats, type Word} from './timeline/beats';
 import {SCENES, storyTimes} from './story/story';
 import {Story, type StoryProps} from './story/Story';
+import {Thumb, type ThumbProps} from './story/Thumb';
 
 const FPS = 30;
 
@@ -98,14 +99,28 @@ export const Root: React.FC = () => (
         height={1080}
         fps={FPS}
         durationInFrames={900}
-        defaultProps={{words: [], from: 0, to: 30} as StoryProps}
+        defaultProps={{scene: scene.id, words: [], duration: 0, from: 0, to: 30} as StoryProps}
         calculateMetadata={async ({props}) => {
-          const vo = (await (await fetch(staticFile('story/words.json'))).json()) as {words: Word[]};
-          const T = storyTimes(vo.words), a = Math.round(scene.from(T) * FPS), b = Math.round(scene.to(T) * FPS);
-          return {durationInFrames: b - a, props: {...props, words: vo.words, from: a / FPS, to: b / FPS}};
+          const vo = (await (await fetch(staticFile('story/words.json'))).json()) as {words: Word[]; duration: number};
+          const T = storyTimes(vo.words, vo.duration), a = Math.round(scene.from(T) * FPS), b = Math.round(scene.to(T) * FPS);
+          return {durationInFrames: b - a, props: {...props, words: vo.words, duration: vo.duration, from: a / FPS, to: b / FPS}};
         }}
       />
     ))}
+    {/* Thumbnails, drawn by the film's own model: node bench/thumbs.mjs */}
+    <Composition
+      id="Thumb"
+      component={Thumb}
+      width={1920}
+      height={1080}
+      fps={FPS}
+      durationInFrames={1}
+      defaultProps={{pick: 'tap', words: [], duration: 0, type: true} as ThumbProps}
+      calculateMetadata={async ({props}) => {
+        const vo = (await (await fetch(staticFile('story/words.json'))).json()) as {words: Word[]; duration: number};
+        return {props: {...props, words: vo.words, duration: vo.duration}};
+      }}
+    />
     {/* Look at any card: node bench/stills.mjs 10 CardCheck 1 bloom 4 0.5 1998 */}
     <Composition
       id="CardCheck"
