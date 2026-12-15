@@ -48,3 +48,13 @@ public/rims
 assets_src
 assets/portraits
 public/real
+
+# Real photographs stay out of git, cleared or not. The films need these files to render: the maker keeps
+# them (portraits-private.zip) and unzips them here. Drawn title pages (codd, cocke, ...) are not photographs
+# and stay in git.
+public/portraits/bachman_*
+public/portraits/gray_*
+public/portraits/stonebraker_*
+public/portraits/wilkes_*
+public/portraits/hennessy_*
+public/portraits/patterson_*

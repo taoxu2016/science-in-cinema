@@ -68,6 +68,8 @@ export type CardView = {
   done: number;                      // 0..1: how much of its work has been done
   glow: number; show: number;
   tilt?: number;                     // 0 lying flat, 1 standing upright facing the viewer (a drawer front)
+  marks?: number;                    // its work drawn as this many equal steps (0..1: how plainly)
+  markN?: number;                    // how many steps (default 5)
 };
 export type DrawerView = {
   key: string; at: V3;               // centre of its front face when shut; it pulls out towards the viewer (+z)
@@ -76,6 +78,9 @@ export type DrawerView = {
   active: number;                    // which step is lit (2.5 = half way from step 2 to step 3); -1 = none
   show: number;                      // 0..1: the drawer grows backwards out of its front
   pips?: number; heat?: number;      // heat 0..1: how often it has been opened
+  bad?: number; badShow?: number;    // one step of the list has gone wrong: which, and how plainly it shows (the only red in episode 2)
+  cool?: number;                     // 0..1: one of the simple machine's drawers (cyan instead of amber)
+  tally?: number;                    // 0..1: the count of how often it was opened, shown as a green bar filling its front
   frame?: Frame;
 };
 export type PadView = {x: number; fire: number; valve: number};   // one working part of the machine; valve 0..1: drawn as a unit of valves
@@ -86,6 +91,8 @@ export type BenchView = {
   show: number; pads: PadView[];
   glow?: number;                     // extra light on its edges
   plain?: boolean;                   // a plain block with nothing on it: what the drawers stand on
+  cool?: number;                     // 0..1: the simple machine (cyan edges instead of amber)
+  mats?: {x: number; w: number; show: number}[];   // where cards lie on it, when there is more than the one place in the middle (a line of stations)
   frame?: Frame;
 };
 /** Height of a bench's top surface: a chassis 0.12 high when rise is 0, the full bench when 1. */
@@ -96,7 +103,13 @@ export const workZ = (d: number) => d / 2 - 0.375;
 /** Height of a pad above the bench top: its base, and its valves when they stand. */
 export const padTop = (valve: number) => 0.07 + 0.36 * valve;
 export type WireView = {key: string; pts: [V3, V3, V3, V3]; f: number; lit: number; opacity: number; frame?: Frame};   // one wire of the tangle, drawn as far as f
-export type SparkView = {key: string; at: V3; show: number; tint?: string; r?: number};   // a point of light on its way somewhere
+// A covered stretch of the cards' path: what goes in at one end comes out changed at the other (the compiler).
+export type GateView = {key: string; at: V3; w: number; d: number; h: number; show: number; glow?: number; tint?: string};   // at: the middle of its floor; w along the path (x)
+// A chip: a small square of silicon with the line on it, drawn as one track with a light running along it (no number of stations).
+export type ChipView = {key: string; at: V3; size: number; show: number; tint?: string; lit?: number; run?: number; grid?: number};   // lit 0..1: its line is drawn; run: where the light is (a running number; once along for every 5), -1 none; grid: ruled into 2^grid squares a side (transistors getting smaller)
+// A phone lying on the table, screen up. lift: picked up and turned to the viewer; see: its case turns to glass, to show what is inside.
+export type PhoneView = {key: string; at: V3; size: number; show: number; lit?: number; lift?: number; see?: number};   // size: its length
+export type SparkView = {key: string; at: V3; show: number; tint?: string; r?: number; pool?: number};   // a point of light on its way somewhere
 export type ModelState = {
   rooms: RoomView[]; records: RecordView[]; strips: StripView[]; walkers: WalkerView[]; marks: MarkView[];
   stands: StandView[]; tables: TableView[]; beams: BeamView[]; texts: TextView[];
@@ -104,5 +117,5 @@ export type ModelState = {
   tokens?: TokenView[]; panes?: PaneView[];
   dark?: number;                    // 0..1: the power is out
   surface?: SurfaceView; pulses?: PulseView[]; field?: FieldView; slabs?: SlabsView; machines?: MachinesView;
-  benches?: BenchView[]; drawers?: DrawerView[]; cards?: CardView[]; wires?: WireView[]; sparks?: SparkView[];
+  benches?: BenchView[]; drawers?: DrawerView[]; cards?: CardView[]; wires?: WireView[]; sparks?: SparkView[]; gates?: GateView[]; chips?: ChipView[]; phones?: PhoneView[];
 };

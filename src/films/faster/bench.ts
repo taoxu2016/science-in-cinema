@@ -108,12 +108,16 @@ export function benchCamera(t: number, S: FasterTimes): CamPose {
   ], t);
 }
 
-export function benchState(t: number, S: FasterTimes): ModelState {
-  const T = S.bench, W = wired(T), J = jobs(T);
+/** What the next scene changes about this one: `valves` lowers the valves again, `man` puts Wilkes and his lines away. */
+export type BenchRest = {valves?: number; man?: number};
+export const WILKES_KEYS = ['wilkes', 'place', 'prize'];
+
+export function benchState(t: number, S: FasterTimes, rest: BenchRest = {}): ModelState {
+  const T = S.bench, W = wired(T), J = jobs(T), keep = 1 - (rest.man ?? 0);
 
   // ---- the machine: a chassis of valve units, then a bench
   const rise = ease(T.picture + 0.5, T.bench + 0.3, t);
-  const valve = 1 - ease(T.picture + 0.1, T.picture + 1.3, t) + ease(T.built - 0.25, T.built + 0.55, t);
+  const valve = 1 - ease(T.picture + 0.1, T.picture + 1.3, t) + ease(T.built - 0.25, T.built + 0.55, t) * (1 - (rest.valves ?? 0));
   const fire = PAD_X.map((_, p) => {
     let f = valve * (0.07 + 0.05 * Math.sin(t * 5 + p * 1.7));                                    // valves glow, never quite steadily
     W.forEach((w) => w.kind.steps.forEach((pad, j) => { if (pad === p) f = Math.max(f, bump(w.steps[j] + 0.07, 0.05, 0.24, t)); }));
@@ -200,7 +204,7 @@ export function benchState(t: number, S: FasterTimes): ModelState {
 
   return {
     ...EMPTY,
-    stands: [{key: 'wilkes', image: 'portraits/wilkes', at: [WILKES_AT[0], (man - 1) * 0.5, WILKES_AT[2]], height: WILKES_H, aspect: WILKES_ASPECT, show: man, tint: AMBER, backing: true}],
-    texts, beams, benches, drawers: [...drawers, ...famDrawers], wires: [...wires, ...famWires], cards, sparks,
+    stands: [{key: 'wilkes', image: 'portraits/wilkes', at: [WILKES_AT[0], (man - 1) * 0.5, WILKES_AT[2]], height: WILKES_H, aspect: WILKES_ASPECT, show: man * keep, tint: AMBER, backing: true}],
+    texts: texts.map((x) => (WILKES_KEYS.includes(x.key) ? {...x, opacity: x.opacity * keep} : x)), beams, benches, drawers: [...drawers, ...famDrawers], wires: [...wires, ...famWires], cards, sparks,
   };
 }

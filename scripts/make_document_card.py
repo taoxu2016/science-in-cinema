@@ -3,17 +3,45 @@ typeset here from its citation (title, author, affiliation, journal, date). Body
 as grey bars, not reproduced. Writes the same three layers as make_cutout.py.
 
 python3 scripts/make_document_card.py public/portraits codd "Edgar F. Codd"
-Edit CARD below for a different person."""
+The slug picks the card from CARDS below; add an entry for a new one."""
 import json, os, random, subprocess, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 out, slug, person = sys.argv[1:4]
-CARD = {
-    'journal': 'COMMUNICATIONS OF THE ACM', 'date': 'JUNE 1970', 'page': '377',
-    'title': ['A Relational Model', 'of Data for Large', 'Shared Data Banks'],
-    'author': 'E. F. CODD', 'affiliation': 'IBM Research Laboratory, San Jose, California',
+CARDS = {
+    'codd': {
+        'journal': 'COMMUNICATIONS OF THE ACM', 'date': 'JUNE 1970', 'page': '377', 'seed': 1970,
+        'title': ['A Relational Model', 'of Data for Large', 'Shared Data Banks'],
+        'author': 'E. F. CODD', 'affiliation': 'IBM Research Laboratory, San Jose, California',
+        'source': 'the 1970 paper',
+    },
+    'cocke': {                                           # his Turing Award lecture: Communications of the ACM 31(3), March 1988, pp. 250-253
+        'journal': 'COMMUNICATIONS OF THE ACM', 'date': 'MARCH 1988', 'page': '250', 'seed': 1988,
+        'title': ['The Search for', 'Performance in', 'Scientific Processors'],
+        'author': 'JOHN COCKE', 'affiliation': 'The Turing Award Lecture',
+        'source': 'his 1988 Turing Award lecture',
+    },
+    'case1980': {                                        # Computer Architecture News 8(6), October 1980, pp. 25-33
+        'journal': 'COMPUTER ARCHITECTURE NEWS', 'date': 'OCTOBER 1980', 'page': '25', 'seed': 1980,
+        'title': ['The Case for the', 'Reduced Instruction', 'Set Computer'],
+        'author': ['DAVID A. PATTERSON', 'DAVID R. DITZEL'], 'affiliation': ['University of California, Berkeley', 'Bell Laboratories'],
+        'source': 'the 1980 paper',
+    },
+    'reply1980': {                                       # the reply printed straight after it: the same issue, pp. 34-38
+        'journal': 'COMPUTER ARCHITECTURE NEWS', 'date': 'OCTOBER 1980', 'page': '34', 'seed': 1981,
+        'title': ['Comments on', '\u201cThe Case for the', 'Reduced Instruction', 'Set Computer\u201d'],
+        'author': ['DOUGLAS W. CLARK', 'WILLIAM D. STRECKER'], 'affiliation': ['Digital Equipment Corporation'],
+        'source': 'the 1980 reply',
+    },
+    'test1991': {                                        # ASPLOS-IV, April 1991, pp. 310-319
+        'journal': 'ASPLOS-IV', 'date': 'APRIL 1991', 'page': '310', 'seed': 1991,
+        'title': ['Performance from', 'Architecture:', 'Comparing a RISC', 'and a CISC with', 'Similar Hardware', 'Organization'],
+        'author': ['DILEEP BHANDARKAR', 'DOUGLAS W. CLARK'], 'affiliation': ['Digital Equipment Corporation'],
+        'source': 'the 1991 paper',
+    },
 }
+CARD = CARDS[slug]
 
 def font(pattern, size):
     try:
@@ -24,18 +52,23 @@ def font(pattern, size):
 W, H, M = 1100, 1500, 96
 page = Image.new('L', (W, H), 224)
 d = ImageDraw.Draw(page)
-sans, serif, serif_b, ital = font('DM Sans:medium', 30), font('Crimson Text', 40), font('Crimson Text:semibold', 112), font('Crimson Text:italic', 40)
+size = 112                                               # the title is set as large as its longest line allows
+while max(font('Crimson Text:semibold', size).getlength(line) for line in CARD['title']) > W - 2 * M: size -= 4
+sans, serif, serif_b, ital = font('DM Sans:medium', 30), font('Crimson Text', 40), font('Crimson Text:semibold', size), font('Crimson Text:italic', 40)
 d.text((M, 84), CARD['journal'], font=sans, fill=70)
 d.text((W - M, 84), CARD['date'], font=sans, fill=70, anchor='ra')
 d.line([M, 136, W - M, 136], fill=90, width=3)
 y = 196
 for line in CARD['title']:
-    d.text((M, y), line, font=serif_b, fill=20); y += 122
+    d.text((M, y), line, font=serif_b, fill=20); y += round(size * 122 / 112)
 y += 26
-d.text((M, y), CARD['author'], font=font('DM Sans:medium', 44), fill=40); y += 70
-d.text((M, y), CARD['affiliation'], font=ital, fill=70); y += 92
+lines = lambda x: x if isinstance(x, list) else [x]
+for line in lines(CARD['author']): d.text((M, y), line, font=font('DM Sans:medium', 44), fill=40); y += 56
+y += 14
+for line in lines(CARD['affiliation']): d.text((M, y), line, font=ital, fill=70); y += 50
+y += 42
 d.line([M, y, W - M, y], fill=150, width=2); y += 44
-r = random.Random(1970)                                  # two columns of "text": bars, not words
+r = random.Random(CARD['seed'])                                  # two columns of "text": bars, not words
 colw = (W - 2 * M - 48) // 2
 for col in range(2):
     x, yy = M + col * (colw + 48), y
@@ -73,6 +106,6 @@ Image.fromarray(np.clip(plate, 0, 255).astype(np.uint8)).convert('RGB').save(f'{
 mf = f'{out}/manifest.json'
 manifest = json.load(open(mf)) if os.path.exists(mf) else {}
 manifest[person] = {'slug': slug, 'dir': os.path.basename(os.path.normpath(out)), 'aspect': round(sheet.width / sheet.height, 4), 'cleared': True,
-                    'kind': 'document', 'source': 'Drawn for the series: title page typeset from the citation of the 1970 paper. Not a photograph.'}
+                    'kind': 'document', 'source': f"Drawn for the series: title page typeset from the citation of {CARD['source']}. Not a photograph."}
 json.dump(manifest, open(mf, 'w'), indent=1)
 print('wrote', slug, sheet.size, '-> manifest entry for', person)

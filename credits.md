@@ -1,7 +1,8 @@
 # Image credits
 
 Every real photograph used in the films, with what its licence requires. A photograph is only
-placed in `public/portraits/` (and so in git and in a film) once its row here is complete.
+used in a film once its row here is complete. The photographs themselves are not in this repository:
+the maker keeps them, and `.gitignore` keeps them out.
 
 Author and licence were copied from each file's Wikimedia Commons page by the maker: episode 1's on 14 December 2026, episode 2's on 15 December 2026.
 
@@ -15,6 +16,10 @@ Author and licence were copied from each file's Wikimedia Commons page by the ma
 | Maurice V. Wilkes | [Maurice_Vincent_Wilkes_1980_(3).jpg](https://commons.wikimedia.org/wiki/File:Maurice_Vincent_Wilkes_1980_(3).jpg), the cropped version | Unknown author; University of Cambridge Computer Laboratory Archive. "Copyright Computer Laboratory, University of Cambridge. Reproduced by permission." | [CC BY 2.0 UK](https://creativecommons.org/licenses/by/2.0/uk/deed.en) | Cropped, background removed, contrast adjusted (the photograph is greyscale already) |
 | John L. Hennessy | [John_L._Hennessy_by_Christopher_Michel_in_2024_01.jpg](https://commons.wikimedia.org/wiki/File:John_L._Hennessy_by_Christopher_Michel_in_2024_01.jpg) | Christopher Michel | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) (share-alike: the modified image is offered under the same licence) | Cropped, background removed, contrast adjusted |
 | David A. Patterson | [David_A_Patterson.jpg](https://commons.wikimedia.org/wiki/File:David_A_Patterson.jpg) | Peg Skorpinski | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) (share-alike: the modified image is offered under the same licence) | Cropped, background removed, converted to greyscale, contrast adjusted |
+| John Cocke | None: a drawn stand-in, `scripts/make_document_card.py` | Made for the series | Own work | Title page typeset from the citation of his Turing Award lecture (Communications of the ACM 31(3), March 1988). Not a photograph and not a reproduction of the printed page |
+| The 1980 case (Patterson and Ditzel) | None: a drawn title page, `scripts/make_document_card.py` | Made for the series | Own work | Typeset from the citation of "The Case for the Reduced Instruction Set Computer" (Computer Architecture News 8(6), October 1980, pp. 25-33). Not a reproduction of the printed page |
+| The 1980 reply (Clark and Strecker) | None: a drawn title page, `scripts/make_document_card.py` | Made for the series | Own work | Typeset from the citation of their comments on that paper (the same issue, pp. 34-38). Not a reproduction of the printed page |
+| The 1991 test (Bhandarkar and Clark) | None: a drawn title page, `scripts/make_document_card.py` | Made for the series | Own work | Typeset from the citation of "Performance from Architecture: Comparing a RISC and a CISC with Similar Hardware Organization" (ASPLOS-IV, April 1991, pp. 310-319). Not a reproduction of the printed page |
 | Edgar F. Codd | None: a drawn stand-in, `scripts/make_document_card.py` | Made for the series | Own work | Title page typeset from the citation of his 1970 paper (Communications of the ACM 13(6), June 1970). Not a photograph and not a reproduction of the printed page |
 
 ## Held back (`public/real/`, not in git)

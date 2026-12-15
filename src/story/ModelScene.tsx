@@ -2,9 +2,9 @@ import React, {useLayoutEffect, useMemo, useRef} from 'react';
 import {staticFile} from 'remotion';
 import * as THREE from 'three';
 import {useTex} from '../components/useTex';
-import {ease} from './kit';
+import {clamp, ease} from './kit';
 import {AMBER, BOX, CYAN, DISK_AT, DOOR, DRAWER, FLOOR_T, KIND_TINT, RED, REEL_AT, SURFACE_Y, TABLE, WALL_H, WALL_T, benchTopY, rowZ,
-  type BeamView, type BenchView, type CardView, type DrawerView, type FieldView, type Frame, type MachinesView, type ModelState, type PaneView, type PulseView,
+  MONEY, type BeamView, type BenchView, type CardView, type ChipView, type DrawerView, type PhoneView, type FieldView, type Frame, type GateView, type MachinesView, type ModelState, type PaneView, type PulseView,
   type RecordView, type RoomView, type SlabsView, type SparkView, type StandView, type StripView, type SurfaceView, type TableView, type TokenView, type WireView} from './model';
 import {padZ, workZ} from './model';
 
@@ -295,6 +295,7 @@ const Card: React.FC<{c: CardView}> = ({c}) => {
         <Pips n={c.pips} w={c.len} top={c.d / 2} color={new THREE.Color('#2a343b')} opacity={c.show} />
         <mesh position={[0, -c.d / 2 + 0.085, 0]}><planeGeometry args={[bar, 0.05]} /><meshBasicMaterial color="#59666e" transparent={see} opacity={c.show} /></mesh>
         {c.done > 0.004 ? <mesh position={[-bar / 2 + (bar * c.done) / 2, -c.d / 2 + 0.085, 0.001]}><planeGeometry args={[bar * c.done, 0.05]} /><meshBasicMaterial color={hot('#ffcf8a', 2.1)} toneMapped={false} transparent={see} opacity={c.show} /></mesh> : null}
+        {(c.marks ?? 0) > 0.01 ? Array.from({length: (c.markN ?? 5) - 1}, (_, k) => <mesh key={k} position={[-bar / 2 + (bar * (k + 1)) / (c.markN ?? 5), -c.d / 2 + 0.085, 0.002]}><planeGeometry args={[0.022, 0.085]} /><meshBasicMaterial color="#a9b6bd" transparent opacity={c.show * (c.marks ?? 0)} /></mesh>) : null}
       </group>
     </group>
   );
@@ -303,25 +304,27 @@ const Card: React.FC<{c: CardView}> = ({c}) => {
 // One drawer: its housing, its front, and (pulled out) its list of steps standing like index cards.
 const Drawer: React.FC<{d: DrawerView}> = ({d}) => {
   if (d.show < 0.01) return null;
-  const {w, h, deep, gap, lead, tab} = DRAWER, heat = d.heat ?? 0, face = ease(0.5, 1, d.show), out = d.pull > 0.01;
+  const {w, h, deep, gap, lead, tab} = DRAWER, heat = d.heat ?? 0, cool = d.cool ?? 0, tally = clamp(d.tally ?? 0, 0, 0.999), line = mix(AMBER, CYAN, cool), face = ease(0.5, 1, d.show), out = d.pull > 0.01;
   const tabs = out ? Array.from({length: d.steps}, (_, k) => ({k, z: d.pull - lead - k * gap})).filter((x) => x.z > 0.03) : [];
   return (
     <Framed frame={d.frame}>
       <group position={d.at}>
         <mesh position={[0, 0, -0.02 - (deep * d.show) / 2]} scale={[1, 1, d.show]}><boxGeometry args={[DRAWER.pitchX - 0.012, DRAWER.pitchY - 0.012, deep]} /><meshLambertMaterial color="#1a2833" /></mesh>
         <group position={[0, 0, d.pull]}>
-          <mesh position={[0, 0, 0.015]}><boxGeometry args={[w - 0.05, h - 0.05, 0.03]} /><meshLambertMaterial color={mix('#30424f', '#6a4420', heat)} emissive={AMBER} emissiveIntensity={0.05 + heat * 0.85} transparent={face < 0.995} opacity={face} /></mesh>
-          <mesh position={[0, h / 2 - 0.032, 0.036]}><boxGeometry args={[w - 0.05, 0.014, 0.014]} /><meshBasicMaterial color={hot(AMBER, 0.95 + heat * 1.5)} toneMapped={false} transparent opacity={face} /></mesh>
+          <mesh position={[(tally * (w - 0.05)) / 2, 0, 0.015]}><boxGeometry args={[(w - 0.05) * (1 - tally), h - 0.05, 0.03]} /><meshLambertMaterial color={mix('#30424f', '#6a4420', heat)} emissive={line} emissiveIntensity={0.05 + heat * 0.85 + cool * 0.1} transparent={face < 0.995} opacity={face} /></mesh>
+          {tally > 0.004 ? <mesh position={[-((1 - tally) * (w - 0.05)) / 2, 0, 0.015]}><boxGeometry args={[(w - 0.05) * tally, h - 0.05, 0.03]} /><meshBasicMaterial color={hot(MONEY, 0.62 + heat * 0.5)} toneMapped={false} transparent={face < 0.995} opacity={face} /></mesh> : null}
+          <mesh position={[0, h / 2 - 0.032, 0.036]}><boxGeometry args={[w - 0.05, 0.014, 0.014]} /><meshBasicMaterial color={line.clone().multiplyScalar(0.95 + heat * 1.5 + cool * 0.5)} toneMapped={false} transparent opacity={face} /></mesh>
           <mesh position={[0, -0.07, 0.045]}><boxGeometry args={[0.26, 0.04, 0.03]} /><meshBasicMaterial color={hot('#ffe2b8', 0.95 + heat * 1.1)} toneMapped={false} transparent opacity={face} /></mesh>
-          {d.pips ? <group position={[0, 0, 0.0315]}><Pips n={d.pips} w={w - 0.05} top={(h - 0.05) / 2} color={hot('#ffe9cc', 1.05)} opacity={face} /></group> : null}
+          {d.pips ? <group position={[0, 0, 0.0315]}><Pips n={d.pips} w={w - 0.05} top={(h - 0.05) / 2} color={mix('#ffe9cc', '#0d2a1b', clamp(tally * 3), 1.05)} opacity={face} /></group> : null}
         </group>
         {out ? (
           <>
             <mesh position={[0, -h / 2 + 0.04, d.pull / 2]}><boxGeometry args={[w - 0.1, 0.02, d.pull]} /><meshLambertMaterial color="#1b2c37" /></mesh>
             {[-1, 1].map((sx) => <mesh key={sx} position={[sx * (w / 2 - 0.06), -h / 2 + 0.05 + tab * 0.35, d.pull / 2]}><boxGeometry args={[0.02, tab * 0.7, d.pull]} /><meshLambertMaterial color="#1b2c37" /></mesh>)}
             {tabs.map(({k, z}) => {
-              const on = d.active < -0.5 ? 0 : Math.max(0, 1 - Math.abs(d.active - k)), past = d.active - k > 0.5 ? 1 : 0;
-              return <mesh key={k} position={[0, -h / 2 + 0.05 + tab / 2, z]}><boxGeometry args={[w - 0.22, tab, 0.024]} /><meshBasicMaterial color={mix(AMBER, '#ffe6bf', on, 0.5 + 0.4 * past + 1.05 * on)} toneMapped={false} /></mesh>;
+              const on = d.active < -0.5 ? 0 : Math.max(0, 1 - Math.abs(d.active - k)), past = d.active - k > 0.5 ? 1 : 0, bad = k === d.bad ? d.badShow ?? 0 : 0;
+              const lit = mix(cool > 0.5 ? CYAN : AMBER, cool > 0.5 ? '#e6fbff' : '#ffe6bf', on, 0.5 + 0.4 * past + 1.05 * on);
+              return <mesh key={k} position={[0, -h / 2 + 0.05 + tab / 2, z]}><boxGeometry args={[w - 0.22, tab, 0.024]} /><meshBasicMaterial color={bad > 0.01 ? lit.lerp(hot(RED, 2.4), bad) : lit} toneMapped={false} /></mesh>;
             })}
           </>
         ) : null}
@@ -335,8 +338,9 @@ const VALVES: [number, number][] = [[-0.07, -0.06], [0.08, -0.03], [-0.01, 0.08]
 const Bench: React.FC<{b: BenchView; pool: THREE.Texture}> = ({b, pool}) => {
   if (b.show < 0.01) return null;
   const top = benchTopY(b.h, b.rise), body = top - 0.05, mz = workZ(b.d), MW = 1.3, MD = 0.66;
-  const edge = <meshBasicMaterial color={hot(AMBER, 1.5 + (b.glow ?? 0))} toneMapped={false} transparent opacity={b.show} />;
-  const mat = <meshBasicMaterial color={hot(AMBER, 0.55)} toneMapped={false} transparent opacity={b.show * b.rise} />;
+  const tint = mix(AMBER, CYAN, b.cool ?? 0);
+  const edge = <meshBasicMaterial color={tint.clone().multiplyScalar(1.5 + (b.glow ?? 0))} toneMapped={false} transparent opacity={b.show} />;
+  const mat = <meshBasicMaterial color={tint.clone().multiplyScalar(0.55)} toneMapped={false} transparent opacity={b.show * b.rise} />;
   return (
     <Framed frame={b.frame}>
       <group position={b.at} scale={b.show}>
@@ -345,21 +349,30 @@ const Bench: React.FC<{b: BenchView; pool: THREE.Texture}> = ({b, pool}) => {
         {[-b.d / 2, b.d / 2].map((z) => <mesh key={z} position={[0, top + 0.002, z]}><boxGeometry args={[b.w, 0.014, 0.024]} />{edge}</mesh>)}
         {[-b.w / 2, b.w / 2].map((x) => <mesh key={x} position={[x, top + 0.002, 0]}><boxGeometry args={[0.024, 0.014, b.d]} />{edge}</mesh>)}
         {/* where a card lies while it is worked on */}
-        {b.rise > 0.02 && !b.plain ? (
+        {b.rise > 0.02 && !b.plain && !b.mats ? (
           <>
             {[-MD / 2, MD / 2].map((z) => <mesh key={z} position={[0, top + 0.003, mz + z]}><boxGeometry args={[MW, 0.006, 0.014]} />{mat}</mesh>)}
             {[-MW / 2, MW / 2].map((x) => <mesh key={x} position={[x, top + 0.003, mz]}><boxGeometry args={[0.014, 0.006, MD]} />{mat}</mesh>)}
           </>
         ) : null}
+        {(b.mats ?? []).filter((m) => m.show > 0.01).map((m, k) => {
+          const line = <meshBasicMaterial color={tint.clone().multiplyScalar(0.55)} toneMapped={false} transparent opacity={b.show * b.rise * m.show} />;
+          return (
+            <group key={k} position={[m.x, top + 0.003, mz]}>
+              {[-MD / 2, MD / 2].map((z) => <mesh key={z} position={[0, 0, z]}><boxGeometry args={[m.w, 0.006, 0.014]} />{line}</mesh>)}
+              {[-m.w / 2, m.w / 2].map((x) => <mesh key={x} position={[x, 0, 0]}><boxGeometry args={[0.014, 0.006, MD]} />{line}</mesh>)}
+            </group>
+          );
+        })}
         {b.pads.map((pad, i) => {
           const base = 0.07 + 0.1 * pad.valve;
           return (
             <group key={i} position={[pad.x, top, padZ(b.d)]}>
               <mesh position={[0, base / 2, 0]}><cylinderGeometry args={[0.165, 0.165, base, 32]} /><meshLambertMaterial color="#1e2e3a" /></mesh>
-              <mesh position={[0, base + 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[0.1, 0.14, 40]} /><meshBasicMaterial color={hot(AMBER, 0.6 + pad.fire * 2.4)} toneMapped={false} /></mesh>
-              {pad.fire > 0.02 && pad.valve < 0.5 ? <mesh position={[0, base + 0.003, 0]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[0.085, 28]} /><meshBasicMaterial color={hot('#ffe9c4', 2.6)} toneMapped={false} transparent opacity={pad.fire * (1 - pad.valve * 2)} /></mesh> : null}
+              <mesh position={[0, base + 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[0.1, 0.14, 40]} /><meshBasicMaterial color={tint.clone().multiplyScalar(0.6 + pad.fire * 2.4)} toneMapped={false} /></mesh>
+              {pad.fire > 0.02 && pad.valve < 0.5 ? <mesh position={[0, base + 0.003, 0]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[0.085, 28]} /><meshBasicMaterial color={mix('#ffe9c4', '#e6fbff', b.cool ?? 0, 2.6)} toneMapped={false} transparent opacity={pad.fire * (1 - pad.valve * 2)} /></mesh> : null}
               {pad.valve > 0.02 ? VALVES.map(([x, z], k) => <mesh key={k} position={[x, base + 0.13 * pad.valve, z]} scale={[1, pad.valve, 1]}><cylinderGeometry args={[0.042, 0.042, 0.26, 16]} /><meshBasicMaterial color={hot('#ffc98a', 0.7 + pad.fire * 2.2)} toneMapped={false} /></mesh>) : null}
-              {pad.fire > 0.02 ? <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, base + 0.02 + 0.26 * pad.valve, 0]} scale={1.15}><planeGeometry args={[1, 1]} /><meshBasicMaterial map={pool} color={hot(AMBER, 1.1)} transparent opacity={pad.fire * 0.75} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} /></mesh> : null}
+              {pad.fire > 0.02 ? <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, base + 0.02 + 0.26 * pad.valve, 0]} scale={1.15}><planeGeometry args={[1, 1]} /><meshBasicMaterial map={pool} color={tint.clone().multiplyScalar(1.1)} transparent opacity={pad.fire * 0.75} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} /></mesh> : null}
             </group>
           );
         })}
@@ -378,10 +391,85 @@ const Wire: React.FC<{w: WireView}> = ({w}) => {
   return <Framed frame={w.frame}><mesh geometry={geo}><meshBasicMaterial color={hot(AMBER, 0.5 + w.lit * 2.2)} toneMapped={false} transparent opacity={w.opacity} /></mesh></Framed>;
 };
 
+const Gate: React.FC<{g: GateView}> = ({g}) => {
+  if (g.show < 0.01) return null;
+  const tint = g.tint ?? CYAN, glow = g.glow ?? 0, {w, d, h} = g;
+  const bar = <meshBasicMaterial color={hot(tint, 1.25 + glow * 1.6)} toneMapped={false} transparent opacity={g.show} />;
+  return (
+    <group position={g.at} scale={[1, g.show, 1]}>
+      <mesh position={[0, h / 2 + 0.03, 0]}><boxGeometry args={[w - 0.03, h - 0.06, d - 0.03]} /><meshLambertMaterial color="#132029" emissive={tint} emissiveIntensity={0.04 + glow * 0.5} transparent opacity={0.96 * g.show} /></mesh>
+      {[-d / 2, d / 2].flatMap((z) => [0.012, h].map((y) => <mesh key={`x${z}${y}`} position={[0, y, z]}><boxGeometry args={[w, 0.022, 0.022]} />{bar}</mesh>))}
+      {[-w / 2, w / 2].flatMap((x) => [0.012, h].map((y) => <mesh key={`z${x}${y}`} position={[x, y, 0]}><boxGeometry args={[0.022, 0.022, d]} />{bar}</mesh>))}
+      {[-w / 2, w / 2].flatMap((x) => [-d / 2, d / 2].map((z) => <mesh key={`y${x}${z}`} position={[x, h / 2, z]}><boxGeometry args={[0.022, h, 0.022]} />{bar}</mesh>))}
+    </group>
+  );
+};
+
+const PINS = [-0.36, -0.24, -0.12, 0, 0.12, 0.24, 0.36];
+const Chip: React.FC<{c: ChipView}> = ({c}) => {
+  if (c.show < 0.01) return null;
+  const tint = c.tint ?? CYAN, S = c.size, lit = c.lit ?? 0, run = c.run ?? -1, see = c.show < 0.995;
+  const edge = <meshBasicMaterial color={hot(tint, 1.3)} toneMapped={false} transparent opacity={c.show} />, pin = <meshBasicMaterial color={hot('#dfe9ee', 0.75)} toneMapped={false} transparent opacity={c.show} />;
+  return (
+    <group position={[c.at[0], c.at[1] + (c.show - 1) * 0.25, c.at[2]]}>
+      <mesh position={[0, 0.05, 0]}><boxGeometry args={[S, 0.1, S]} /><meshLambertMaterial color="#15232d" emissive={tint} emissiveIntensity={0.03 + 0.1 * lit} transparent={see} opacity={c.show} /></mesh>
+      {[-S / 2, S / 2].map((z) => <mesh key={`a${z}`} position={[0, 0.102, z]}><boxGeometry args={[S, 0.014, 0.022]} />{edge}</mesh>)}
+      {[-S / 2, S / 2].map((x) => <mesh key={`b${x}`} position={[x, 0.102, 0]}><boxGeometry args={[0.022, 0.014, S]} />{edge}</mesh>)}
+      {PINS.flatMap((u) => [-1, 1].flatMap((side) => [
+        <mesh key={`x${u}${side}`} position={[u * S, 0.03, side * (S / 2 + 0.07)]}><boxGeometry args={[0.05 * S, 0.02, 0.14]} />{pin}</mesh>,
+        <mesh key={`z${u}${side}`} position={[side * (S / 2 + 0.07), 0.03, u * S]}><boxGeometry args={[0.14, 0.02, 0.05 * S]} />{pin}</mesh>,
+      ]))}
+      {c.grid !== undefined ? [Math.floor(c.grid), Math.floor(c.grid) + 1].map((level) => {
+        const n = 2 ** level, w = Math.max(0, 1 - Math.abs(c.grid! - level)), U = S * 0.86;
+        if (w < 0.02 || level < 1) return null;
+        const rule = <meshBasicMaterial color={hot(tint, 0.75)} toneMapped={false} transparent opacity={c.show * w * (level > 4 ? 0.7 : 1)} />, thick = Math.max(0.004, 0.02 / level);
+        return (
+          <group key={level} position={[0, 0.104, 0]}>
+            {Array.from({length: n + 1}, (_, k) => <mesh key={`a${k}`} position={[-U / 2 + (k * U) / n, 0, 0]}><boxGeometry args={[thick, 0.004, U]} />{rule}</mesh>)}
+            {Array.from({length: n + 1}, (_, k) => <mesh key={`b${k}`} position={[0, 0, -U / 2 + (k * U) / n]}><boxGeometry args={[U, 0.004, thick]} />{rule}</mesh>)}
+          </group>
+        );
+      }) : null}
+      {lit > 0.01 ? (() => {
+        // the line, drawn as one unbroken track with a light running along it: no number of stations is claimed for any real chip
+        const L = S * 0.74 * lit, H = S * 0.2, at = run < 0 ? -1 : (((run % 5) + 5) % 5) / 5;
+        return (
+          <group position={[0, 0.104, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <mesh><planeGeometry args={[L, H]} /><meshBasicMaterial color={hot(tint, 0.5)} toneMapped={false} transparent opacity={c.show} /></mesh>
+            {[-H / 2, H / 2].map((y) => <mesh key={y} position={[0, y, 0.001]}><planeGeometry args={[L, S * 0.014]} /><meshBasicMaterial color={hot(tint, 1.0)} toneMapped={false} transparent opacity={c.show} /></mesh>)}
+            {at >= 0 ? <mesh position={[(at - 0.5) * (L - S * 0.14), 0, 0.002]}><planeGeometry args={[S * 0.14, H]} /><meshBasicMaterial color={mix(tint, '#f2fdff', 0.8, 2.6)} toneMapped={false} transparent opacity={c.show * Math.min(1, Math.sin(Math.PI * at) * 2.5)} /></mesh> : null}
+          </group>
+        );
+      })() : null}
+    </group>
+  );
+};
+
+const Phone: React.FC<{p: PhoneView}> = ({p}) => {
+  if (p.show < 0.01) return null;
+  const L = p.size, W = L * 0.48, T = L * 0.035, lit = p.lit ?? 0, lift = p.lift ?? 0, see = p.see ?? 0, solid = (1 - 0.88 * see) * p.show;
+  const edge = <meshBasicMaterial color={hot('#dfe9ee', 0.8 + 0.5 * see)} toneMapped={false} transparent opacity={p.show} />;
+  return (
+    <group position={[p.at[0], p.at[1] + lift * L * 0.3, p.at[2]]} rotation={[lift * 0.8, 0, 0]}>
+      <mesh position={[0, T / 2, 0]}><boxGeometry args={[W, T, L]} /><meshLambertMaterial color="#101a22" transparent opacity={solid} depthWrite={see < 0.5} /></mesh>
+      <mesh position={[0, T + 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[W * 0.9, L * 0.93]} /><meshBasicMaterial color={mix('#0c1a22', '#8fcfe8', lit, 0.4 + 0.45 * lit)} toneMapped={false} transparent opacity={(1 - see) * p.show} depthWrite={see < 0.5} /></mesh>
+      {lit > 0.02 && see < 0.98 ? (
+        <group position={[0, T + 0.004, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <mesh position={[0, L * 0.3, 0]}><planeGeometry args={[W * 0.42, L * 0.05]} /><meshBasicMaterial color={hot('#eafaff', 1.25)} toneMapped={false} transparent opacity={lit * (1 - see) * p.show} /></mesh>
+          <mesh position={[0, L * 0.215, 0]}><planeGeometry args={[W * 0.26, L * 0.018]} /><meshBasicMaterial color={hot('#eafaff', 1.0)} toneMapped={false} transparent opacity={0.8 * lit * (1 - see) * p.show} /></mesh>
+          <mesh position={[0, -L * 0.36, 0]}><ringGeometry args={[W * 0.085, W * 0.11, 32]} /><meshBasicMaterial color={hot('#eafaff', 1.1)} toneMapped={false} transparent opacity={0.9 * lit * (1 - see) * p.show} /></mesh>
+        </group>
+      ) : null}
+      {[-L / 2, L / 2].map((z) => <mesh key={`a${z}`} position={[0, T + 0.004, z]}><boxGeometry args={[W, 0.012, 0.018]} />{edge}</mesh>)}
+      {[-W / 2, W / 2].map((x) => <mesh key={`b${x}`} position={[x, T + 0.004, 0]}><boxGeometry args={[0.018, 0.012, L]} />{edge}</mesh>)}
+    </group>
+  );
+};
+
 const Spark: React.FC<{s: SparkView; pool: THREE.Texture}> = ({s, pool}) => (s.show < 0.01 ? null : (
   <group position={s.at}>
     <mesh scale={s.show}><sphereGeometry args={[s.r ?? 0.055, 20, 14]} /><meshBasicMaterial color={hot(s.tint ?? '#fff3e0', 3)} toneMapped={false} /></mesh>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.03, 0]} scale={0.9}><planeGeometry args={[1, 1]} /><meshBasicMaterial map={pool} color={hot(AMBER, 1.2)} transparent opacity={s.show * 0.9} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.03, 0]} scale={s.pool ?? 0.9}><planeGeometry args={[1, 1]} /><meshBasicMaterial map={pool} color={hot(s.tint ?? AMBER, 1.2)} transparent opacity={s.show * 0.9} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} /></mesh>
   </group>
 ));
 
@@ -447,6 +535,9 @@ export const ModelScene: React.FC<{state: ModelState; az: number}> = ({state, az
       {(state.drawers ?? []).map((d) => <Drawer key={d.key} d={d} />)}
       {(state.wires ?? []).map((w) => <Wire key={w.key} w={w} />)}
       {(state.cards ?? []).map((c) => <Card key={c.key} c={c} />)}
+      {(state.gates ?? []).map((g) => <Gate key={g.key} g={g} />)}
+      {(state.phones ?? []).map((p) => <Phone key={p.key} p={p} />)}
+      {(state.chips ?? []).map((c) => <Chip key={c.key} c={c} />)}
       {(state.sparks ?? []).map((k) => <Spark key={k.key} s={k} pool={pool} />)}
       {state.beams.map((b) => <Beam key={b.key} b={b} />)}
       {(state.panes ?? []).map((p) => <Pane key={p.key} p={p} />)}

@@ -48,5 +48,37 @@
   "aspect": 1.2637,
   "cleared": true,
   "source": "300x200 px; Wikimedia Commons, File:David_A_Patterson.jpg"
+ },
+ "John Cocke": {
+  "slug": "cocke",
+  "dir": "portraits",
+  "aspect": 0.7674,
+  "cleared": true,
+  "kind": "document",
+  "source": "Drawn for the series: title page typeset from the citation of his 1988 Turing Award lecture. Not a photograph."
+ },
+ "Patterson and Ditzel, 1980": {
+  "slug": "case1980",
+  "dir": "portraits",
+  "aspect": 0.7674,
+  "cleared": true,
+  "kind": "document",
+  "source": "Drawn for the series: title page typeset from the citation of the 1980 paper. Not a photograph."
+ },
+ "Clark and Strecker, 1980": {
+  "slug": "reply1980",
+  "dir": "portraits",
+  "aspect": 0.7674,
+  "cleared": true,
+  "kind": "document",
+  "source": "Drawn for the series: title page typeset from the citation of the 1980 reply. Not a photograph."
+ },
+ "Bhandarkar and Clark, 1991": {
+  "slug": "test1991",
+  "dir": "portraits",
+  "aspect": 0.7674,
+  "cleared": true,
+  "kind": "document",
+  "source": "Drawn for the series: title page typeset from the citation of the 1991 paper. Not a photograph."
  }
 }

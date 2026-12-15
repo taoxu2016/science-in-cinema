@@ -15,7 +15,7 @@ Python for asset preparation. Renders on a CPU-only machine; no GPU or desktop a
 | 1b. Narration | `episodes/<name>/voice.json` | same command with `--elevenlabs` (needs `ELEVENLABS_API_KEY` in the environment) | `narration.mp3` and exact word times. Only changed paragraphs are re-recorded |
 | 1c. Narration recorded elsewhere | the audio files, in order | `python3 scripts/time_recording.py episodes/data/script.txt public/data part1.mp3 part2.mp3 ...` | The same two files, timed by listening to the recording. Refuses to write if the recording and the script say different things. Pauses shorter than the script's `<break>` lines are lengthened (`--keep-pauses` to leave them) |
 | 2. Beats | `src/data/<name>.ts` | | camera stops, captions and labels keyed to phrases of the script |
-| 3. Portraits | `credits.md` | `python3 scripts/make_cutout.py <photo> public/portraits <slug> "<Name>" "<source>" --cleared` | cutout, rim and plate layers. `public/portraits` is for cleared photographs (in git); use `public/real` for anything not yet cleared (ignored). Check a card with `node bench/stills.mjs 10 CardCheck 1 bloom 4 0.5 <year>` |
+| 3. Portraits | `credits.md` | `python3 scripts/make_cutout.py <photo> public/portraits <slug> "<Name>" "<source>" --cleared` | cutout, rim and plate layers. `public/portraits` is for cleared photographs and `public/real` for anything not yet cleared; neither is in git. Check a card with `node bench/stills.mjs 10 CardCheck 1 bloom 4 0.5 <year>` |
 | 4. Look | | `node bench/stills.mjs 700,1440 Pilot 1` | full-size stills of chosen frames |
 | 5. Render | | `npm run data:draft` (540p) or `npm run data` (1080p); `pilot:draft` and `pilot` for the overture | one file per beat, joined, sound added once. `npm run beats Data` prints the timed beat sheet |
 
@@ -38,7 +38,7 @@ The code is in two parts:
 | Film | id | Scenes | Script | Word timings and narration |
 |---|---|---|---|---|
 | Episode 1, "Where does the data live?" | `data` | `src/films/data/` | `episodes/data/script.txt` | `public/story/` (`public/data/` belongs to the earlier timeline draft) |
-| Episode 2, "How do you make a computer faster?" (in progress: scene `Bench` only) | `faster` | `src/films/faster/` | `episodes/faster/script.txt` | `public/faster/` |
+| Episode 2, "How do you make a computer faster?" (all eight scenes: Opening, Bench, Wall, Count, Case, Line, Test, Close) | `faster` | `src/films/faster/` | `episodes/faster/script.txt` | `public/faster/` |
 
 Every command takes the film's id. Compositions are named `<film>-<Scene>`, for example `data-Rooms`.
 
@@ -51,6 +51,7 @@ Every command takes the film's id. Compositions are named `<film>-<Scene>`, for 
 | Thumbnails, drawn by the film's own model | `node bench/thumbs.mjs data tap,rooms 1 1` (last argument 0 leaves the headline off) |
 | Re-render one scene only | change it, then the render command with `--keep` after deleting `out/data-<Scene>_1_a.mp4` and `_b.mp4` |
 | Check that a film has not changed | `node bench/same.mjs draw out/ref data` before a change to shared code, `node bench/same.mjs draw out/now data` after it, then `node bench/same.mjs compare out/ref out/now` |
+| Check that every scene starts on the picture the last one ends on | `node bench/joins.mjs faster` (compares the model and the camera at each boundary; no browser needed) |
 
 - Word timings (`words.json`) are in git. The narration (`narration.mp3`, same folder) is not: put the recording there.
 - A scene is cue times taken from the narration, a camera, and the state of the model at any moment. A film's `film.ts` lists its scenes in order; each starts exactly where the one before stops. Episode 1 has nine (`opening.ts`, `rooms.ts`, `tables.ts`, `debate.ts`, `test.ts`, `bank.ts` for Bank and Deal, `ending.ts` for Coda and Close).
@@ -58,6 +59,8 @@ Every command takes the film's id. Compositions are named `<film>-<Scene>`, for 
 - Episode 1 is 7,081 frames (3:56). On 2 cores without a GPU it renders in about 35 minutes at 1080p.
 - Fonts: the text uses DM Sans, Crimson Text and Courier 10 Pitch from the machine's installed fonts. Install them before rendering elsewhere.
 - Episode 2's workshop (cards, drawers with their lists of steps, the bench, the tangle of wires) is drawn by the shared `ModelScene.tsx` from optional parts of `ModelState`; `src/films/faster/workshop.ts` holds where things stand.
+- Episode 2 is one workshop rebuilt scene by scene, and each scene starts from the one before it: `wallState` calls `benchState`, `countState` calls `wallState`, and so on to `closeState`. A scene tells the one before what to put away through a small `rest` argument (`{calm}`, `{away}`, `{clear}`). The later parts of the model (a covered stretch of lane, station mats on a bench, a chip, a phone, step marks on a card, a count on a drawer front) are optional parts of `ModelState` too.
+- A drawn title page stands in where there is no usable photograph or where the subject is a paper: `python3 scripts/make_document_card.py public/portraits <slug> "<name>"`, with the citation in `CARDS` at the top of that script.
 
 ### Adding a film
 
@@ -77,7 +80,7 @@ Fonts: DM Sans and Crimson Text must be installed on the render machine (or swap
 
 ## Media policy
 
-Audio and video are never committed (`.gitignore`), and neither are real photographs.
+Audio and video are never committed (`.gitignore`), and neither are real photographs (rule 7 below).
 A fresh clone therefore has no narration and no portraits, and still works:
 
 - `npm run assets` creates the placeholder portraits and the two stand-in media files (ambient bed, test clip).
@@ -106,7 +109,7 @@ Finished beats are kept in `out/<Composition>_<scale>/`; delete one file to re-r
     src/Episode.tsx             wires the layers together
     scripts/                    make_narration.py, time_recording.py, make_cutout.py, fetch_portraits.py, make_assets.py
     src/story/, src/films/      the story films: shared engine, and one folder per film (see above)
-    bench/                      render_story.mjs (story films), same.mjs (has a film changed?), stills.mjs, thumbs.mjs,
+    bench/                      render_story.mjs (story films), same.mjs (has a film changed?), joins.mjs (do the scenes join?), stills.mjs, thumbs.mjs,
                                 render_beats.mjs (the earlier timeline films), benchmarks
     public/                     narration, baked Blender set, generated assets
 
@@ -119,7 +122,7 @@ Finished beats are kept in `out/<Composition>_<scale>/`; delete one file to re-r
 4. Antialiasing is on (`msaa: 4`); bloom is restrained (`bloom: 0.5`); depth of field is opt-in.
 5. Assets that appear mid-shot hold the frame and force a redraw (`useTex`).
 6. Only animate live uniforms on post effects; constructor arguments rebuild the effect.
-7. A photograph enters git (`public/portraits/`) only when its row in `credits.md` is complete; until then it lives in `public/real/`, which is ignored.
+7. Real photographs never enter git, cleared or not (`.gitignore` names each person's files in `public/portraits/`). A photograph is used in a film only when its row in `credits.md` is complete. The maker keeps the processed portraits in `portraits-private.zip`; unzip it at the top of the repository before rendering, or the render stops with "Could not load portraits/...". Drawn title pages are not photographs and are in git.
 8. One browser tab per render process. Two tabs in one browser share the software GL context and
    now and then return a frame made of repeated tiles (seen as flashes). `render_story.mjs` splits a
    scene between two single-tab processes instead, and checks every finished frame.
