@@ -80,5 +80,40 @@
   "cleared": true,
   "kind": "document",
   "source": "Drawn for the series: title page typeset from the citation of the 1991 paper. Not a photograph."
+ },
+ "Tony Hoare": {
+  "slug": "hoare",
+  "dir": "portraits",
+  "aspect": 1.0,
+  "cleared": true,
+  "source": "2576x2576 px; Wikimedia Commons, File:Sir_Tony_Hoare_IMG_5125.jpg"
+ },
+ "Donald E. Knuth": {
+  "slug": "knuth",
+  "dir": "portraits",
+  "aspect": 0.6758,
+  "cleared": true,
+  "source": "797x1197 px; Wikimedia Commons, File:Donald_Ervin_Knuth_(cropped).jpg"
+ },
+ "Stephen A. Cook": {
+  "slug": "cook",
+  "dir": "portraits",
+  "aspect": 0.8031,
+  "cleared": true,
+  "source": "2060x2576 px; Wikimedia Commons, File:Stephen_A._Cook_1968_(enlarged_portion).jpg"
+ },
+ "Richard M. Karp": {
+  "slug": "karp",
+  "dir": "portraits",
+  "aspect": 0.9525,
+  "cleared": true,
+  "source": "2000x2003 px; Wikimedia Commons, File:Karp_mg_7725-b.cr2.jpg"
+ },
+ "Stephen A. Cook (2007)": {
+  "slug": "cook_2007",
+  "dir": "portraits",
+  "aspect": 0.817,
+  "cleared": true,
+  "source": "1200x1600 px; Wikimedia Commons, File:Stephen_Cook_June_2007.jpg"
  }
 }

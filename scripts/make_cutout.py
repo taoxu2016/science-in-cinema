@@ -1,5 +1,5 @@
 """Portrait photo -> the three diorama layers.
-python3 scripts/make_cutout.py <photo> <out dir> <slug> "<Dataset Name>" ["source and licence note"] [--plain-plate] [--bust] [--cleared]
+python3 scripts/make_cutout.py <photo> <out dir> <slug> "<Dataset Name>" ["source and licence note"] [--plain-plate] [--bust] [--cleared] [--model=<name>]
 
 Writes <slug>_cutout.png (subject, alpha, greyscale), <slug>_rim.png (halo for the rim light),
 <slug>_plate.jpg (the photo's own background with the subject painted out) and adds the person
@@ -10,7 +10,10 @@ cuts it off. If the picture shows more than one figure (a projection behind a sp
 the one standing at the bottom of the frame is kept. --bust keeps head and chest only, for
 full-figure photographs, so the face is as large on its card as everyone else's.
 Model note: u2net_human_seg kept patterned clothing and small props; the general models
-(u2net, isnet) dropped parts of them, and birefnet-portrait ran out of memory on 8 GB."""
+(u2net, isnet) dropped parts of them, and birefnet-portrait ran out of memory on 8 GB.
+--model=<name> picks another one for a photograph the default gets wrong. Episode 3: pale hair
+against a pale wall (Hoare) needed isnet-general-use, and a pale wall close round a head (Karp)
+needed u2net; the default kept a band of wall in both. Look at the cutout on a dark ground."""
 import json, os, sys
 import cv2
 import numpy as np
@@ -22,11 +25,12 @@ src, out, slug, person = args[:4]
 note = args[4] if len(args) > 4 else 'origin and rights not recorded'
 plain, cleared, bust = '--plain-plate' in sys.argv, '--cleared' in sys.argv, '--bust' in sys.argv
 cut_sides = False
+model = next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--model=')), 'u2net_human_seg')
 
 im = Image.open(src).convert('RGB')
 k = min(4.0, 2000 / max(im.size))                       # work at about 2000 px on the long side
 big = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
-m = np.asarray(remove(big, session=new_session('u2net_human_seg'), only_mask=True, post_process_mask=True)).astype(np.float32) / 255
+m = np.asarray(remove(big, session=new_session(model), only_mask=True, post_process_mask=True)).astype(np.float32) / 255
 H, W = m.shape
 
 # keep one figure: the largest one that reaches the bottom of the frame
