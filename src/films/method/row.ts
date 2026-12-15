@@ -127,22 +127,23 @@ export function outline(key: string, places: number, f: number, color: string, g
 
 // ---- the split (Hoare's method), run for real
 /** One check of the split: in which round, which card was picked, which card was checked against it, where that card stood, and whether it was the shorter. */
-export type SplitCheck = {round: number; pivot: number; card: number; place: number; shorter: boolean};
+export type SplitCheck = {round: number; pivot: number; card: number; place: number; shorter: boolean; gap: number};   // gap: the tile's column, between this card and its neighbour on the picked card's side
 /** One round: where every card stood before it and after it, its checks, the cards picked, and the cards that stand where they belong once it is over. */
 export type SplitRound = {before: number[]; after: number[]; checks: SplitCheck[]; pivots: number[]; placed: number[]};
 /** Pick one card (the first of its group). Move every shorter card to its left and every taller card to its right, keeping
  *  their order. That card is now where it belongs. Do the same to the group on each side, and to the groups inside those.
- *  `start[card]` is the place each card begins in. A group of one needs no check: it stands where it belongs. */
-export function split(heights: number[], start: number[]): SplitRound[] {
+ *  `start[card]` is the place each card begins in. A group of one needs no check: it stands where it belongs.
+ *  `choose` says which card of a group is picked (0, the first, unless told otherwise). */
+export function split(heights: number[], start: number[], choose: (group: number[], round: number) => number = () => 0): SplitRound[] {
   const place = start.slice(), rounds: SplitRound[] = [];
   let groups: number[][] = [start.map((_, c) => c).sort((a, b) => start[a] - start[b])];      // the cards of each group, in the order they stand
   while (groups.length) {
     const before = place.slice(), checks: SplitCheck[] = [], pivots: number[] = [], placed: number[] = [], next: number[][] = [], round = rounds.length;
     for (const g of groups) {
-      const pivot = g[0], base = Math.min(...g.map((c) => place[c])), shorter: number[] = [], taller: number[] = [];
-      for (const card of g.slice(1)) {
+      const pivot = g[choose(g, round)], base = Math.min(...g.map((c) => place[c])), shorter: number[] = [], taller: number[] = [];
+      for (const card of g.filter((c) => c !== pivot)) {
         const s = heights[card] < heights[pivot];
-        checks.push({round, pivot, card, place: before[card], shorter: s});
+        checks.push({round, pivot, card, place: before[card], shorter: s, gap: before[card] + (before[card] < before[pivot] ? 0.5 : -0.5)});
         (s ? shorter : taller).push(card);
       }
       shorter.forEach((c, i) => { place[c] = base + i; });
@@ -161,9 +162,9 @@ export type SplitRun = {heights: number[]; rounds: SplitRound[]; pick: number[];
 const splitGap = (r: SplitRun, k: number, i: number) => { const a = r.at[k]; return a.length > 1 ? (i + 1 < a.length ? a[i + 1] - a[i] : a[i] - a[i - 1]) : 0.3; };
 /** When check i of round k lays its tile. */
 export const splitTileTime = (r: SplitRun, k: number, i: number) => r.at[k][i] + Math.min(0.2, 0.45 * splitGap(r, k, i));
-/** Where the tile of a check of the split lies: in the triangle's own columns, just to the left of the place the checked card
- *  stood in (so a group's tiles lie between its cards), and one line further forward for every round. */
-export const splitTileAt = (c: SplitCheck): [number, number] => [slotX(c.place - 0.5), TILE_Z + c.round * PITCH];
+/** Where the tile of a check of the split lies: in the triangle's own columns, between the checked card and its neighbour on
+ *  the picked card's side (so a group's tiles lie between its cards), and one line further forward for every round. */
+export const splitTileAt = (c: SplitCheck): [number, number] => [slotX(c.gap), TILE_Z + c.round * PITCH];
 /** How many checks of the split have laid their tile by time t. */
 export const splitLaid = (r: SplitRun, t: number) => r.rounds.reduce((n, round, k) => n + round.checks.filter((_, i) => splitTileTime(r, k, i) <= t).length, 0);
 
@@ -204,3 +205,44 @@ export function splitLight(r: SplitRun, t: number): V3 {
   return [lerp(a[0], b[0], u), lerp(a[1], b[1], u) + Math.sin(Math.PI * u) * Math.min(0.3, 0.12 * Math.abs(b[0] - a[0])), ROW_Z];
 }
 export const evenly = (from: number, to: number, n: number) => Array.from({length: n}, (_, i) => (n > 1 ? lerp(from, to, i / (n - 1)) : from));
+/** "Pick the card at random": which card of each group is picked, drawn from a seeded generator so the film is the same every time. */
+export function randomPicks(seed: number): (group: number[]) => number {
+  let a = seed >>> 0;
+  const next = () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  return (group) => Math.floor(next() * group.length);
+}
+
+// ---- the row, grown: 8, 16, 32 and 64 cards. Each row holds all the cards of the one before, so the list really grows.
+const mulberry = (seed: number) => { let a = seed >>> 0; return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+/** `more` further heights between 4 and 30, none already in use, in quarter steps: invented, and irregular. */
+function moreHeights(have: number[], more: number, seed: number): number[] {
+  const r = mulberry(seed), free: number[] = [];
+  for (let v = 4; v <= 30; v += 0.25) if (!have.includes(v)) free.push(v);
+  const out: number[] = [];
+  while (out.length < more) out.push(free.splice(Math.floor(r() * free.length), 1)[0]);
+  return out;
+}
+/** The order a row first stands in: a shuffle drawn from a seeded generator. */
+function shuffled(n: number, seed: number): number[] {
+  const r = mulberry(seed), place = Array.from({length: n}, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [place[i], place[j]] = [place[j], place[i]]; }
+  return place;
+}
+export type Grown = {n: number; heights: number[]; start: number[]; rounds: SplitRound[]; strip: number; triangle: number};
+/** The rows of 8, 16, 32 and 64. `seeds` are [more heights, first order] for each row after the first; see GROWN below for the ones the film uses. */
+export function grow(seeds: [number, number][]): Grown[] {
+  const rows: Grown[] = [], make = (heights: number[], start: number[]): Grown => {
+    const rounds = split(heights, start);
+    return {n: heights.length, heights, start, rounds, strip: rounds.reduce((a, r) => a + r.checks.length, 0), triangle: (heights.length * (heights.length - 1)) / 2};
+  };
+  rows.push(make(FIRST, FIRST.map((_, i) => i)));
+  let heights = [...FIRST, ...MORE];
+  seeds.forEach(([h, o], k) => {
+    if (k > 0) heights = [...heights, ...moreHeights(heights, heights.length, h)];
+    rows.push(make(heights, shuffled(heights.length, o)));
+  });
+  return rows;
+}
+/** The film's rows. Seeds chosen so each row's split is as near as can be to the average for its size (16.9, 50.9, 139.9, 360.7):
+ *  8 cards 28 against 16 (1.75 times), 16 cards 120 against 51, 32 cards 496 against 140, 64 cards 2,016 against 360 (5.6 times). */
+export const GROWN = grow([[7, 8], [8, 29], [9, 67]]);
