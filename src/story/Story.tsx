@@ -27,12 +27,35 @@ function dress(x: TextView): React.ReactNode {
     case 'serif': return <div style={{font: `italic 60px ${SERIF}`, color: '#fff4e2'}}>{x.text}</div>;
     case 'quote': return <div style={{font: `italic 104px ${SERIF}`, color: '#f2fbff'}}>{x.text}</div>;
     case 'name': return <div style={{textAlign: 'center'}}><div style={{font: `46px ${SERIF}`, color: '#fff4e2'}}>{x.text}</div><div style={{...TAG, fontSize: 21, color: x.tint, marginTop: 8}}>{x.sub}</div></div>;
+    case 'credit': return <div style={{...TAG, fontSize: 21, letterSpacing: 5, color: '#cfeaf5'}}>{x.text}</div>;
+    case 'side': return <div><div style={{font: `44px ${SERIF}`, color: '#fff4e2'}}>{x.text}</div>{x.sub ? <div style={{...TAG, fontSize: 20, color: x.tint, marginTop: 6}}>{x.sub}</div> : null}</div>;
+    case 'count': return <div style={{font: `500 34px ${SANS}`, letterSpacing: 2, color: x.tint, fontVariantNumeric: 'tabular-nums'}}>{x.text}</div>;
+    case 'cost': return <div style={{font: `600 40px ${SANS}`, color: x.tint, fontVariantNumeric: 'tabular-nums'}}><span style={{...TAG, fontSize: 17, letterSpacing: 4, marginRight: 12, color: '#9fc3d2'}}>cost</span>{x.text}</div>;
+    case 'badge': return <div style={{font: `700 28px ${SANS}`, letterSpacing: 6, color: '#06141b', background: '#9fe9ff', padding: '4px 14px 4px 20px', borderRadius: 4, textShadow: 'none'}}>{x.text}</div>;
+    case 'code': {
+      const box: React.CSSProperties = {font: `30px/1.45 ${TYPED}`, whiteSpace: 'pre', padding: '18px 34px'};
+      const lines = (text: string) => text.split('\n').map((line, i) => {
+        const word = /^[A-Z]+/.exec(line)?.[0] ?? '';
+        return <div key={i}><span style={{color: '#8fe3ff'}}>{word}</span>{line.slice(word.length)}{i === text.split('\n').length - 1 ? <span style={{display: 'inline-block', width: 17, height: 30, marginLeft: 4, verticalAlign: -6, background: x.cursor ? '#9fe9ff' : 'transparent'}} /> : null}</div>;
+      });
+      return (
+        <div style={{position: 'relative', color: '#eaf9ff', border: '1px solid rgba(127,227,255,0.55)', borderRadius: 6, background: 'rgba(6,14,20,0.82)'}}>
+          <div style={{...box, visibility: 'hidden'}}>{lines(x.full ?? x.text)}</div>
+          <div style={{...box, position: 'absolute', left: 0, top: 0}}>{lines(x.text)}</div>
+        </div>
+      );
+    }
     case 'cell': return <div style={{font: `700 100px ${SANS}`, color: '#08161d', fontVariantNumeric: 'tabular-nums', letterSpacing: 2, textShadow: 'none'}}>{x.text}</div>;
-    case 'query': return (
-      <div style={{font: `38px ${TYPED}`, color: '#eaf9ff', padding: '18px 34px', border: '1px solid rgba(127,227,255,0.55)', borderRadius: 6, background: 'rgba(6,14,20,0.78)'}}>
-        {x.text}<span style={{display: 'inline-block', width: 20, height: 36, marginLeft: 5, verticalAlign: -6, background: x.cursor ? '#9fe9ff' : 'transparent'}} />
-      </div>
-    );
+    case 'query': {
+      const box: React.CSSProperties = {font: `38px ${TYPED}`, padding: '18px 34px', whiteSpace: 'pre'};
+      const cursor = <span style={{display: 'inline-block', width: 20, height: 36, marginLeft: 5, verticalAlign: -6, background: x.cursor ? '#9fe9ff' : 'transparent'}} />;
+      return (
+        <div style={{position: 'relative', color: '#eaf9ff', border: '1px solid rgba(127,227,255,0.55)', borderRadius: 6, background: 'rgba(6,14,20,0.78)'}}>
+          <div style={{...box, visibility: 'hidden'}}>{x.full ?? x.text}{cursor}</div>
+          <div style={{...box, position: 'absolute', left: 0, top: 0}}>{x.text}{cursor}</div>
+        </div>
+      );
+    }
   }
 }
 

@@ -64,9 +64,10 @@ const Rec: React.FC<{r: RecordView}> = ({r}) => {
   const bar = (key: number, x: number, z: number, w: number, d: number, color: THREE.Color, opacity: number) => (opacity > 0.01 ? (
     <mesh key={key} position={[x, y, z]} scale={[w, 1, d]}><boxGeometry args={[1, 0.004, 1]} /><meshBasicMaterial color={color} transparent={opacity < 0.995} opacity={opacity} /></mesh>
   ) : null);
-  const ink = mix('#39444b', '#7b93a3', m);
+  const ink = mix('#39444b', '#7b93a3', m), size = r.scale ?? 1;
+  if (size < 0.01) return null;
   return (
-    <group position={[r.x, r.y, r.z]} rotation={[0, r.yaw, 0]}>
+    <group position={[r.x, r.y, r.z]} rotation={[0, r.yaw, 0]} scale={size}>
       <mesh scale={[L(0.6, TABLE.width), 1, L(0.8, TABLE.row)]}>
         <boxGeometry args={[1, 0.02, 1]} />
         <meshLambertMaterial color={mix('#a9b6bd', '#2c4353', m)} emissive={mix('#fff1dc', '#c8efff', m)} emissiveIntensity={L(0.05 + r.lit * 0.5, 0.02 + r.glow * 0.8)} />
@@ -102,7 +103,7 @@ const Table: React.FC<{tb: TableView}> = ({tb}) => {
   const line = <meshBasicMaterial color={hot(CYAN, 1.7)} toneMapped={false} transparent opacity={tb.show} />;
   if (tb.show < 0.01) return null;
   return (
-    <group position={[tb.x, 0, 0]}>
+    <group position={[tb.x, 0, tb.z ?? 0]}>
       <mesh position={[0, 0.03, head]}><boxGeometry args={[TABLE.width, 0.02, TABLE.row]} /><meshBasicMaterial color={hot('#2f6f86', 1)} toneMapped={false} transparent opacity={tb.show} /></mesh>
       {[z0, z1].map((z) => <mesh key={z} position={[0, 0.012, z]}><boxGeometry args={[w * tb.show, 0.012, 0.024]} />{line}</mesh>)}
       {[-w / 2, w / 2].map((x) => <mesh key={x} position={[x, 0.012, (z0 + z1) / 2]}><boxGeometry args={[0.024, 0.012, (z1 - z0) * tb.show]} />{line}</mesh>)}
@@ -115,12 +116,12 @@ const Beam: React.FC<{b: BeamView}> = ({b}) => {
   const SEG = 48, RAD = 8;
   const geo = useMemo(() => {
     const a = new THREE.Vector3(...b.from), c = new THREE.Vector3(...b.to), mid = a.clone().add(c).multiplyScalar(0.5);
-    mid.y += 0.55 + a.distanceTo(c) * 0.14;
+    mid.y += b.lift !== undefined ? 2 * b.lift : 0.55 + a.distanceTo(c) * 0.14;     // the curve rises to half of this
     return new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, mid, c), SEG, 0.026, RAD, false);
-  }, [b.from.join(), b.to.join()]);       // eslint-disable-line react-hooks/exhaustive-deps
+  }, [b.from.join(), b.to.join(), b.lift]);       // eslint-disable-line react-hooks/exhaustive-deps
   geo.setDrawRange(0, Math.round(b.f * SEG) * RAD * 6);
-  if (b.f < 0.02) return null;
-  return <mesh geometry={geo}><meshBasicMaterial color={hot('#c9f3ff', 2.3)} toneMapped={false} transparent opacity={b.opacity} /></mesh>;
+  if (b.f < 0.02 || b.opacity < 0.01) return null;
+  return <mesh geometry={geo}><meshBasicMaterial color={hot('#c9f3ff', b.gain ?? 2.3)} toneMapped={false} transparent opacity={b.opacity} /></mesh>;
 };
 
 function poolTexture() {

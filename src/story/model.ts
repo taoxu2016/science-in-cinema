@@ -25,17 +25,19 @@ export type RecordView = {
   m: number;                        // 0 = a card in a room, 1 = a row of a table
   fk: Kind | null;                  // as a row: whose number its second cell holds
   glow: number; keyGlow: number; fkGlow: number; fkText: number;
+  scale?: number;                   // 0..1: the record grows into place (default 1)
 };
 export type StripView = {key: string; a: [number, number]; b: [number, number]; f: number; y: number; w: number; color: string; to: string; mix: number; gain: number; opacity: number};
 export type WalkerView = {key: string; x: number; y: number; z: number; show: number; red: number};
 export type MarkView = {key: string; x: number; z: number; alongX: boolean; show: number};
 export type StandView = {key: string; image: string; at: V3; height: number; aspect: number; show: number; tint: string; backing: boolean};
-export type TableView = {key: string; x: number; show: number};
-export type BeamView = {key: string; from: V3; to: V3; f: number; opacity: number};
+export type TableView = {key: string; x: number; z?: number; show: number};
+export type BeamView = {key: string; from: V3; to: V3; f: number; opacity: number; lift?: number; gain?: number};   // lift: how high the arc rises
 export type TextView = {
   key: string; at: V3; dx?: number; dy?: number; leader?: boolean; align?: 'left' | 'center'; opacity: number;
-  style: 'tag' | 'title' | 'serif' | 'quote' | 'name' | 'cell' | 'query';
+  style: 'tag' | 'title' | 'serif' | 'quote' | 'name' | 'side' | 'cell' | 'query' | 'code' | 'cost' | 'badge' | 'count' | 'credit';
   text: string; sub?: string; tint?: string; cursor?: boolean;
+  full?: string;                    // typed text: the whole text, so its box has its final size from the first letter
   world?: number;                   // text height in world units: the text grows and shrinks with the model
 };
 export type ModelState = {
