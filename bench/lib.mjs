@@ -6,6 +6,8 @@ import path from 'node:path';
 export const ROOT = path.resolve(import.meta.dirname, '..');
 const CHROME = process.env.SIC_CHROME ?? (fs.existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined);
 const browser = CHROME ? {browserExecutable: CHROME, chromeMode: 'chrome-for-testing'} : {};
+/** How to reach the browser, for scripts that call the renderer themselves. */
+export const BROWSER = {...browser, chromiumOptions: {gl: process.env.SIC_GL ?? 'swangle'}};
 
 export async function getBundle() {
   if (!CHROME) await ensureBrowser();   // downloads Chrome Headless Shell on first run

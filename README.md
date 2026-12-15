@@ -22,26 +22,47 @@ Python for asset preparation. Renders on a CPU-only machine; no GPU or desktop a
 Nothing in a beat sheet is a frame number. Change the script or the narration and every camera
 move, caption and label re-times itself.
 
-## Episode 1, "Where does the data live?": the story film
+## The story films (the current format)
 
-The current film is in `src/story/`. It is one model on a dark table that changes shape with the story
-(rooms joined by doors, then plain tables, then the sealed transaction). The timeline design in
-`src/Episode.tsx` and `src/data/` is the earlier approach, kept for reference.
+One model on a dark table that changes shape with the story, the picture doing exactly what the narration
+says. The timeline design in `src/Episode.tsx` and `src/data/` is the earlier approach, kept for reference.
+
+The code is in two parts:
+
+| Part | Where | What it is |
+|---|---|---|
+| The engine, shared by every film | `src/story/` | `kit.ts` (cue lookup, easing, boom camera), `model.ts` (what the model can be made of), `ModelScene.tsx` (draws it), `Story.tsx` (camera, text layer), `Thumb.tsx`, `film.ts` (what a film is) |
+| One folder per film | `src/films/<id>/` | its scenes as plain numbers, its cue times, its thumbnails, and `film.ts`, which lists the scenes in order |
+| The list of films | `src/films/index.ts` | one line per film |
+
+| Film | id | Scenes | Script | Word timings and narration |
+|---|---|---|---|---|
+| Episode 1, "Where does the data live?" | `data` | `src/films/data/` | `episodes/data/script.txt` | `public/story/` (`public/data/` belongs to the earlier timeline draft) |
+
+Every command takes the film's id. Compositions are named `<film>-<Scene>`, for example `data-Rooms`.
 
 | Step | Command |
 |---|---|
 | Time the recorded narration | `python3 scripts/time_recording.py episodes/data/script.txt public/story part1.mp3 part2.mp3 part3.mp3` |
-| Look at single frames of a scene | `node bench/stills.mjs 120,400 Rooms 1` |
-| Render the whole film, check every frame, join, add sound | `node bench/render_story.mjs out/film.mp4 Opening Rooms Tables Debate Test Bank Deal Coda Close` |
-| Render part of it | the same command with fewer scene names, in order |
-| Thumbnails, drawn by the film's own model | `node bench/thumbs.mjs tap,rooms 1 1` (last argument 0 leaves the headline off) |
-| Re-render one scene only | change it, then the same command with `--keep` after deleting `out/<Scene>_1_a.mp4` and `_b.mp4` |
+| Look at single frames of a scene | `node bench/stills.mjs 120,400 data-Rooms 1` |
+| Render the whole film, check every frame, join, add sound | `node bench/render_story.mjs data out/film.mp4` |
+| Render part of it | `node bench/render_story.mjs data out/part.mp4 Rooms Tables` (scene names, in order) |
+| Thumbnails, drawn by the film's own model | `node bench/thumbs.mjs data tap,rooms 1 1` (last argument 0 leaves the headline off) |
+| Re-render one scene only | change it, then the render command with `--keep` after deleting `out/data-<Scene>_1_a.mp4` and `_b.mp4` |
+| Check that a film has not changed | `node bench/same.mjs draw out/ref data` before a change to shared code, `node bench/same.mjs draw out/now data` after it, then `node bench/same.mjs compare out/ref out/now` |
 
-- `public/story/words.json` (word timings) is in git. `public/story/narration.mp3` is not: put the recording there.
-- A scene is cue times taken from the narration, a camera, and the state of the model at any moment. `story.ts` lists the nine scenes in order (`opening.ts`, `rooms.ts`, `tables.ts`, `debate.ts`, `test.ts`, `bank.ts` for Bank and Deal, `ending.ts` for Coda and Close); each starts exactly where the one before stops.
+- Word timings (`words.json`) are in git. The narration (`narration.mp3`, same folder) is not: put the recording there.
+- A scene is cue times taken from the narration, a camera, and the state of the model at any moment. A film's `film.ts` lists its scenes in order; each starts exactly where the one before stops. Episode 1 has nine (`opening.ts`, `rooms.ts`, `tables.ts`, `debate.ts`, `test.ts`, `bank.ts` for Bank and Deal, `ending.ts` for Coda and Close).
 - A scene draws all of its own frames. Its first frame can fall a few milliseconds before its cue on the 30 fps grid; it is still drawn by that scene, and the scene before must arrive at exactly the same picture (the opening reads the rooms scene's first state for this).
-- The whole film is 7,081 frames (3:56). On 2 cores without a GPU it renders in about 35 minutes at 1080p.
+- Episode 1 is 7,081 frames (3:56). On 2 cores without a GPU it renders in about 35 minutes at 1080p.
 - Fonts: the text uses DM Sans, Crimson Text and Courier 10 Pitch from the machine's installed fonts. Install them before rendering elsewhere.
+
+### Adding a film
+
+1. `episodes/<id>/script.txt`: the locked narration. Time the recording into `public/<id>/` with `scripts/time_recording.py`.
+2. `src/films/<id>/`: one file per scene (cue times from `cueTime(words, phrase)`, a camera, a state), and a `film.ts` like episode 1's that exports the film: its id, `media: '<id>'`, its `times` and its `scenes`.
+3. One line in `src/films/index.ts`.
+4. New things for the model to be made of go into the shared `src/story/model.ts` and `ModelScene.tsx`, as optional parts, so earlier films are untouched. Prove it: `bench/same.mjs` compares the model and camera at every frame of a film, and stills of every scene pixel for pixel. Draw the reference before touching shared code, on the same machine.
 
 ## Setup
 
@@ -82,7 +103,9 @@ Finished beats are kept in `out/<Composition>_<scale>/`; delete one file to re-r
                                 NavigatorHero, RelationalHero, TransactionHero)
     src/Episode.tsx             wires the layers together
     scripts/                    make_narration.py, time_recording.py, make_cutout.py, fetch_portraits.py, make_assets.py
-    bench/                      render_beats.mjs (production render), stills.mjs, benchmarks
+    src/story/, src/films/      the story films: shared engine, and one folder per film (see above)
+    bench/                      render_story.mjs (story films), same.mjs (has a film changed?), stills.mjs, thumbs.mjs,
+                                render_beats.mjs (the earlier timeline films), benchmarks
     public/                     narration, baked Blender set, generated assets
 
 ## Rules the code follows (each one was a bug or a measured cost)

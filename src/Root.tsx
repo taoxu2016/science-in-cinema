@@ -6,7 +6,7 @@ import {DATA_ACCENT, DATA_BEATS, DATA_HEROES, DATA_START_YEAR, DATA_THREAD, DATA
 import {PILOT_BEATS, PILOT_START_YEAR} from './data/pilot';
 import {Episode, type EpisodeProps} from './Episode';
 import {resolveBeats, type Word} from './timeline/beats';
-import {SCENES, storyTimes} from './story/story';
+import {FILMS} from './films';
 import {Story, type StoryProps} from './story/Story';
 import {Thumb, type ThumbProps} from './story/Thumb';
 
@@ -37,6 +37,13 @@ const loadRealAssets = async () => {
   }
   return merged;
 };
+
+// The story films (src/films). Each film gets its own components, made once, so the shared engine
+// never has to know which films exist.
+const STORY = new Map(FILMS.map((film) => [film.id, ((p) => <Story film={film} {...p} />) as React.FC<StoryProps>]));
+const THUMB = new Map(FILMS.map((film) => [film.id, ((p) => <Thumb film={film} {...p} />) as React.FC<ThumbProps>]));
+type Narration = {words: Word[]; duration: number};
+const narrationOf = async (media: string) => (await (await fetch(staticFile(`${media}/words.json`))).json()) as Narration;
 
 export const Root: React.FC = () => (
   <>
@@ -88,39 +95,42 @@ export const Root: React.FC = () => (
         return {durationInFrames: Math.round(vo.duration * FPS), props: {...props, beats, realAssets: await loadRealAssets(), narration: await present(props.narration), ambient: await present(props.ambient)}};
       }}
     />
-    {/* The story film: one composition per scene, each rendered to its own file and joined.
-        Scene edges sit on whole frames of the film, so the joins are seamless. */}
-    {SCENES.map((scene) => (
+    {/* The story films: one composition per scene, named <film>-<Scene>, each rendered to its own
+        file and joined. Scene edges sit on whole frames of the film, so the joins are seamless. */}
+    {FILMS.flatMap((film) => film.scenes.map((scene) => (
       <Composition
-        key={scene.id}
-        id={scene.id}
-        component={Story}
+        key={`${film.id}-${scene.id}`}
+        id={`${film.id}-${scene.id}`}
+        component={STORY.get(film.id)!}
         width={1920}
         height={1080}
         fps={FPS}
         durationInFrames={900}
-        defaultProps={{scene: scene.id, words: [], duration: 0, from: 0, to: 30} as StoryProps}
+        defaultProps={{scene: scene.id, media: film.media, words: [], duration: 0, from: 0, to: 30} as StoryProps}
         calculateMetadata={async ({props}) => {
-          const vo = (await (await fetch(staticFile('story/words.json'))).json()) as {words: Word[]; duration: number};
-          const T = storyTimes(vo.words, vo.duration), a = Math.round(scene.from(T) * FPS), b = Math.round(scene.to(T) * FPS);
+          const vo = await narrationOf(film.media);
+          const T = film.times(vo.words, vo.duration), a = Math.round(scene.from(T) * FPS), b = Math.round(scene.to(T) * FPS);
           return {durationInFrames: b - a, props: {...props, words: vo.words, duration: vo.duration, from: a / FPS, to: b / FPS}};
         }}
       />
+    )))}
+    {/* Thumbnails, drawn by each film's own model: node bench/thumbs.mjs <film> */}
+    {FILMS.filter((film) => film.thumbs).map((film) => (
+      <Composition
+        key={`${film.id}-Thumb`}
+        id={`${film.id}-Thumb`}
+        component={THUMB.get(film.id)!}
+        width={1920}
+        height={1080}
+        fps={FPS}
+        durationInFrames={1}
+        defaultProps={{pick: Object.keys(film.thumbs!.heads)[0], picks: Object.keys(film.thumbs!.heads), words: [], duration: 0, type: true} as ThumbProps}
+        calculateMetadata={async ({props}) => {
+          const vo = await narrationOf(film.media);
+          return {props: {...props, words: vo.words, duration: vo.duration}};
+        }}
+      />
     ))}
-    {/* Thumbnails, drawn by the film's own model: node bench/thumbs.mjs */}
-    <Composition
-      id="Thumb"
-      component={Thumb}
-      width={1920}
-      height={1080}
-      fps={FPS}
-      durationInFrames={1}
-      defaultProps={{pick: 'tap', words: [], duration: 0, type: true} as ThumbProps}
-      calculateMetadata={async ({props}) => {
-        const vo = (await (await fetch(staticFile('story/words.json'))).json()) as {words: Word[]; duration: number};
-        return {props: {...props, words: vo.words, duration: vo.duration}};
-      }}
-    />
     {/* Look at any card: node bench/stills.mjs 10 CardCheck 1 bloom 4 0.5 1998 */}
     <Composition
       id="CardCheck"

@@ -1,5 +1,5 @@
-import {boomCamera, clamp, cueTime, ease, lerp, type CamKey, type CamPose, type Word} from './kit';
-import {CYAN, KINDS, TABLE, cellAt, rowZ, tableX, type Kind, type ModelState, type V3} from './model';
+import {boomCamera, clamp, cueTime, ease, lerp, type CamKey, type CamPose, type Word} from '../../story/kit';
+import {CYAN, KINDS, TABLE, cellAt, rowZ, tableX, type Kind, type ModelState, type V3} from '../../story/model';
 import {ROOMS, roomsCamera, roomsState, type Times as RoomTimes} from './rooms';
 
 // Scene: Codd's answer. It starts exactly where the rooms scene stops: the rooms rearranged, the

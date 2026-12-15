@@ -1,5 +1,5 @@
-import {boomCamera, clamp, cueTime, ease, lerp, type CamKey, type CamPose, type Word} from './kit';
-import {CYAN, KINDS, rowZ, tableX, type BeamView, type ModelState, type RecordView, type V3} from './model';
+import {boomCamera, clamp, cueTime, ease, lerp, type CamKey, type CamPose, type Word} from '../../story/kit';
+import {CYAN, KINDS, rowZ, tableX, type BeamView, type ModelState, type RecordView, type V3} from '../../story/model';
 import {FRONT, MAP_X, debateCamera, debateState} from './debate';
 import {FK, QUESTION, SLOT} from './tables';
 import type {StoryTimes} from './times';

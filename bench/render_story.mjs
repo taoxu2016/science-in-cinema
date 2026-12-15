@@ -1,18 +1,20 @@
-// Render scenes of the story film, check every frame, join them, and lay the narration under them.
-//   node bench/render_story.mjs <out.mp4> <scene> [<scene> ...] [--scale=0.5]
-//   e.g. node bench/render_story.mjs out/rooms-and-tables.mp4 Rooms Tables
-// The scenes must follow each other in the film. Each scene is one file (two halves, see below), so
-// changing a scene means re-rendering only that scene: add --keep to reuse the other pictures.
+// Render scenes of a story film, check every frame, join them, and lay the narration under them.
+//   node bench/render_story.mjs <film> <out.mp4> [<Scene> ...] [--scale=0.5] [--keep]
+//   e.g. node bench/render_story.mjs data out/film.mp4                 the whole of episode 1
+//        node bench/render_story.mjs data out/part.mp4 Rooms Tables    two scenes of it
+// <film> is a film's id in src/films/index.ts. Named scenes must follow each other in the film; with no
+// names, every scene is rendered. Each scene is one file (two halves, see below), so changing a scene
+// means re-rendering only that scene: add --keep to reuse the other pictures.
 //
 // Each browser renders with ONE tab. Two tabs in one browser share the software GL context here and
 // now and then hand back a frame made of repeated tiles (seen as flashes). To use both CPU cores a
 // scene is split in two halves, each rendered by its own process, and joined without re-encoding.
-// Pictures are rendered silent; sound is cut from public/story/narration.mp3 at the first scene's
-// start time and mixed with the ambient bed, once, at the end.
+// Pictures are rendered silent; sound is cut from the film's narration.mp3 (in its folder in public/)
+// at the first scene's start time and mixed with the ambient bed, once, at the end.
 import {execFileSync, spawn} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import {renderMedia, selectComposition} from '@remotion/renderer';
+import {getCompositions, renderMedia, selectComposition} from '@remotion/renderer';
 import {getBundle, ROOT} from './lib.mjs';
 
 const args = process.argv.slice(2);
@@ -32,10 +34,18 @@ if (args[0] === '--part') {                       // a child process: one stretc
   process.exit(0);
 }
 
-const [out, ...ids] = args.filter((a) => !a.startsWith('--'));
+const [film, out, ...names] = args.filter((a) => !a.startsWith('--'));
 const keep = Boolean(flag('keep'));
-const scenes = [];
-for (const id of ids) scenes.push(await selectComposition({serveUrl, id, inputProps: {}, ...opts}));
+const all = (await getCompositions(serveUrl, {inputProps: {}, logLevel: 'error', ...opts})).filter((c) => c.id.startsWith(`${film}-`) && c.props.scene);
+if (!film || !out || !all.length) {
+  console.error(`usage: node bench/render_story.mjs <film> <out.mp4> [<Scene> ...] [--scale=0.5] [--keep]\n` + (film && !all.length ? `There is no film called "${film}" in src/films/index.ts.` : ''));
+  process.exit(2);
+}
+const scenes = names.length ? names.map((n) => {
+  const c = all.find((x) => x.props.scene === n);
+  if (!c) throw new Error(`"${film}" has no scene called ${n}. It has: ${all.map((x) => x.props.scene).join(', ')}`);
+  return c;
+}) : all;
 scenes.slice(1).forEach((s, i) => { if (Math.abs(s.props.from - scenes[i].props.to) > 1e-6) throw new Error(`${s.id} does not start where ${scenes[i].id} stops`); });
 
 const files = [];
@@ -52,7 +62,7 @@ for (const scene of scenes) {
   console.log(`${scene.id}: ${N} frames in ${Math.round(secs)} s (${Math.round((secs * 1000) / N)} ms/frame of waiting)`);
 }
 const total = scenes.reduce((n, s) => n + s.durationInFrames, 0), fps = scenes[0].fps;
-const silent = path.join(ROOT, 'out', `story_${scale}_picture.mp4`), list = silent.replace('.mp4', '.txt');
+const silent = path.join(ROOT, 'out', `${film}_${scale}_picture.mp4`), list = silent.replace('.mp4', '.txt');
 fs.writeFileSync(list, files.map((f) => `file '${f}'`).join('\n'));
 execFileSync('ffmpeg', ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', silent]);
 
@@ -70,12 +80,12 @@ for (let f = 1; f < frames - 1; f++) {
 console.log(damaged.length ? `DAMAGED FRAMES: ${damaged.join(', ')}` : `checked ${frames} frames: none damaged`);
 
 const dur = total / fps, from = scenes[0].props.from ?? 0;
-const narration = path.join(ROOT, 'public/story/narration.mp3'), ambient = path.join(ROOT, 'public/audio/ambient.wav');
+const narration = path.join(ROOT, 'public', scenes[0].props.media, 'narration.mp3'), ambient = path.join(ROOT, 'public/audio/ambient.wav');
 if (fs.existsSync(narration)) {
   const bed = fs.existsSync(ambient);
   execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', silent, '-ss', String(from), '-t', String(dur), '-i', narration, ...(bed ? ['-stream_loop', '-1', '-i', ambient] : []),
     '-filter_complex', `${bed ? '[2:a]volume=0.3[b];[1:a][b]amix=inputs=2:duration=first:normalize=0' : '[1:a]anull'},afade=t=in:d=0.2,afade=t=out:st=${dur - 0.5}:d=0.5[a]`,
     '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-t', String(dur), out]);
   console.log('sound: narration' + (bed ? ' + ambient' : ''), '->', out);
-} else { fs.copyFileSync(silent, out); console.log('no narration found: silent picture ->', out); }
+} else { fs.copyFileSync(silent, out); console.log(`no narration at ${path.relative(ROOT, narration)}: silent picture ->`, out); }
 if (damaged.length) process.exit(1);

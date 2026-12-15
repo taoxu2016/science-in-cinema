@@ -1,5 +1,5 @@
-import {boomCamera, clamp, cueTime, ease, lerp, mixHex, type CamKey, type CamPose, type Word} from './kit';
-import {AMBER, CYAN, DISK_AT, MONEY, REEL_AT, SURFACE_Y, type ModelState, type RecordView, type StandView, type StripView, type TextView, type V3} from './model';
+import {boomCamera, clamp, cueTime, ease, lerp, mixHex, type CamKey, type CamPose, type Word} from '../../story/kit';
+import {AMBER, CYAN, DISK_AT, MONEY, REEL_AT, SURFACE_Y, type ModelState, type RecordView, type StandView, type StripView, type TextView, type V3} from '../../story/model';
 import {ROOMS, centre, roomsCamera, roomsState, type Times as RoomTimes} from './rooms';
 import type {StoryTimes} from './times';
 

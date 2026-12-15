@@ -1,5 +1,5 @@
-import {boomCamera, clamp, cueTime, ease, lerp, mixHex, type CamKey, type CamPose, type Word} from './kit';
-import {KIND_TINT, MONEY, RED, cellAt, rowZ, tableX, type BeamView, type ModelState, type PaneView, type TextView, type TokenView, type V3} from './model';
+import {boomCamera, clamp, cueTime, ease, lerp, mixHex, type CamKey, type CamPose, type Word} from '../../story/kit';
+import {KIND_TINT, MONEY, RED, cellAt, rowZ, tableX, type BeamView, type ModelState, type PaneView, type TextView, type TokenView, type V3} from '../../story/model';
 import {SLOT} from './tables';
 import {testCamera, testState} from './test';
 import type {StoryTimes} from './times';

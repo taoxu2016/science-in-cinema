@@ -1,5 +1,5 @@
-import type {CamPose, Word} from './kit';
-import type {ModelState} from './model';
+import type {Film, Scene} from '../../story/film';
+import type {Word} from '../../story/kit';
 import {bankCamera, bankState, bankTimes, dealCamera, dealState, dealTimes} from './bank';
 import {debateCamera, debateState, debateTimes} from './debate';
 import {closeCamera, closeState, closeTimes, codaCamera, codaState, codaTimes} from './ending';
@@ -7,11 +7,12 @@ import {openCamera, openState, openTimes} from './opening';
 import {roomsCamera, roomsState, roomsTimes} from './rooms';
 import {tablesCamera, tablesState, tablesTimes} from './tables';
 import {testCamera, testState, testTimes} from './test';
+import {HEADS, thumbAt} from './thumbs';
 import type {StoryTimes} from './times';
 
-// The film is one model seen through a chain of scenes. Each scene owns a stretch of the narration
-// and starts exactly where the one before it stops. Add a scene: a file like tables.ts, then one
-// line in SCENES.
+// Episode 1, "Where does the data live?". The film is one model seen through a chain of scenes. Each
+// scene owns a stretch of the narration and starts exactly where the one before it stops. Add a scene:
+// a file like tables.ts, then one line in SCENES.
 export type {StoryTimes};
 export const storyTimes = (words: Word[], duration: number): StoryTimes => {
   const rooms = roomsTimes(words);
@@ -19,8 +20,7 @@ export const storyTimes = (words: Word[], duration: number): StoryTimes => {
     coda: codaTimes(words), close: closeTimes(words, duration)};
 };
 
-type Scene = {id: string; from: (T: StoryTimes) => number; to: (T: StoryTimes) => number; at: (t: number, T: StoryTimes) => {state: ModelState; pose: CamPose}};
-export const SCENES: Scene[] = [
+export const SCENES: Scene<StoryTimes>[] = [
   {id: 'Opening', from: () => 0, to: (T) => T.rooms.start, at: (t, T) => ({state: openState(t, T), pose: openCamera(t, T)})},
   {id: 'Rooms', from: (T) => T.rooms.start, to: (T) => T.tables.start, at: (t, T) => ({state: roomsState(t, T.rooms), pose: roomsCamera(t, T.rooms)})},
   {id: 'Tables', from: (T) => T.tables.start, to: (T) => T.debate.start, at: (t, T) => ({state: tablesState(t, T.rooms, T.tables), pose: tablesCamera(t, T.rooms, T.tables)})},
@@ -31,9 +31,12 @@ export const SCENES: Scene[] = [
   {id: 'Coda', from: (T) => T.coda.start, to: (T) => T.close.start, at: (t, T) => ({state: codaState(t, T), pose: codaCamera(t, T)})},
   {id: 'Close', from: (T) => T.close.start, to: (T) => T.close.end, at: (t, T) => ({state: closeState(t, T), pose: closeCamera(t, T)})},
 ];
-/** Whatever is on screen at narration time t, in the named scene. A composition always draws its own scene,
- *  so a frame that sits a few milliseconds before a cue is never handed to the scene before. */
-export function storyAt(id: string, t: number, T: StoryTimes) {
-  const scene = SCENES.find((s) => s.id === id) ?? SCENES.find((s) => t < s.to(T)) ?? SCENES[SCENES.length - 1];
-  return scene.at(t, T);
-}
+export const DATA: Film<StoryTimes> = {
+  id: 'data',
+  title: 'Where does the data live?',
+  media: 'story',                  // public/story (public/data belongs to the earlier timeline draft)
+  script: 'episodes/data/script.txt',
+  times: storyTimes,
+  scenes: SCENES,
+  thumbs: {at: thumbAt, heads: HEADS},
+};

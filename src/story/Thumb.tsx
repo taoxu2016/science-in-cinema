@@ -1,25 +1,17 @@
 import React, {useMemo} from 'react';
 import {AbsoluteFill, useVideoConfig} from 'remotion';
+import type {Film} from './film';
 import type {Word} from './kit';
-import {storyTimes} from './story';
 import {Picture} from './Story';
-import {thumbAt} from './thumb';
 
-export type ThumbProps = {pick: string; words: Word[]; duration: number; type: boolean};
-type Line = {text: string; size: number; color?: string; gap?: number};
-const HEAD: Record<string, {lines: Line[]; left: number; top: number; scrim: string}> = {
-  tap: {left: 86, top: 96, scrim: 'linear-gradient(100deg, rgba(2,4,8,0.9) 0%, rgba(2,4,8,0.72) 34%, rgba(2,4,8,0) 62%)',
-    lines: [{text: '4 TURING', size: 196}, {text: 'AWARDS', size: 196}, {text: 'FOR ONE TAP', size: 118, color: '#ffb45e', gap: 26}]},
-  rooms: {left: 86, top: 96, scrim: 'linear-gradient(100deg, rgba(2,4,8,0.9) 0%, rgba(2,4,8,0.72) 34%, rgba(2,4,8,0) 62%)',
-    lines: [{text: 'HOW DID IT', size: 150}, {text: 'KNOW WHERE', size: 150}, {text: 'TO LOOK?', size: 150, color: '#ffb45e'}]},
-};
+export type ThumbProps = {pick: string; picks: string[]; words: Word[]; duration: number; type: boolean};
 
-/** A thumbnail: one picture of the model, and (with `type`) a short headline in the film's sans. */
-export const Thumb: React.FC<ThumbProps> = ({pick, words, duration, type}) => {
+/** A thumbnail: one picture of a film's model, and (with `type`) a short headline in the film's sans. */
+export const Thumb: React.FC<ThumbProps & {film: Film}> = ({film, pick, words, duration, type}) => {
   const {height} = useVideoConfig(), k = height / 1080;
-  const T = useMemo(() => (words.length ? storyTimes(words, duration) : null), [words, duration]);
-  if (!T) return <AbsoluteFill style={{backgroundColor: '#04060a'}} />;
-  const {state, pose} = thumbAt(pick, T), head = HEAD[pick] ?? HEAD.tap;
+  const T = useMemo(() => (words.length ? film.times(words, duration) : null), [film, words, duration]);
+  if (!T || !film.thumbs) return <AbsoluteFill style={{backgroundColor: '#04060a'}} />;
+  const {state, pose} = film.thumbs.at(pick, T), head = film.thumbs.heads[pick] ?? Object.values(film.thumbs.heads)[0];
   return (
     <AbsoluteFill>
       <Picture state={state} pose={pose} />

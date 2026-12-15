@@ -1,5 +1,5 @@
-import {boomCamera, clamp, cueTime, ease, lerp, type CamKey, type CamPose, type Word} from './kit';
-import {SURFACE_Y, type ModelState, type StandView, type TextView, type V3} from './model';
+import {boomCamera, clamp, cueTime, ease, lerp, type CamKey, type CamPose, type Word} from '../../story/kit';
+import {SURFACE_Y, type ModelState, type StandView, type TextView, type V3} from '../../story/model';
 import {dealCamera, dealState, ledgerX} from './bank';
 import {CAST} from './opening';
 import type {StoryTimes} from './times';

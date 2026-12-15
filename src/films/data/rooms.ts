@@ -1,5 +1,5 @@
-import {boomCamera, clamp, cueTime, ease, lerp, type CamKey, type CamPose, type Word} from './kit';
-import {AMBER, BOX, CELL, COLS, FLOOR_T, KINDS, RED, ROWS, WALL_H, WALL_T, type Kind, type ModelState} from './model';
+import {boomCamera, clamp, cueTime, ease, lerp, type CamKey, type CamPose, type Word} from '../../story/kit';
+import {AMBER, BOX, CELL, COLS, FLOOR_T, KINDS, RED, ROWS, WALL_H, WALL_T, type Kind, type ModelState} from '../../story/model';
 
 // Scene: Bachman's linked records, staged as the script describes them.
 //   "links one record to the next, like rooms joined by doors"   records, then links, then rooms rise and doors open

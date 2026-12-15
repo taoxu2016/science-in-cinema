@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import type {CamPose, Word} from './kit';
 import type {ModelState, TextView} from './model';
 import {ModelScene} from './ModelScene';
-import {storyAt, storyTimes} from './story';
+import {filmAt, type Film} from './film';
 
 const Cam: React.FC<{pose: CamPose}> = ({pose}) => {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
@@ -108,14 +108,14 @@ export const Picture: React.FC<{state: ModelState; pose: CamPose}> = ({state, po
   );
 };
 
-export type StoryProps = {scene: string; words: Word[]; duration: number; from: number; to: number};
+export type StoryProps = {scene: string; media: string; words: Word[]; duration: number; from: number; to: number};
 
-/** The story film between `from` and `to` seconds of the narration. */
-export const Story: React.FC<StoryProps> = ({scene, words, duration, from}) => {
+/** One scene of a film, between `from` and `to` seconds of its narration. */
+export const Story: React.FC<StoryProps & {film: Film}> = ({film, scene, words, duration, from}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
-  const T = useMemo(() => (words.length ? storyTimes(words, duration) : null), [words, duration]);
+  const T = useMemo(() => (words.length ? film.times(words, duration) : null), [film, words, duration]);
   if (!T) return <AbsoluteFill style={{backgroundColor: '#04060a'}} />;
-  const {state, pose} = storyAt(scene, from + frame / fps, T);
+  const {state, pose} = filmAt(film, scene, from + frame / fps, T);
   return <Picture state={state} pose={pose} />;
 };

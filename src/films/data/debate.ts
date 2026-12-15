@@ -1,5 +1,5 @@
-import {boomCamera, clamp, cueTime, ease, lerp, type CamKey, type CamPose, type Word} from './kit';
-import {AMBER, BOX, CELL, CYAN, FLOOR_T, KINDS, WALL_T, type Kind, type MarkView, type ModelState, type RecordView, type RoomView, type StripView, type V3, type WalkerView} from './model';
+import {boomCamera, clamp, cueTime, ease, lerp, type CamKey, type CamPose, type Word} from '../../story/kit';
+import {AMBER, BOX, CELL, CYAN, FLOOR_T, KINDS, WALL_T, type Kind, type MarkView, type ModelState, type RecordView, type RoomView, type StripView, type V3, type WalkerView} from '../../story/model';
 import {CUSTOMER, ORDER, PARTS, QUESTION, SLOT, tablesCamera, tablesState, type TablesRest} from './tables';
 import type {StoryTimes} from './times';
 
