@@ -74,7 +74,7 @@ That promise is why strangers can trade through machines that neither of them ow
 
 <break time="1.0s" />
 
-Stonebraker keeps building. He releases Ingres, and later its successor Postgres, as open software — carrying these ideas out of a few laboratories and underneath the software the world runs on today. His award comes in 2014.
+Back at Berkeley, Stonebraker keeps pushing the model further. Both Ingres and its successor, Postgres, are released as open software — carrying these ideas out of a few laboratories and underneath the software the world runs on today. His award comes in 2014.
 
 <break time="1.0s" />
 

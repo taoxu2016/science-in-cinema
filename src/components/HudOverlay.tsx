@@ -6,7 +6,7 @@ const PHASES = ['problem', 'idea', 'consequence'] as const;
 
 // 2D precision layer: real DOM typography and SVG over the canvas. Cinema mode shows only this;
 // review chrome (scrubbers, frame counters) belongs to Studio, never to the composition.
-export const HudOverlay: React.FC<{pose: Pose; accent: string; eraLabel: string; vignette?: boolean}> = ({pose, accent, eraLabel, vignette}) => {
+export const HudOverlay: React.FC<{pose: Pose; accent: string; eraLabel: string; vignette?: boolean; title?: string}> = ({pose, accent, eraLabel, vignette, title = 'THE INVISIBLE ARCHITECTS'}) => {
   const frame = useCurrentFrame();
   const b = pose.beat;
   const inT = interpolate(frame, [b.startFrame, b.startFrame + 12], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
@@ -19,7 +19,7 @@ export const HudOverlay: React.FC<{pose: Pose; accent: string; eraLabel: string;
     <AbsoluteFill style={{fontFamily: '"DM Sans", sans-serif', color: '#e9edf5', pointerEvents: 'none'}}>
       {vignette ? <AbsoluteFill style={{background: 'radial-gradient(ellipse at center, rgba(0,0,0,0) 52%, rgba(0,0,0,0.62) 100%)'}} /> : null}
       <div style={{position: 'absolute', left: 84, top: 64, letterSpacing: 6, fontSize: 20, opacity: 0.72}}>
-        SCIENCE IN CINEMA <span style={{color: accent, margin: '0 14px'}}>/</span> THE INVISIBLE ARCHITECTS
+        SCIENCE IN CINEMA <span style={{color: accent, margin: '0 14px'}}>/</span> {title}
       </div>
       <div style={{position: 'absolute', right: 84, top: 50, textAlign: 'right', opacity: onRail ? 1 : 0}}>
         <div style={{fontSize: 64, fontWeight: 300, fontVariantNumeric: 'tabular-nums', lineHeight: 1}}>{year}</div>

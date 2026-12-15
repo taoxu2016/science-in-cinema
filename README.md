@@ -11,14 +11,33 @@ Python for asset preparation. Renders on a CPU-only machine; no GPU or desktop a
 
 | Step | You edit | Command | Result |
 |---|---|---|---|
-| 1. Script | `episodes/<name>/script.txt` | `python3 scripts/make_narration.py episodes/pilot/script.txt public/pilot` | `words.json`: a time for every word |
+| 1. Script | `episodes/<name>/script.txt` | `python3 scripts/make_narration.py episodes/data/script.txt public/data` | `words.json`: an estimated time for every word |
+| 1b. Narration | `episodes/<name>/voice.json` | same command with `--elevenlabs` (needs `ELEVENLABS_API_KEY` in the environment) | `narration.mp3` and exact word times. Only changed paragraphs are re-recorded |
+| 1c. Narration recorded elsewhere | the audio files, in order | `python3 scripts/time_recording.py episodes/data/script.txt public/data part1.mp3 part2.mp3 ...` | The same two files, timed by listening to the recording. Refuses to write if the recording and the script say different things. Pauses shorter than the script's `<break>` lines are lengthened (`--keep-pauses` to leave them) |
 | 2. Beats | `src/data/<name>.ts` | | camera stops, captions and labels keyed to phrases of the script |
 | 3. Portraits | `credits.md` | `python3 scripts/make_cutout.py <photo> public/portraits <slug> "<Name>" "<source>" --cleared` | cutout, rim and plate layers. `public/portraits` is for cleared photographs (in git); use `public/real` for anything not yet cleared (ignored). Check a card with `node bench/stills.mjs 10 CardCheck 1 bloom 4 0.5 <year>` |
 | 4. Look | | `node bench/stills.mjs 700,1440 Pilot 1` | full-size stills of chosen frames |
-| 5. Render | | `npm run pilot:draft` (540p) or `npm run pilot` (1080p) | one file per beat, joined, sound added once |
+| 5. Render | | `npm run data:draft` (540p) or `npm run data` (1080p); `pilot:draft` and `pilot` for the overture | one file per beat, joined, sound added once. `npm run beats Data` prints the timed beat sheet |
 
 Nothing in a beat sheet is a frame number. Change the script or the narration and every camera
 move, caption and label re-times itself.
+
+## Episode 1, "Where does the data live?": the story film
+
+The current film is in `src/story/`. It is one model on a dark table that changes shape with the story
+(rooms joined by doors, then plain tables, then the sealed transaction). The timeline design in
+`src/Episode.tsx` and `src/data/` is the earlier approach, kept for reference.
+
+| Step | Command |
+|---|---|
+| Time the recorded narration | `python3 scripts/time_recording.py episodes/data/script.txt public/story part1.mp3 part2.mp3 part3.mp3` |
+| Look at single frames of a scene | `node bench/stills.mjs 120,400 Rooms 1` |
+| Render scenes, check every frame, join, add sound | `node bench/render_story.mjs out/film.mp4 Rooms Tables` |
+| Re-render one scene only | change it, then the same command with `--keep` after deleting `out/<Scene>_1_a.mp4` and `_b.mp4` |
+
+- `public/story/words.json` (word timings) is in git. `public/story/narration.mp3` is not: put the recording there.
+- A scene is one file (`rooms.ts`, `tables.ts`): cue times taken from the narration, a camera, and the state of the model at any moment. `story.ts` lists the scenes in order; each starts exactly where the one before stops.
+- Fonts: the text uses DM Sans, Crimson Text and Courier 10 Pitch from the machine's installed fonts. Install them before rendering elsewhere.
 
 ## Setup
 
@@ -52,12 +71,13 @@ Finished beats are kept in `out/<Composition>_<scale>/`; delete one file to re-r
 ## Layout
 
     episodes/pilot/script.txt   narration, with <break time="0.8s" /> tags
-    src/data/                   laureates.ts (dataset), pilot.ts (beat sheet)
+    src/data/                   laureates.ts (dataset), pilot.ts and data.ts (beat sheets: overture, episode 1)
     src/timeline/               words -> beats -> camera pose: pure functions of the frame number
     src/components/             DarkFieldStage, TimelineRail, DioramaCard25D, CameraRig, WorldLabels,
-                                HudOverlay, PostFX, HeroMediaLayer, BakedSet, hero/RelationalHero
+                                HudOverlay, PostFX, HeroMediaLayer, BakedSet, hero/ (one component per hero stop:
+                                NavigatorHero, RelationalHero, TransactionHero)
     src/Episode.tsx             wires the layers together
-    scripts/                    make_narration.py, make_cutout.py, fetch_portraits.py, make_assets.py
+    scripts/                    make_narration.py, time_recording.py, make_cutout.py, fetch_portraits.py, make_assets.py
     bench/                      render_beats.mjs (production render), stills.mjs, benchmarks
     public/                     narration, baked Blender set, generated assets
 
@@ -71,6 +91,9 @@ Finished beats are kept in `out/<Composition>_<scale>/`; delete one file to re-r
 5. Assets that appear mid-shot hold the frame and force a redraw (`useTex`).
 6. Only animate live uniforms on post effects; constructor arguments rebuild the effect.
 7. A photograph enters git (`public/portraits/`) only when its row in `credits.md` is complete; until then it lives in `public/real/`, which is ignored.
+8. One browser tab per render process. Two tabs in one browser share the software GL context and
+   now and then return a frame made of repeated tiles (seen as flashes). `render_story.mjs` splits a
+   scene between two single-tab processes instead, and checks every finished frame.
 
 ## Status of the content
 

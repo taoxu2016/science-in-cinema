@@ -1,0 +1,3208 @@
+{
+ "mode": "recording",
+ "duration": 236.034,
+ "paragraphs": [
+  {
+   "text": "You tap a card. A second later, a bank you have never visited agrees that the money is yours to spend.",
+   "start": 0.51,
+   "end": 6.74
+  },
+  {
+   "text": "Somewhere, a machine found one fact among billions. It is worth asking how it knew where to look.",
+   "start": 7.54,
+   "end": 14.36
+  },
+  {
+   "text": "Four winners of the Turing Award spent their careers on that question. They did not all agree on the answer.",
+   "start": 15.36,
+   "end": 21.41
+  },
+  {
+   "text": "Start in the early nineteen-sixties, at General Electric. Data is moving from reels of tape onto spinning disks, and nobody is sure how to organize it.",
+   "start": 22.21,
+   "end": 31.24
+  },
+  {
+   "text": "Charles Bachman builds a system that links one record to the next, like rooms joined by doors. To answer a question, a programmer walks the route: this customer, through this door, to that order, and on to that part.",
+   "start": 31.65,
+   "end": 44.9
+  },
+  {
+   "text": "Bachman has a name for the person doing the walking. The programmer as navigator.",
+   "start": 45.5,
+   "end": 50.385
+  },
+  {
+   "text": "It works. In 1973 it earns him the Turing Award.",
+   "start": 50.985,
+   "end": 54.92
+  },
+  {
+   "text": "But every question needs its own hand-written route. And when someone rearranges the rooms, the old routes lead nowhere.",
+   "start": 55.385,
+   "end": 61.89
+  },
+  {
+   "text": "Three years before that award, at an IBM laboratory in California, Edgar Codd publishes a paper with a strange suggestion.",
+   "start": 63.09,
+   "end": 70.98
+  },
+  {
+   "text": "Stop navigating.",
+   "start": 71.55,
+   "end": 72.78
+  },
+  {
+   "text": "Put the facts in plain tables. Let a shared value, a customer number, an order number, be the only link between them. Then say what you want, and leave the route to the machine.",
+   "start": 73.38,
+   "end": 84.73
+  },
+  {
+   "text": "In May of 1974, the two ideas meet at a workshop in Ann Arbor, Michigan. Codd and his colleague Chris Date argue for tables. Bachman leads the case for the map.",
+   "start": 85.53,
+   "end": 96.5
+  },
+  {
+   "text": "The case against Codd is simple, and it is not foolish. A machine choosing its own route will never be as quick as an expert who knows the way.",
+   "start": 96.99,
+   "end": 105.49
+  },
+  {
+   "text": "So the claim is put to the test. At IBM, a team builds a system called System R. Donald Chamberlin and Raymond Boyce give it a language for asking questions, which becomes SQL. Patricia Selinger gives it a way to weigh the possible routes and pick the cheapest.",
+   "start": 106.49,
+   "end": 122.83
+  },
+  {
+   "text": "At Berkeley, Michael Stonebraker and Eugene Wong build another, called Ingres.",
+   "start": 123.25,
+   "end": 127.75
+  },
+  {
+   "text": "Both work. A rare expert could still out-steer the machine. Almost nobody else could.",
+   "start": 128.35,
+   "end": 134.04
+  },
+  {
+   "text": "In 1981, the Turing Award goes to Codd.",
+   "start": 134.445,
+   "end": 137.59
+  },
+  {
+   "text": "One problem is left, and it is the one your bank cares about.",
+   "start": 138.79,
+   "end": 142.405
+  },
+  {
+   "text": "Picture two moments. First, you send five hundred dollars across town. The machine takes it from your account \u2014 and then the power cuts out before it reaches the other side. The money is simply gone.",
+   "start": 142.87,
+   "end": 155.115
+  },
+  {
+   "text": "Second, two people swipe cards against the same five hundred dollars at the exact same instant. Both machines check the balance. Both see enough. Both say yes.",
+   "start": 155.755,
+   "end": 165.925
+  },
+  {
+   "text": "Jim Gray, working on that same IBM system, makes the idea of a transaction precise. Every step is written down before it counts, and hidden from everyone else until the whole change is done. If anything fails halfway, the machine rewinds to the moment before you began. And when two changes reach for the same record, one of them waits its turn.",
+   "start": 166.725,
+   "end": 189.115
+  },
+  {
+   "text": "A set of changes that happens completely, or not at all. Nothing is ever left halfway.",
+   "start": 189.635,
+   "end": 195.395
+  },
+  {
+   "text": "That promise is why strangers can trade through machines that neither of them owns. Gray receives the award in 1998.",
+   "start": 196.025,
+   "end": 203.375
+  },
+  {
+   "text": "Back at Berkeley, Stonebraker keeps pushing the model further. Both Ingres and its successor, Postgres, are released as open software \u2014 carrying these ideas out of a few laboratories and underneath the software the world runs on today. His award comes in 2014.",
+   "start": 204.375,
+   "end": 221.505
+  },
+  {
+   "text": "So, where does the data live?",
+   "start": 222.505,
+   "end": 224.545
+  },
+  {
+   "text": "You are not supposed to know. That was the idea.",
+   "start": 225.37,
+   "end": 228.465
+  },
+  {
+   "text": "It took four Turing Awards, and a good many people who never won one, to make it true.",
+   "start": 229.065,
+   "end": 234.14
+  }
+ ],
+ "words": [
+  {
+   "word": "You",
+   "start": 0.51,
+   "end": 0.67
+  },
+  {
+   "word": "tap",
+   "start": 0.67,
+   "end": 0.91
+  },
+  {
+   "word": "a",
+   "start": 0.91,
+   "end": 1.07
+  },
+  {
+   "word": "card",
+   "start": 1.07,
+   "end": 1.29
+  },
+  {
+   "word": "A",
+   "start": 1.63,
+   "end": 1.87
+  },
+  {
+   "word": "second",
+   "start": 1.87,
+   "end": 2.19
+  },
+  {
+   "word": "later",
+   "start": 2.19,
+   "end": 2.67
+  },
+  {
+   "word": "a",
+   "start": 2.67,
+   "end": 2.83
+  },
+  {
+   "word": "bank",
+   "start": 2.83,
+   "end": 3.15
+  },
+  {
+   "word": "you",
+   "start": 3.15,
+   "end": 3.39
+  },
+  {
+   "word": "have",
+   "start": 3.39,
+   "end": 3.55
+  },
+  {
+   "word": "never",
+   "start": 3.55,
+   "end": 3.87
+  },
+  {
+   "word": "visited",
+   "start": 3.87,
+   "end": 4.51
+  },
+  {
+   "word": "agrees",
+   "start": 4.51,
+   "end": 5.07
+  },
+  {
+   "word": "that",
+   "start": 5.07,
+   "end": 5.23
+  },
+  {
+   "word": "the",
+   "start": 5.23,
+   "end": 5.31
+  },
+  {
+   "word": "money",
+   "start": 5.31,
+   "end": 5.63
+  },
+  {
+   "word": "is",
+   "start": 5.63,
+   "end": 5.87
+  },
+  {
+   "word": "yours",
+   "start": 5.87,
+   "end": 6.19
+  },
+  {
+   "word": "to",
+   "start": 6.19,
+   "end": 6.43
+  },
+  {
+   "word": "spend",
+   "start": 6.43,
+   "end": 6.74
+  },
+  {
+   "word": "Somewhere",
+   "start": 7.54,
+   "end": 8.21
+  },
+  {
+   "word": "a",
+   "start": 8.41,
+   "end": 8.41
+  },
+  {
+   "word": "machine",
+   "start": 8.41,
+   "end": 8.98
+  },
+  {
+   "word": "found",
+   "start": 8.98,
+   "end": 9.38
+  },
+  {
+   "word": "one",
+   "start": 9.38,
+   "end": 9.78
+  },
+  {
+   "word": "fact",
+   "start": 9.78,
+   "end": 10.1
+  },
+  {
+   "word": "among",
+   "start": 10.1,
+   "end": 10.58
+  },
+  {
+   "word": "billions",
+   "start": 10.58,
+   "end": 11.3
+  },
+  {
+   "word": "It",
+   "start": 11.7,
+   "end": 11.86
+  },
+  {
+   "word": "is",
+   "start": 11.86,
+   "end": 12.1
+  },
+  {
+   "word": "worth",
+   "start": 12.1,
+   "end": 12.42
+  },
+  {
+   "word": "asking",
+   "start": 12.42,
+   "end": 12.9
+  },
+  {
+   "word": "how",
+   "start": 12.9,
+   "end": 13.22
+  },
+  {
+   "word": "it",
+   "start": 13.22,
+   "end": 13.38
+  },
+  {
+   "word": "knew",
+   "start": 13.38,
+   "end": 13.7
+  },
+  {
+   "word": "where",
+   "start": 13.7,
+   "end": 13.86
+  },
+  {
+   "word": "to",
+   "start": 13.86,
+   "end": 14.1
+  },
+  {
+   "word": "look",
+   "start": 14.1,
+   "end": 14.36
+  },
+  {
+   "word": "Four",
+   "start": 15.36,
+   "end": 15.68
+  },
+  {
+   "word": "winners",
+   "start": 15.68,
+   "end": 16.08
+  },
+  {
+   "word": "of",
+   "start": 16.08,
+   "end": 16.16
+  },
+  {
+   "word": "the",
+   "start": 16.16,
+   "end": 16.24
+  },
+  {
+   "word": "Turing",
+   "start": 16.24,
+   "end": 16.8
+  },
+  {
+   "word": "Award",
+   "start": 16.8,
+   "end": 17.2
+  },
+  {
+   "word": "spent",
+   "start": 17.2,
+   "end": 17.44
+  },
+  {
+   "word": "their",
+   "start": 17.44,
+   "end": 17.68
+  },
+  {
+   "word": "careers",
+   "start": 17.68,
+   "end": 18.16
+  },
+  {
+   "word": "on",
+   "start": 18.16,
+   "end": 18.4
+  },
+  {
+   "word": "that",
+   "start": 18.4,
+   "end": 18.56
+  },
+  {
+   "word": "question",
+   "start": 18.56,
+   "end": 18.97
+  },
+  {
+   "word": "They",
+   "start": 19.53,
+   "end": 19.65
+  },
+  {
+   "word": "did",
+   "start": 19.65,
+   "end": 19.89
+  },
+  {
+   "word": "not",
+   "start": 19.89,
+   "end": 20.05
+  },
+  {
+   "word": "all",
+   "start": 20.05,
+   "end": 20.37
+  },
+  {
+   "word": "agree",
+   "start": 20.37,
+   "end": 20.77
+  },
+  {
+   "word": "on",
+   "start": 20.77,
+   "end": 20.93
+  },
+  {
+   "word": "the",
+   "start": 20.93,
+   "end": 21.09
+  },
+  {
+   "word": "answer",
+   "start": 21.09,
+   "end": 21.41
+  },
+  {
+   "word": "Start",
+   "start": 22.21,
+   "end": 22.53
+  },
+  {
+   "word": "in",
+   "start": 22.53,
+   "end": 22.69
+  },
+  {
+   "word": "the",
+   "start": 22.69,
+   "end": 22.85
+  },
+  {
+   "word": "early",
+   "start": 22.85,
+   "end": 23.17
+  },
+  {
+   "word": "nineteen-sixties",
+   "start": 23.17,
+   "end": 24.29
+  },
+  {
+   "word": "at",
+   "start": 24.29,
+   "end": 24.45
+  },
+  {
+   "word": "General",
+   "start": 24.45,
+   "end": 24.93
+  },
+  {
+   "word": "Electric",
+   "start": 24.93,
+   "end": 25.33
+  },
+  {
+   "word": "Data",
+   "start": 25.89,
+   "end": 26.29
+  },
+  {
+   "word": "is",
+   "start": 26.29,
+   "end": 26.45
+  },
+  {
+   "word": "moving",
+   "start": 26.45,
+   "end": 26.85
+  },
+  {
+   "word": "from",
+   "start": 26.85,
+   "end": 27.01
+  },
+  {
+   "word": "reels",
+   "start": 27.01,
+   "end": 27.41
+  },
+  {
+   "word": "of",
+   "start": 27.41,
+   "end": 27.57
+  },
+  {
+   "word": "tape",
+   "start": 27.57,
+   "end": 27.89
+  },
+  {
+   "word": "onto",
+   "start": 27.89,
+   "end": 28.21
+  },
+  {
+   "word": "spinning",
+   "start": 28.21,
+   "end": 28.69
+  },
+  {
+   "word": "disks",
+   "start": 28.69,
+   "end": 29.13
+  },
+  {
+   "word": "and",
+   "start": 29.33,
+   "end": 29.49
+  },
+  {
+   "word": "nobody",
+   "start": 29.49,
+   "end": 29.97
+  },
+  {
+   "word": "is",
+   "start": 29.97,
+   "end": 30.13
+  },
+  {
+   "word": "sure",
+   "start": 30.13,
+   "end": 30.37
+  },
+  {
+   "word": "how",
+   "start": 30.37,
+   "end": 30.53
+  },
+  {
+   "word": "to",
+   "start": 30.53,
+   "end": 30.69
+  },
+  {
+   "word": "organize",
+   "start": 30.69,
+   "end": 31.17
+  },
+  {
+   "word": "it",
+   "start": 31.17,
+   "end": 31.24
+  },
+  {
+   "word": "Charles",
+   "start": 31.65,
+   "end": 32.13
+  },
+  {
+   "word": "Bachman",
+   "start": 32.13,
+   "end": 32.77
+  },
+  {
+   "word": "builds",
+   "start": 32.77,
+   "end": 33.01
+  },
+  {
+   "word": "a",
+   "start": 33.01,
+   "end": 33.17
+  },
+  {
+   "word": "system",
+   "start": 33.17,
+   "end": 33.41
+  },
+  {
+   "word": "that",
+   "start": 33.41,
+   "end": 33.57
+  },
+  {
+   "word": "links",
+   "start": 33.57,
+   "end": 33.97
+  },
+  {
+   "word": "one",
+   "start": 33.97,
+   "end": 34.21
+  },
+  {
+   "word": "record",
+   "start": 34.21,
+   "end": 34.61
+  },
+  {
+   "word": "to",
+   "start": 34.61,
+   "end": 34.77
+  },
+  {
+   "word": "the",
+   "start": 34.77,
+   "end": 34.93
+  },
+  {
+   "word": "next",
+   "start": 34.93,
+   "end": 35.26
+  },
+  {
+   "word": "like",
+   "start": 35.5,
+   "end": 35.73
+  },
+  {
+   "word": "rooms",
+   "start": 35.73,
+   "end": 36.21
+  },
+  {
+   "word": "joined",
+   "start": 36.21,
+   "end": 36.53
+  },
+  {
+   "word": "by",
+   "start": 36.53,
+   "end": 36.77
+  },
+  {
+   "word": "doors",
+   "start": 36.77,
+   "end": 37.13
+  },
+  {
+   "word": "To",
+   "start": 37.74,
+   "end": 37.835
+  },
+  {
+   "word": "answer",
+   "start": 37.835,
+   "end": 38.155
+  },
+  {
+   "word": "a",
+   "start": 38.155,
+   "end": 38.395
+  },
+  {
+   "word": "question",
+   "start": 38.395,
+   "end": 38.79
+  },
+  {
+   "word": "a",
+   "start": 39.01,
+   "end": 39.115
+  },
+  {
+   "word": "programmer",
+   "start": 39.115,
+   "end": 39.675
+  },
+  {
+   "word": "walks",
+   "start": 39.675,
+   "end": 40.075
+  },
+  {
+   "word": "the",
+   "start": 40.075,
+   "end": 40.235
+  },
+  {
+   "word": "route",
+   "start": 40.235,
+   "end": 40.45
+  },
+  {
+   "word": "this",
+   "start": 40.955,
+   "end": 41.195
+  },
+  {
+   "word": "customer",
+   "start": 41.195,
+   "end": 41.915
+  },
+  {
+   "word": "through",
+   "start": 41.915,
+   "end": 42.155
+  },
+  {
+   "word": "this",
+   "start": 42.155,
+   "end": 42.395
+  },
+  {
+   "word": "door",
+   "start": 42.395,
+   "end": 42.955
+  },
+  {
+   "word": "to",
+   "start": 42.955,
+   "end": 43.115
+  },
+  {
+   "word": "that",
+   "start": 43.115,
+   "end": 43.355
+  },
+  {
+   "word": "order",
+   "start": 43.355,
+   "end": 43.915
+  },
+  {
+   "word": "and",
+   "start": 43.915,
+   "end": 44.075
+  },
+  {
+   "word": "on",
+   "start": 44.075,
+   "end": 44.235
+  },
+  {
+   "word": "to",
+   "start": 44.235,
+   "end": 44.475
+  },
+  {
+   "word": "that",
+   "start": 44.475,
+   "end": 44.715
+  },
+  {
+   "word": "part",
+   "start": 44.715,
+   "end": 44.9
+  },
+  {
+   "word": "Bachman",
+   "start": 45.5,
+   "end": 46.22
+  },
+  {
+   "word": "has",
+   "start": 46.22,
+   "end": 46.38
+  },
+  {
+   "word": "a",
+   "start": 46.38,
+   "end": 46.46
+  },
+  {
+   "word": "name",
+   "start": 46.46,
+   "end": 46.7
+  },
+  {
+   "word": "for",
+   "start": 46.7,
+   "end": 46.86
+  },
+  {
+   "word": "the",
+   "start": 46.86,
+   "end": 47.02
+  },
+  {
+   "word": "person",
+   "start": 47.02,
+   "end": 47.34
+  },
+  {
+   "word": "doing",
+   "start": 47.34,
+   "end": 47.58
+  },
+  {
+   "word": "the",
+   "start": 47.58,
+   "end": 47.66
+  },
+  {
+   "word": "walking",
+   "start": 47.66,
+   "end": 48.055
+  },
+  {
+   "word": "The",
+   "start": 48.54,
+   "end": 48.7
+  },
+  {
+   "word": "programmer",
+   "start": 48.7,
+   "end": 49.5
+  },
+  {
+   "word": "as",
+   "start": 49.5,
+   "end": 49.74
+  },
+  {
+   "word": "navigator",
+   "start": 49.74,
+   "end": 50.385
+  },
+  {
+   "word": "It",
+   "start": 50.985,
+   "end": 51.225
+  },
+  {
+   "word": "works",
+   "start": 51.225,
+   "end": 51.66
+  },
+  {
+   "word": "In",
+   "start": 52.08,
+   "end": 52.185
+  },
+  {
+   "word": "1973",
+   "start": 52.185,
+   "end": 53.385
+  },
+  {
+   "word": "it",
+   "start": 53.385,
+   "end": 53.545
+  },
+  {
+   "word": "earns",
+   "start": 53.545,
+   "end": 53.865
+  },
+  {
+   "word": "him",
+   "start": 53.865,
+   "end": 53.945
+  },
+  {
+   "word": "the",
+   "start": 53.945,
+   "end": 54.105
+  },
+  {
+   "word": "Turing",
+   "start": 54.105,
+   "end": 54.665
+  },
+  {
+   "word": "Award",
+   "start": 54.665,
+   "end": 54.92
+  },
+  {
+   "word": "But",
+   "start": 55.385,
+   "end": 55.545
+  },
+  {
+   "word": "every",
+   "start": 55.545,
+   "end": 55.865
+  },
+  {
+   "word": "question",
+   "start": 55.865,
+   "end": 56.345
+  },
+  {
+   "word": "needs",
+   "start": 56.345,
+   "end": 56.665
+  },
+  {
+   "word": "its",
+   "start": 56.665,
+   "end": 56.905
+  },
+  {
+   "word": "own",
+   "start": 56.905,
+   "end": 57.145
+  },
+  {
+   "word": "hand-written",
+   "start": 57.145,
+   "end": 57.785
+  },
+  {
+   "word": "route",
+   "start": 57.785,
+   "end": 58.11
+  },
+  {
+   "word": "And",
+   "start": 58.49,
+   "end": 58.62
+  },
+  {
+   "word": "when",
+   "start": 58.62,
+   "end": 58.78
+  },
+  {
+   "word": "someone",
+   "start": 58.78,
+   "end": 59.02
+  },
+  {
+   "word": "rearranges",
+   "start": 59.02,
+   "end": 59.74
+  },
+  {
+   "word": "the",
+   "start": 59.74,
+   "end": 59.82
+  },
+  {
+   "word": "rooms",
+   "start": 59.82,
+   "end": 60.24
+  },
+  {
+   "word": "the",
+   "start": 60.48,
+   "end": 60.54
+  },
+  {
+   "word": "old",
+   "start": 60.54,
+   "end": 60.78
+  },
+  {
+   "word": "routes",
+   "start": 60.78,
+   "end": 61.26
+  },
+  {
+   "word": "lead",
+   "start": 61.26,
+   "end": 61.5
+  },
+  {
+   "word": "nowhere",
+   "start": 61.5,
+   "end": 61.89
+  },
+  {
+   "word": "Three",
+   "start": 63.09,
+   "end": 63.49
+  },
+  {
+   "word": "years",
+   "start": 63.49,
+   "end": 63.89
+  },
+  {
+   "word": "before",
+   "start": 63.89,
+   "end": 64.21
+  },
+  {
+   "word": "that",
+   "start": 64.21,
+   "end": 64.45
+  },
+  {
+   "word": "award",
+   "start": 64.45,
+   "end": 65.01
+  },
+  {
+   "word": "at",
+   "start": 65.01,
+   "end": 65.17
+  },
+  {
+   "word": "an",
+   "start": 65.17,
+   "end": 65.33
+  },
+  {
+   "word": "IBM",
+   "start": 65.33,
+   "end": 65.89
+  },
+  {
+   "word": "laboratory",
+   "start": 65.89,
+   "end": 66.45
+  },
+  {
+   "word": "in",
+   "start": 66.45,
+   "end": 66.61
+  },
+  {
+   "word": "California",
+   "start": 66.61,
+   "end": 67.31
+  },
+  {
+   "word": "Edgar",
+   "start": 67.71,
+   "end": 68.05
+  },
+  {
+   "word": "Codd",
+   "start": 68.05,
+   "end": 68.61
+  },
+  {
+   "word": "publishes",
+   "start": 68.61,
+   "end": 69.01
+  },
+  {
+   "word": "a",
+   "start": 69.01,
+   "end": 69.17
+  },
+  {
+   "word": "paper",
+   "start": 69.17,
+   "end": 69.49
+  },
+  {
+   "word": "with",
+   "start": 69.49,
+   "end": 69.65
+  },
+  {
+   "word": "a",
+   "start": 69.65,
+   "end": 69.89
+  },
+  {
+   "word": "strange",
+   "start": 69.89,
+   "end": 70.29
+  },
+  {
+   "word": "suggestion",
+   "start": 70.29,
+   "end": 70.98
+  },
+  {
+   "word": "Stop",
+   "start": 71.55,
+   "end": 72.05
+  },
+  {
+   "word": "navigating",
+   "start": 72.05,
+   "end": 72.78
+  },
+  {
+   "word": "Put",
+   "start": 73.38,
+   "end": 73.7
+  },
+  {
+   "word": "the",
+   "start": 73.7,
+   "end": 73.86
+  },
+  {
+   "word": "facts",
+   "start": 73.86,
+   "end": 74.18
+  },
+  {
+   "word": "in",
+   "start": 74.18,
+   "end": 74.42
+  },
+  {
+   "word": "plain",
+   "start": 74.42,
+   "end": 74.9
+  },
+  {
+   "word": "tables",
+   "start": 74.9,
+   "end": 75.41
+  },
+  {
+   "word": "Let",
+   "start": 75.83,
+   "end": 76.02
+  },
+  {
+   "word": "a",
+   "start": 76.02,
+   "end": 76.18
+  },
+  {
+   "word": "shared",
+   "start": 76.18,
+   "end": 76.5
+  },
+  {
+   "word": "value",
+   "start": 76.5,
+   "end": 76.99
+  },
+  {
+   "word": "a",
+   "start": 77.21,
+   "end": 77.3
+  },
+  {
+   "word": "customer",
+   "start": 77.3,
+   "end": 77.78
+  },
+  {
+   "word": "number",
+   "start": 77.78,
+   "end": 78.26
+  },
+  {
+   "word": "an",
+   "start": 78.26,
+   "end": 78.42
+  },
+  {
+   "word": "order",
+   "start": 78.42,
+   "end": 78.74
+  },
+  {
+   "word": "number",
+   "start": 78.74,
+   "end": 79.07
+  },
+  {
+   "word": "be",
+   "start": 79.33,
+   "end": 79.54
+  },
+  {
+   "word": "the",
+   "start": 79.54,
+   "end": 79.78
+  },
+  {
+   "word": "only",
+   "start": 79.78,
+   "end": 80.02
+  },
+  {
+   "word": "link",
+   "start": 80.02,
+   "end": 80.58
+  },
+  {
+   "word": "between",
+   "start": 80.58,
+   "end": 80.9
+  },
+  {
+   "word": "them",
+   "start": 80.9,
+   "end": 81.06
+  },
+  {
+   "word": "Then",
+   "start": 81.54,
+   "end": 81.94
+  },
+  {
+   "word": "say",
+   "start": 81.94,
+   "end": 82.26
+  },
+  {
+   "word": "what",
+   "start": 82.26,
+   "end": 82.42
+  },
+  {
+   "word": "you",
+   "start": 82.42,
+   "end": 82.66
+  },
+  {
+   "word": "want",
+   "start": 82.66,
+   "end": 82.8
+  },
+  {
+   "word": "and",
+   "start": 83.15,
+   "end": 83.22
+  },
+  {
+   "word": "leave",
+   "start": 83.22,
+   "end": 83.54
+  },
+  {
+   "word": "the",
+   "start": 83.54,
+   "end": 83.7
+  },
+  {
+   "word": "route",
+   "start": 83.7,
+   "end": 84.02
+  },
+  {
+   "word": "to",
+   "start": 84.02,
+   "end": 84.18
+  },
+  {
+   "word": "the",
+   "start": 84.18,
+   "end": 84.34
+  },
+  {
+   "word": "machine",
+   "start": 84.34,
+   "end": 84.73
+  },
+  {
+   "word": "In",
+   "start": 85.53,
+   "end": 85.77
+  },
+  {
+   "word": "May",
+   "start": 85.77,
+   "end": 86.01
+  },
+  {
+   "word": "of",
+   "start": 86.01,
+   "end": 86.17
+  },
+  {
+   "word": "1974",
+   "start": 86.17,
+   "end": 87.33
+  },
+  {
+   "word": "the",
+   "start": 87.61,
+   "end": 87.69
+  },
+  {
+   "word": "two",
+   "start": 87.69,
+   "end": 87.93
+  },
+  {
+   "word": "ideas",
+   "start": 87.93,
+   "end": 88.41
+  },
+  {
+   "word": "meet",
+   "start": 88.41,
+   "end": 88.65
+  },
+  {
+   "word": "at",
+   "start": 88.65,
+   "end": 88.81
+  },
+  {
+   "word": "a",
+   "start": 88.81,
+   "end": 88.89
+  },
+  {
+   "word": "workshop",
+   "start": 88.89,
+   "end": 89.37
+  },
+  {
+   "word": "in",
+   "start": 89.37,
+   "end": 89.53
+  },
+  {
+   "word": "Ann",
+   "start": 89.53,
+   "end": 89.85
+  },
+  {
+   "word": "Arbor",
+   "start": 89.85,
+   "end": 90.33
+  },
+  {
+   "word": "Michigan",
+   "start": 90.33,
+   "end": 90.62
+  },
+  {
+   "word": "Codd",
+   "start": 91.05,
+   "end": 91.61
+  },
+  {
+   "word": "and",
+   "start": 91.61,
+   "end": 91.69
+  },
+  {
+   "word": "his",
+   "start": 91.69,
+   "end": 91.85
+  },
+  {
+   "word": "colleague",
+   "start": 91.85,
+   "end": 92.17
+  },
+  {
+   "word": "Chris",
+   "start": 92.17,
+   "end": 92.49
+  },
+  {
+   "word": "Date",
+   "start": 92.49,
+   "end": 92.87
+  },
+  {
+   "word": "argue",
+   "start": 93.11,
+   "end": 93.55
+  },
+  {
+   "word": "for",
+   "start": 93.55,
+   "end": 93.71
+  },
+  {
+   "word": "tables",
+   "start": 93.71,
+   "end": 94.21
+  },
+  {
+   "word": "Bachman",
+   "start": 94.51,
+   "end": 95.31
+  },
+  {
+   "word": "leads",
+   "start": 95.31,
+   "end": 95.55
+  },
+  {
+   "word": "the",
+   "start": 95.55,
+   "end": 95.63
+  },
+  {
+   "word": "case",
+   "start": 95.63,
+   "end": 95.87
+  },
+  {
+   "word": "for",
+   "start": 95.87,
+   "end": 96.03
+  },
+  {
+   "word": "the",
+   "start": 96.03,
+   "end": 96.19
+  },
+  {
+   "word": "map",
+   "start": 96.19,
+   "end": 96.5
+  },
+  {
+   "word": "The",
+   "start": 96.99,
+   "end": 97.15
+  },
+  {
+   "word": "case",
+   "start": 97.15,
+   "end": 97.47
+  },
+  {
+   "word": "against",
+   "start": 97.47,
+   "end": 97.79
+  },
+  {
+   "word": "Codd",
+   "start": 97.79,
+   "end": 98.35
+  },
+  {
+   "word": "is",
+   "start": 98.35,
+   "end": 98.51
+  },
+  {
+   "word": "simple",
+   "start": 98.51,
+   "end": 98.81
+  },
+  {
+   "word": "and",
+   "start": 99.08,
+   "end": 99.31
+  },
+  {
+   "word": "it",
+   "start": 99.31,
+   "end": 99.47
+  },
+  {
+   "word": "is",
+   "start": 99.47,
+   "end": 99.63
+  },
+  {
+   "word": "not",
+   "start": 99.63,
+   "end": 99.87
+  },
+  {
+   "word": "foolish",
+   "start": 99.87,
+   "end": 100.36
+  },
+  {
+   "word": "A",
+   "start": 100.82,
+   "end": 100.83
+  },
+  {
+   "word": "machine",
+   "start": 100.83,
+   "end": 101.39
+  },
+  {
+   "word": "choosing",
+   "start": 101.39,
+   "end": 101.79
+  },
+  {
+   "word": "its",
+   "start": 101.79,
+   "end": 101.95
+  },
+  {
+   "word": "own",
+   "start": 101.95,
+   "end": 102.19
+  },
+  {
+   "word": "route",
+   "start": 102.19,
+   "end": 102.67
+  },
+  {
+   "word": "will",
+   "start": 102.67,
+   "end": 102.91
+  },
+  {
+   "word": "never",
+   "start": 102.91,
+   "end": 103.15
+  },
+  {
+   "word": "be",
+   "start": 103.15,
+   "end": 103.39
+  },
+  {
+   "word": "as",
+   "start": 103.39,
+   "end": 103.55
+  },
+  {
+   "word": "quick",
+   "start": 103.55,
+   "end": 103.79
+  },
+  {
+   "word": "as",
+   "start": 103.79,
+   "end": 104.03
+  },
+  {
+   "word": "an",
+   "start": 104.03,
+   "end": 104.19
+  },
+  {
+   "word": "expert",
+   "start": 104.19,
+   "end": 104.67
+  },
+  {
+   "word": "who",
+   "start": 104.67,
+   "end": 104.83
+  },
+  {
+   "word": "knows",
+   "start": 104.83,
+   "end": 105.15
+  },
+  {
+   "word": "the",
+   "start": 105.15,
+   "end": 105.39
+  },
+  {
+   "word": "way",
+   "start": 105.39,
+   "end": 105.49
+  },
+  {
+   "word": "So",
+   "start": 106.49,
+   "end": 106.65
+  },
+  {
+   "word": "the",
+   "start": 106.65,
+   "end": 106.81
+  },
+  {
+   "word": "claim",
+   "start": 106.81,
+   "end": 107.21
+  },
+  {
+   "word": "is",
+   "start": 107.21,
+   "end": 107.45
+  },
+  {
+   "word": "put",
+   "start": 107.45,
+   "end": 107.69
+  },
+  {
+   "word": "to",
+   "start": 107.69,
+   "end": 107.85
+  },
+  {
+   "word": "the",
+   "start": 107.85,
+   "end": 108.01
+  },
+  {
+   "word": "test",
+   "start": 108.01,
+   "end": 108.33
+  },
+  {
+   "word": "At",
+   "start": 108.73,
+   "end": 108.97
+  },
+  {
+   "word": "IBM",
+   "start": 108.97,
+   "end": 109.77
+  },
+  {
+   "word": "a",
+   "start": 109.77,
+   "end": 109.93
+  },
+  {
+   "word": "team",
+   "start": 109.93,
+   "end": 110.17
+  },
+  {
+   "word": "builds",
+   "start": 110.17,
+   "end": 110.49
+  },
+  {
+   "word": "a",
+   "start": 110.49,
+   "end": 110.65
+  },
+  {
+   "word": "system",
+   "start": 110.65,
+   "end": 110.97
+  },
+  {
+   "word": "called",
+   "start": 110.97,
+   "end": 111.29
+  },
+  {
+   "word": "System",
+   "start": 111.29,
+   "end": 111.77
+  },
+  {
+   "word": "R",
+   "start": 111.77,
+   "end": 112.16
+  },
+  {
+   "word": "Donald",
+   "start": 112.58,
+   "end": 113.01
+  },
+  {
+   "word": "Chamberlin",
+   "start": 113.01,
+   "end": 113.57
+  },
+  {
+   "word": "and",
+   "start": 113.57,
+   "end": 113.73
+  },
+  {
+   "word": "Raymond",
+   "start": 113.73,
+   "end": 114.05
+  },
+  {
+   "word": "Boyce",
+   "start": 114.05,
+   "end": 114.61
+  },
+  {
+   "word": "give",
+   "start": 114.61,
+   "end": 114.69
+  },
+  {
+   "word": "it",
+   "start": 114.69,
+   "end": 114.85
+  },
+  {
+   "word": "a",
+   "start": 114.85,
+   "end": 114.93
+  },
+  {
+   "word": "language",
+   "start": 114.93,
+   "end": 115.33
+  },
+  {
+   "word": "for",
+   "start": 115.33,
+   "end": 115.49
+  },
+  {
+   "word": "asking",
+   "start": 115.49,
+   "end": 115.97
+  },
+  {
+   "word": "questions",
+   "start": 115.97,
+   "end": 116.42
+  },
+  {
+   "word": "which",
+   "start": 116.68,
+   "end": 116.85
+  },
+  {
+   "word": "becomes",
+   "start": 116.85,
+   "end": 117.31
+  },
+  {
+   "word": "SQL",
+   "start": 117.51,
+   "end": 118.2
+  },
+  {
+   "word": "Patricia",
+   "start": 118.53,
+   "end": 119.01
+  },
+  {
+   "word": "Selinger",
+   "start": 119.01,
+   "end": 119.73
+  },
+  {
+   "word": "gives",
+   "start": 119.73,
+   "end": 119.89
+  },
+  {
+   "word": "it",
+   "start": 119.89,
+   "end": 120.05
+  },
+  {
+   "word": "a",
+   "start": 120.05,
+   "end": 120.13
+  },
+  {
+   "word": "way",
+   "start": 120.13,
+   "end": 120.29
+  },
+  {
+   "word": "to",
+   "start": 120.29,
+   "end": 120.45
+  },
+  {
+   "word": "weigh",
+   "start": 120.45,
+   "end": 120.77
+  },
+  {
+   "word": "the",
+   "start": 120.77,
+   "end": 120.93
+  },
+  {
+   "word": "possible",
+   "start": 120.93,
+   "end": 121.33
+  },
+  {
+   "word": "routes",
+   "start": 121.33,
+   "end": 121.81
+  },
+  {
+   "word": "and",
+   "start": 121.81,
+   "end": 121.97
+  },
+  {
+   "word": "pick",
+   "start": 121.97,
+   "end": 122.21
+  },
+  {
+   "word": "the",
+   "start": 122.21,
+   "end": 122.37
+  },
+  {
+   "word": "cheapest",
+   "start": 122.37,
+   "end": 122.83
+  },
+  {
+   "word": "At",
+   "start": 123.25,
+   "end": 123.41
+  },
+  {
+   "word": "Berkeley",
+   "start": 123.41,
+   "end": 124.05
+  },
+  {
+   "word": "Michael",
+   "start": 124.05,
+   "end": 124.45
+  },
+  {
+   "word": "Stonebraker",
+   "start": 124.45,
+   "end": 125.17
+  },
+  {
+   "word": "and",
+   "start": 125.17,
+   "end": 125.33
+  },
+  {
+   "word": "Eugene",
+   "start": 125.33,
+   "end": 125.73
+  },
+  {
+   "word": "Wong",
+   "start": 125.73,
+   "end": 126.21
+  },
+  {
+   "word": "build",
+   "start": 126.21,
+   "end": 126.45
+  },
+  {
+   "word": "another",
+   "start": 126.45,
+   "end": 126.76
+  },
+  {
+   "word": "called",
+   "start": 126.98,
+   "end": 127.17
+  },
+  {
+   "word": "Ingres",
+   "start": 127.17,
+   "end": 127.75
+  },
+  {
+   "word": "Both",
+   "start": 128.35,
+   "end": 128.75
+  },
+  {
+   "word": "work",
+   "start": 128.75,
+   "end": 129.08
+  },
+  {
+   "word": "A",
+   "start": 129.47,
+   "end": 129.63
+  },
+  {
+   "word": "rare",
+   "start": 129.63,
+   "end": 130.03
+  },
+  {
+   "word": "expert",
+   "start": 130.03,
+   "end": 130.51
+  },
+  {
+   "word": "could",
+   "start": 130.51,
+   "end": 130.75
+  },
+  {
+   "word": "still",
+   "start": 130.75,
+   "end": 130.99
+  },
+  {
+   "word": "out-steer",
+   "start": 130.99,
+   "end": 131.63
+  },
+  {
+   "word": "the",
+   "start": 131.63,
+   "end": 131.71
+  },
+  {
+   "word": "machine",
+   "start": 131.71,
+   "end": 132.12
+  },
+  {
+   "word": "Almost",
+   "start": 132.61,
+   "end": 133.005
+  },
+  {
+   "word": "nobody",
+   "start": 133.005,
+   "end": 133.485
+  },
+  {
+   "word": "else",
+   "start": 133.485,
+   "end": 133.805
+  },
+  {
+   "word": "could",
+   "start": 133.805,
+   "end": 134.04
+  },
+  {
+   "word": "In",
+   "start": 134.445,
+   "end": 134.685
+  },
+  {
+   "word": "1981",
+   "start": 134.685,
+   "end": 135.6
+  },
+  {
+   "word": "the",
+   "start": 135.83,
+   "end": 135.885
+  },
+  {
+   "word": "Turing",
+   "start": 135.885,
+   "end": 136.365
+  },
+  {
+   "word": "Award",
+   "start": 136.365,
+   "end": 136.765
+  },
+  {
+   "word": "goes",
+   "start": 136.765,
+   "end": 137.005
+  },
+  {
+   "word": "to",
+   "start": 137.005,
+   "end": 137.165
+  },
+  {
+   "word": "Codd",
+   "start": 137.165,
+   "end": 137.59
+  },
+  {
+   "word": "One",
+   "start": 138.79,
+   "end": 139.19
+  },
+  {
+   "word": "problem",
+   "start": 139.19,
+   "end": 139.59
+  },
+  {
+   "word": "is",
+   "start": 139.59,
+   "end": 139.83
+  },
+  {
+   "word": "left",
+   "start": 139.83,
+   "end": 140.155
+  },
+  {
+   "word": "and",
+   "start": 140.455,
+   "end": 140.55
+  },
+  {
+   "word": "it",
+   "start": 140.55,
+   "end": 140.71
+  },
+  {
+   "word": "is",
+   "start": 140.71,
+   "end": 140.87
+  },
+  {
+   "word": "the",
+   "start": 140.87,
+   "end": 141.03
+  },
+  {
+   "word": "one",
+   "start": 141.03,
+   "end": 141.27
+  },
+  {
+   "word": "your",
+   "start": 141.27,
+   "end": 141.51
+  },
+  {
+   "word": "bank",
+   "start": 141.51,
+   "end": 141.91
+  },
+  {
+   "word": "cares",
+   "start": 141.91,
+   "end": 142.31
+  },
+  {
+   "word": "about",
+   "start": 142.31,
+   "end": 142.405
+  },
+  {
+   "word": "Picture",
+   "start": 142.87,
+   "end": 143.43
+  },
+  {
+   "word": "two",
+   "start": 143.43,
+   "end": 143.67
+  },
+  {
+   "word": "moments",
+   "start": 143.67,
+   "end": 144.235
+  },
+  {
+   "word": "First",
+   "start": 144.63,
+   "end": 145.085
+  },
+  {
+   "word": "you",
+   "start": 145.275,
+   "end": 145.43
+  },
+  {
+   "word": "send",
+   "start": 145.43,
+   "end": 145.75
+  },
+  {
+   "word": "five",
+   "start": 145.75,
+   "end": 145.75
+  },
+  {
+   "word": "hundred",
+   "start": 145.75,
+   "end": 145.75
+  },
+  {
+   "word": "dollars",
+   "start": 145.75,
+   "end": 146.71
+  },
+  {
+   "word": "across",
+   "start": 146.71,
+   "end": 147.19
+  },
+  {
+   "word": "town",
+   "start": 147.19,
+   "end": 147.375
+  },
+  {
+   "word": "The",
+   "start": 147.75,
+   "end": 147.91
+  },
+  {
+   "word": "machine",
+   "start": 147.91,
+   "end": 148.47
+  },
+  {
+   "word": "takes",
+   "start": 148.47,
+   "end": 148.71
+  },
+  {
+   "word": "it",
+   "start": 148.71,
+   "end": 148.87
+  },
+  {
+   "word": "from",
+   "start": 148.87,
+   "end": 149.03
+  },
+  {
+   "word": "your",
+   "start": 149.03,
+   "end": 149.19
+  },
+  {
+   "word": "account",
+   "start": 149.19,
+   "end": 149.445
+  },
+  {
+   "word": "and",
+   "start": 149.91,
+   "end": 150.07
+  },
+  {
+   "word": "then",
+   "start": 150.07,
+   "end": 150.39
+  },
+  {
+   "word": "the",
+   "start": 150.39,
+   "end": 150.63
+  },
+  {
+   "word": "power",
+   "start": 150.63,
+   "end": 150.95
+  },
+  {
+   "word": "cuts",
+   "start": 150.95,
+   "end": 151.35
+  },
+  {
+   "word": "out",
+   "start": 151.35,
+   "end": 151.59
+  },
+  {
+   "word": "before",
+   "start": 151.59,
+   "end": 151.83
+  },
+  {
+   "word": "it",
+   "start": 151.83,
+   "end": 151.99
+  },
+  {
+   "word": "reaches",
+   "start": 151.99,
+   "end": 152.39
+  },
+  {
+   "word": "the",
+   "start": 152.39,
+   "end": 152.55
+  },
+  {
+   "word": "other",
+   "start": 152.55,
+   "end": 152.71
+  },
+  {
+   "word": "side",
+   "start": 152.71,
+   "end": 153.055
+  },
+  {
+   "word": "The",
+   "start": 153.495,
+   "end": 153.675
+  },
+  {
+   "word": "money",
+   "start": 153.675,
+   "end": 153.995
+  },
+  {
+   "word": "is",
+   "start": 153.995,
+   "end": 154.235
+  },
+  {
+   "word": "simply",
+   "start": 154.235,
+   "end": 154.795
+  },
+  {
+   "word": "gone",
+   "start": 154.795,
+   "end": 155.115
+  },
+  {
+   "word": "Second",
+   "start": 155.755,
+   "end": 156.235
+  },
+  {
+   "word": "two",
+   "start": 156.525,
+   "end": 156.715
+  },
+  {
+   "word": "people",
+   "start": 156.715,
+   "end": 157.035
+  },
+  {
+   "word": "swipe",
+   "start": 157.035,
+   "end": 157.515
+  },
+  {
+   "word": "cards",
+   "start": 157.515,
+   "end": 157.915
+  },
+  {
+   "word": "against",
+   "start": 157.915,
+   "end": 158.235
+  },
+  {
+   "word": "the",
+   "start": 158.235,
+   "end": 158.395
+  },
+  {
+   "word": "same",
+   "start": 158.395,
+   "end": 158.715
+  },
+  {
+   "word": "five",
+   "start": 158.715,
+   "end": 159.035
+  },
+  {
+   "word": "hundred",
+   "start": 159.035,
+   "end": 159.275
+  },
+  {
+   "word": "dollars",
+   "start": 159.275,
+   "end": 159.755
+  },
+  {
+   "word": "at",
+   "start": 159.755,
+   "end": 159.915
+  },
+  {
+   "word": "the",
+   "start": 159.915,
+   "end": 160.075
+  },
+  {
+   "word": "exact",
+   "start": 160.075,
+   "end": 160.475
+  },
+  {
+   "word": "same",
+   "start": 160.475,
+   "end": 160.875
+  },
+  {
+   "word": "instant",
+   "start": 160.875,
+   "end": 161.175
+  },
+  {
+   "word": "Both",
+   "start": 161.595,
+   "end": 161.915
+  },
+  {
+   "word": "machines",
+   "start": 161.915,
+   "end": 162.395
+  },
+  {
+   "word": "check",
+   "start": 162.395,
+   "end": 162.635
+  },
+  {
+   "word": "the",
+   "start": 162.635,
+   "end": 162.795
+  },
+  {
+   "word": "balance",
+   "start": 162.795,
+   "end": 163.205
+  },
+  {
+   "word": "Both",
+   "start": 163.425,
+   "end": 163.755
+  },
+  {
+   "word": "see",
+   "start": 163.755,
+   "end": 163.995
+  },
+  {
+   "word": "enough",
+   "start": 163.995,
+   "end": 164.235
+  },
+  {
+   "word": "Both",
+   "start": 164.715,
+   "end": 164.945
+  },
+  {
+   "word": "say",
+   "start": 165.185,
+   "end": 165.435
+  },
+  {
+   "word": "yes",
+   "start": 165.435,
+   "end": 165.925
+  },
+  {
+   "word": "Jim",
+   "start": 166.725,
+   "end": 167.125
+  },
+  {
+   "word": "Gray",
+   "start": 167.125,
+   "end": 167.555
+  },
+  {
+   "word": "working",
+   "start": 167.735,
+   "end": 168.085
+  },
+  {
+   "word": "on",
+   "start": 168.085,
+   "end": 168.245
+  },
+  {
+   "word": "that",
+   "start": 168.245,
+   "end": 168.405
+  },
+  {
+   "word": "same",
+   "start": 168.405,
+   "end": 168.725
+  },
+  {
+   "word": "IBM",
+   "start": 168.725,
+   "end": 169.525
+  },
+  {
+   "word": "system",
+   "start": 169.525,
+   "end": 169.845
+  },
+  {
+   "word": "makes",
+   "start": 170.175,
+   "end": 170.405
+  },
+  {
+   "word": "the",
+   "start": 170.405,
+   "end": 170.565
+  },
+  {
+   "word": "idea",
+   "start": 170.565,
+   "end": 170.965
+  },
+  {
+   "word": "of",
+   "start": 170.965,
+   "end": 171.125
+  },
+  {
+   "word": "a",
+   "start": 171.125,
+   "end": 171.285
+  },
+  {
+   "word": "transaction",
+   "start": 171.285,
+   "end": 172.085
+  },
+  {
+   "word": "precise",
+   "start": 172.085,
+   "end": 172.845
+  },
+  {
+   "word": "Every",
+   "start": 173.365,
+   "end": 173.765
+  },
+  {
+   "word": "step",
+   "start": 173.765,
+   "end": 174.165
+  },
+  {
+   "word": "is",
+   "start": 174.165,
+   "end": 174.325
+  },
+  {
+   "word": "written",
+   "start": 174.325,
+   "end": 174.805
+  },
+  {
+   "word": "down",
+   "start": 174.805,
+   "end": 175.125
+  },
+  {
+   "word": "before",
+   "start": 175.125,
+   "end": 175.365
+  },
+  {
+   "word": "it",
+   "start": 175.365,
+   "end": 175.605
+  },
+  {
+   "word": "counts",
+   "start": 175.605,
+   "end": 176.045
+  },
+  {
+   "word": "and",
+   "start": 176.325,
+   "end": 176.405
+  },
+  {
+   "word": "hidden",
+   "start": 176.405,
+   "end": 176.805
+  },
+  {
+   "word": "from",
+   "start": 176.805,
+   "end": 177.045
+  },
+  {
+   "word": "everyone",
+   "start": 177.045,
+   "end": 177.525
+  },
+  {
+   "word": "else",
+   "start": 177.525,
+   "end": 177.765
+  },
+  {
+   "word": "until",
+   "start": 177.765,
+   "end": 178.085
+  },
+  {
+   "word": "the",
+   "start": 178.085,
+   "end": 178.245
+  },
+  {
+   "word": "whole",
+   "start": 178.245,
+   "end": 178.565
+  },
+  {
+   "word": "change",
+   "start": 178.565,
+   "end": 179.045
+  },
+  {
+   "word": "is",
+   "start": 179.045,
+   "end": 179.285
+  },
+  {
+   "word": "done",
+   "start": 179.285,
+   "end": 179.415
+  },
+  {
+   "word": "If",
+   "start": 179.925,
+   "end": 180.085
+  },
+  {
+   "word": "anything",
+   "start": 180.085,
+   "end": 180.565
+  },
+  {
+   "word": "fails",
+   "start": 180.565,
+   "end": 180.965
+  },
+  {
+   "word": "halfway",
+   "start": 180.965,
+   "end": 181.485
+  },
+  {
+   "word": "the",
+   "start": 181.805,
+   "end": 181.845
+  },
+  {
+   "word": "machine",
+   "start": 181.845,
+   "end": 182.325
+  },
+  {
+   "word": "rewinds",
+   "start": 182.325,
+   "end": 182.965
+  },
+  {
+   "word": "to",
+   "start": 182.965,
+   "end": 183.125
+  },
+  {
+   "word": "the",
+   "start": 183.125,
+   "end": 183.285
+  },
+  {
+   "word": "moment",
+   "start": 183.285,
+   "end": 183.765
+  },
+  {
+   "word": "before",
+   "start": 183.765,
+   "end": 184.005
+  },
+  {
+   "word": "you",
+   "start": 184.005,
+   "end": 184.245
+  },
+  {
+   "word": "began",
+   "start": 184.245,
+   "end": 184.655
+  },
+  {
+   "word": "And",
+   "start": 185.175,
+   "end": 185.315
+  },
+  {
+   "word": "when",
+   "start": 185.315,
+   "end": 185.475
+  },
+  {
+   "word": "two",
+   "start": 185.475,
+   "end": 185.715
+  },
+  {
+   "word": "changes",
+   "start": 185.715,
+   "end": 186.195
+  },
+  {
+   "word": "reach",
+   "start": 186.195,
+   "end": 186.435
+  },
+  {
+   "word": "for",
+   "start": 186.435,
+   "end": 186.595
+  },
+  {
+   "word": "the",
+   "start": 186.595,
+   "end": 186.755
+  },
+  {
+   "word": "same",
+   "start": 186.755,
+   "end": 186.995
+  },
+  {
+   "word": "record",
+   "start": 186.995,
+   "end": 187.375
+  },
+  {
+   "word": "one",
+   "start": 187.725,
+   "end": 187.875
+  },
+  {
+   "word": "of",
+   "start": 187.875,
+   "end": 188.035
+  },
+  {
+   "word": "them",
+   "start": 188.035,
+   "end": 188.275
+  },
+  {
+   "word": "waits",
+   "start": 188.275,
+   "end": 188.675
+  },
+  {
+   "word": "its",
+   "start": 188.675,
+   "end": 188.915
+  },
+  {
+   "word": "turn",
+   "start": 188.915,
+   "end": 189.115
+  },
+  {
+   "word": "A",
+   "start": 189.635,
+   "end": 189.795
+  },
+  {
+   "word": "set",
+   "start": 189.795,
+   "end": 190.035
+  },
+  {
+   "word": "of",
+   "start": 190.035,
+   "end": 190.195
+  },
+  {
+   "word": "changes",
+   "start": 190.195,
+   "end": 190.595
+  },
+  {
+   "word": "that",
+   "start": 190.595,
+   "end": 190.835
+  },
+  {
+   "word": "happens",
+   "start": 190.835,
+   "end": 191.235
+  },
+  {
+   "word": "completely",
+   "start": 191.235,
+   "end": 191.845
+  },
+  {
+   "word": "or",
+   "start": 192.175,
+   "end": 192.275
+  },
+  {
+   "word": "not",
+   "start": 192.275,
+   "end": 192.595
+  },
+  {
+   "word": "at",
+   "start": 192.595,
+   "end": 192.835
+  },
+  {
+   "word": "all",
+   "start": 192.835,
+   "end": 192.885
+  },
+  {
+   "word": "Nothing",
+   "start": 193.395,
+   "end": 193.875
+  },
+  {
+   "word": "is",
+   "start": 193.875,
+   "end": 194.195
+  },
+  {
+   "word": "ever",
+   "start": 194.195,
+   "end": 194.595
+  },
+  {
+   "word": "left",
+   "start": 194.595,
+   "end": 194.915
+  },
+  {
+   "word": "halfway",
+   "start": 194.915,
+   "end": 195.395
+  },
+  {
+   "word": "That",
+   "start": 196.025,
+   "end": 196.275
+  },
+  {
+   "word": "promise",
+   "start": 196.275,
+   "end": 196.755
+  },
+  {
+   "word": "is",
+   "start": 196.755,
+   "end": 196.915
+  },
+  {
+   "word": "why",
+   "start": 196.915,
+   "end": 197.155
+  },
+  {
+   "word": "strangers",
+   "start": 197.155,
+   "end": 197.715
+  },
+  {
+   "word": "can",
+   "start": 197.715,
+   "end": 197.875
+  },
+  {
+   "word": "trade",
+   "start": 197.875,
+   "end": 198.195
+  },
+  {
+   "word": "through",
+   "start": 198.195,
+   "end": 198.355
+  },
+  {
+   "word": "machines",
+   "start": 198.355,
+   "end": 198.835
+  },
+  {
+   "word": "that",
+   "start": 198.835,
+   "end": 199.075
+  },
+  {
+   "word": "neither",
+   "start": 199.075,
+   "end": 199.395
+  },
+  {
+   "word": "of",
+   "start": 199.395,
+   "end": 199.555
+  },
+  {
+   "word": "them",
+   "start": 199.555,
+   "end": 199.795
+  },
+  {
+   "word": "owns",
+   "start": 199.795,
+   "end": 200.165
+  },
+  {
+   "word": "Gray",
+   "start": 200.755,
+   "end": 201.235
+  },
+  {
+   "word": "receives",
+   "start": 201.235,
+   "end": 201.635
+  },
+  {
+   "word": "the",
+   "start": 201.635,
+   "end": 201.715
+  },
+  {
+   "word": "award",
+   "start": 201.715,
+   "end": 202.115
+  },
+  {
+   "word": "in",
+   "start": 202.115,
+   "end": 202.355
+  },
+  {
+   "word": "1998",
+   "start": 202.355,
+   "end": 203.375
+  },
+  {
+   "word": "Back",
+   "start": 204.375,
+   "end": 204.585
+  },
+  {
+   "word": "at",
+   "start": 204.585,
+   "end": 204.745
+  },
+  {
+   "word": "Berkeley",
+   "start": 204.745,
+   "end": 205.245
+  },
+  {
+   "word": "Stonebraker",
+   "start": 205.435,
+   "end": 206.265
+  },
+  {
+   "word": "keeps",
+   "start": 206.265,
+   "end": 206.505
+  },
+  {
+   "word": "pushing",
+   "start": 206.505,
+   "end": 206.905
+  },
+  {
+   "word": "the",
+   "start": 206.905,
+   "end": 207.065
+  },
+  {
+   "word": "model",
+   "start": 207.065,
+   "end": 207.465
+  },
+  {
+   "word": "further",
+   "start": 207.465,
+   "end": 207.755
+  },
+  {
+   "word": "Both",
+   "start": 208.185,
+   "end": 208.505
+  },
+  {
+   "word": "Ingres",
+   "start": 208.505,
+   "end": 209.225
+  },
+  {
+   "word": "and",
+   "start": 209.225,
+   "end": 209.385
+  },
+  {
+   "word": "its",
+   "start": 209.385,
+   "end": 209.545
+  },
+  {
+   "word": "successor",
+   "start": 209.545,
+   "end": 210.185
+  },
+  {
+   "word": "Postgres",
+   "start": 210.185,
+   "end": 210.835
+  },
+  {
+   "word": "are",
+   "start": 211.065,
+   "end": 211.225
+  },
+  {
+   "word": "released",
+   "start": 211.225,
+   "end": 211.705
+  },
+  {
+   "word": "as",
+   "start": 211.705,
+   "end": 211.865
+  },
+  {
+   "word": "open",
+   "start": 211.865,
+   "end": 212.265
+  },
+  {
+   "word": "software",
+   "start": 212.265,
+   "end": 212.805
+  },
+  {
+   "word": "carrying",
+   "start": 213.245,
+   "end": 213.705
+  },
+  {
+   "word": "these",
+   "start": 213.705,
+   "end": 213.865
+  },
+  {
+   "word": "ideas",
+   "start": 213.865,
+   "end": 214.345
+  },
+  {
+   "word": "out",
+   "start": 214.345,
+   "end": 214.505
+  },
+  {
+   "word": "of",
+   "start": 214.505,
+   "end": 214.665
+  },
+  {
+   "word": "a",
+   "start": 214.665,
+   "end": 214.825
+  },
+  {
+   "word": "few",
+   "start": 214.825,
+   "end": 215.145
+  },
+  {
+   "word": "laboratories",
+   "start": 215.145,
+   "end": 215.945
+  },
+  {
+   "word": "and",
+   "start": 215.945,
+   "end": 216.185
+  },
+  {
+   "word": "underneath",
+   "start": 216.185,
+   "end": 216.745
+  },
+  {
+   "word": "the",
+   "start": 216.745,
+   "end": 216.905
+  },
+  {
+   "word": "software",
+   "start": 216.905,
+   "end": 217.465
+  },
+  {
+   "word": "the",
+   "start": 217.465,
+   "end": 217.625
+  },
+  {
+   "word": "world",
+   "start": 217.625,
+   "end": 217.945
+  },
+  {
+   "word": "runs",
+   "start": 217.945,
+   "end": 218.265
+  },
+  {
+   "word": "on",
+   "start": 218.265,
+   "end": 218.585
+  },
+  {
+   "word": "today",
+   "start": 218.585,
+   "end": 218.845
+  },
+  {
+   "word": "His",
+   "start": 219.385,
+   "end": 219.705
+  },
+  {
+   "word": "award",
+   "start": 219.705,
+   "end": 220.185
+  },
+  {
+   "word": "comes",
+   "start": 220.185,
+   "end": 220.425
+  },
+  {
+   "word": "in",
+   "start": 220.425,
+   "end": 220.665
+  },
+  {
+   "word": "2014",
+   "start": 220.665,
+   "end": 221.505
+  },
+  {
+   "word": "So",
+   "start": 222.505,
+   "end": 222.855
+  },
+  {
+   "word": "where",
+   "start": 223.245,
+   "end": 223.53
+  },
+  {
+   "word": "does",
+   "start": 223.53,
+   "end": 223.69
+  },
+  {
+   "word": "the",
+   "start": 223.69,
+   "end": 223.85
+  },
+  {
+   "word": "data",
+   "start": 223.85,
+   "end": 224.33
+  },
+  {
+   "word": "live",
+   "start": 224.33,
+   "end": 224.545
+  },
+  {
+   "word": "You",
+   "start": 225.37,
+   "end": 225.61
+  },
+  {
+   "word": "are",
+   "start": 225.61,
+   "end": 225.93
+  },
+  {
+   "word": "not",
+   "start": 225.93,
+   "end": 226.25
+  },
+  {
+   "word": "supposed",
+   "start": 226.25,
+   "end": 226.73
+  },
+  {
+   "word": "to",
+   "start": 226.73,
+   "end": 226.89
+  },
+  {
+   "word": "know",
+   "start": 226.89,
+   "end": 227.055
+  },
+  {
+   "word": "That",
+   "start": 227.53,
+   "end": 227.69
+  },
+  {
+   "word": "was",
+   "start": 227.69,
+   "end": 227.93
+  },
+  {
+   "word": "the",
+   "start": 227.93,
+   "end": 228.09
+  },
+  {
+   "word": "idea",
+   "start": 228.09,
+   "end": 228.465
+  },
+  {
+   "word": "It",
+   "start": 229.065,
+   "end": 229.225
+  },
+  {
+   "word": "took",
+   "start": 229.225,
+   "end": 229.545
+  },
+  {
+   "word": "four",
+   "start": 229.545,
+   "end": 229.865
+  },
+  {
+   "word": "Turing",
+   "start": 229.865,
+   "end": 230.425
+  },
+  {
+   "word": "Awards",
+   "start": 230.425,
+   "end": 230.985
+  },
+  {
+   "word": "and",
+   "start": 230.985,
+   "end": 231.145
+  },
+  {
+   "word": "a",
+   "start": 231.145,
+   "end": 231.305
+  },
+  {
+   "word": "good",
+   "start": 231.305,
+   "end": 231.465
+  },
+  {
+   "word": "many",
+   "start": 231.465,
+   "end": 231.785
+  },
+  {
+   "word": "people",
+   "start": 231.785,
+   "end": 232.025
+  },
+  {
+   "word": "who",
+   "start": 232.025,
+   "end": 232.265
+  },
+  {
+   "word": "never",
+   "start": 232.265,
+   "end": 232.585
+  },
+  {
+   "word": "won",
+   "start": 232.585,
+   "end": 232.905
+  },
+  {
+   "word": "one",
+   "start": 232.905,
+   "end": 233.12
+  },
+  {
+   "word": "to",
+   "start": 233.38,
+   "end": 233.465
+  },
+  {
+   "word": "make",
+   "start": 233.465,
+   "end": 233.705
+  },
+  {
+   "word": "it",
+   "start": 233.705,
+   "end": 233.865
+  },
+  {
+   "word": "true",
+   "start": 233.865,
+   "end": 234.14
+  }
+ ]
+}

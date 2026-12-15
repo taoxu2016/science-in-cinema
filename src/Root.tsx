@@ -2,9 +2,12 @@ import React from 'react';
 import {Composition, staticFile} from 'remotion';
 import {Baseline2D} from './Baseline2D';
 import {BENCH_BEATS} from './data/episode';
+import {DATA_ACCENT, DATA_BEATS, DATA_HEROES, DATA_START_YEAR, DATA_THREAD, DATA_TITLE} from './data/data';
 import {PILOT_BEATS, PILOT_START_YEAR} from './data/pilot';
 import {Episode, type EpisodeProps} from './Episode';
 import {resolveBeats, type Word} from './timeline/beats';
+import {SCENES, storyTimes} from './story/story';
+import {Story, type StoryProps} from './story/Story';
 
 const FPS = 30;
 
@@ -68,6 +71,41 @@ export const Root: React.FC = () => (
         return {durationInFrames: Math.round(vo.duration * FPS), props: {...props, beats, realAssets: await loadRealAssets(), narration: await present(props.narration), ambient: await present(props.ambient)}};
       }}
     />
+    {/* Episode 1: Where does the data live? */}
+    <Composition
+      id="Data"
+      component={Episode}
+      width={1920}
+      height={1080}
+      fps={FPS}
+      durationInFrames={7500}
+      defaultProps={{beats: [], post: 'bloom', msaa: 4, bloom: 0.5, hud: true, heroClip: false, audio: true, stress: 0, dofScale: 0.5, startYear: DATA_START_YEAR,
+        narration: 'data/narration.mp3', ambient: 'audio/ambient.wav', heroes: DATA_HEROES, thread: DATA_THREAD, accent: DATA_ACCENT, title: DATA_TITLE} as EpisodeProps}
+      calculateMetadata={async ({props}) => {
+        const vo = (await (await fetch(staticFile('data/words.json'))).json()) as {duration: number; words: Word[]};
+        const beats = resolveBeats(DATA_BEATS, vo.words, FPS, vo.duration);
+        return {durationInFrames: Math.round(vo.duration * FPS), props: {...props, beats, realAssets: await loadRealAssets(), narration: await present(props.narration), ambient: await present(props.ambient)}};
+      }}
+    />
+    {/* The story film: one composition per scene, each rendered to its own file and joined.
+        Scene edges sit on whole frames of the film, so the joins are seamless. */}
+    {SCENES.map((scene) => (
+      <Composition
+        key={scene.id}
+        id={scene.id}
+        component={Story}
+        width={1920}
+        height={1080}
+        fps={FPS}
+        durationInFrames={900}
+        defaultProps={{words: [], from: 0, to: 30} as StoryProps}
+        calculateMetadata={async ({props}) => {
+          const vo = (await (await fetch(staticFile('story/words.json'))).json()) as {words: Word[]};
+          const T = storyTimes(vo.words), a = Math.round(scene.from(T) * FPS), b = Math.round(scene.to(T) * FPS);
+          return {durationInFrames: b - a, props: {...props, words: vo.words, from: a / FPS, to: b / FPS}};
+        }}
+      />
+    ))}
     {/* Look at any card: node bench/stills.mjs 10 CardCheck 1 bloom 4 0.5 1998 */}
     <Composition
       id="CardCheck"

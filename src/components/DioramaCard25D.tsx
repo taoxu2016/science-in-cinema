@@ -31,8 +31,8 @@ export function cardOccluder(card: CardLayout, part = 0): Occluder {
 }
 
 // The nameplate: real typography in the 2D layer, anchored just below and in front of the portrait.
-export function cardLabel(card: CardLayout, part = 0, emphasis = 0): WorldLabel {
-  const {side, data} = card, accent = ERAS[data.era].accent;
+export function cardLabel(card: CardLayout, part = 0, emphasis = 0, dim = 0, tint?: string): WorldLabel {
+  const {side, data} = card, accent = dim ? '#77808f' : tint ?? ERAS[data.era].accent;
   const yaw = -side * CARD_YAW, lx = -side * 0.1 - 0.86, lz = 0.36;
   const at: [number, number, number] = [
     side * (CARD_X + part * PART) + lx * Math.cos(yaw) + lz * Math.sin(yaw),
@@ -40,7 +40,7 @@ export function cardLabel(card: CardLayout, part = 0, emphasis = 0): WorldLabel 
     card.z - lx * Math.sin(yaw) + lz * Math.cos(yaw),
   ];
   return {
-    key: `card-${card.index}`, at, unit: 1.72 / 1024, minScale: 0.11, size: [Math.min(1024, 80 + data.name.length * 42), 175],
+    key: `card-${card.index}`, at, unit: 1.72 / 1024, minScale: 0.11, opacity: 1 - dim * 0.55, size: [Math.min(1024, 80 + data.name.length * 42), 175],
     children: (
       <div style={{width: 1024, textShadow: '0 0 14px rgba(3,4,8,0.95), 0 0 4px rgba(3,4,8,0.9)'}}>
         <div style={{width: 120, height: 5, background: accent, marginBottom: 16}} />
@@ -53,21 +53,22 @@ export function cardLabel(card: CardLayout, part = 0, emphasis = 0): WorldLabel 
 
 // Two Z-planes in 3D (archival plate -> rim-lit cutout) give the parallax; the third layer,
 // the nameplate, is drawn by cardLabel() in the 2D layer so its type stays sharp.
-export const DioramaCard25D: React.FC<{card: CardLayout; glow: 'none' | 'sprite'; emphasis?: number; part?: number; real?: RealAsset}> = ({card, glow, emphasis = 0, part = 0, real}) => {
+export const DioramaCard25D: React.FC<{card: CardLayout; glow: 'none' | 'sprite'; emphasis?: number; part?: number; real?: RealAsset; dim?: number; tint?: string}> = ({card, glow, emphasis = 0, part = 0, real, dim = 0, tint}) => {
   const {data, side, index} = card;
-  const accent = ERAS[data.era].accent;
+  // dim: a card outside this episode's thread stays on the rail as a dark, colourless presence
+  const accent = dim ? '#5c6577' : tint ?? ERAS[data.era].accent;
   const plate = useTex(staticFile(real ? `${real.dir ?? 'real'}/${real.slug}_plate.jpg` : `plates/p${pad(index)}.jpg`));
   const cut = useTex(staticFile(real ? `${real.dir ?? 'real'}/${real.slug}_cutout.png` : `cutouts/c${pad(index)}.png`));
   const rim = useTex(staticFile(real ? `${real.dir ?? 'real'}/${real.slug}_rim.png` : `rims/r${pad(index)}.png`));
   const cw = 1.5 * (real?.aspect ?? 0.8);          // cutout plane follows the photograph's proportions
   const glowTex = useTex(staticFile('glow.png'));
-  const rimColor = useMemo(() => new THREE.Color(accent).multiplyScalar(1.6 + emphasis * 1.4), [accent, emphasis]);
+  const rimColor = useMemo(() => new THREE.Color(accent).multiplyScalar((1.6 + emphasis * 1.4) * (1 - dim * 0.72)), [accent, emphasis, dim]);
   return (
     <group position={[side * (CARD_X + part * PART), CARD_Y, card.z]} rotation={[0, -side * CARD_YAW, 0]}>
       {plate ? (
         <mesh position={[0, 0.05, -0.32]}>
           <planeGeometry args={[2.1, 1.575]} />
-          <meshBasicMaterial map={plate} color={new THREE.Color(accent).lerp(new THREE.Color('#ffffff'), 0.55)} transparent opacity={0.9} />
+          <meshBasicMaterial map={plate} color={new THREE.Color(accent).lerp(new THREE.Color('#ffffff'), 0.55)} transparent opacity={0.9 - dim * 0.6} />
         </mesh>
       ) : null}
       {glow === 'sprite' && glowTex ? (
@@ -86,7 +87,7 @@ export const DioramaCard25D: React.FC<{card: CardLayout; glow: 'none' | 'sprite'
         <mesh position={[0.05, 0, 0]}>
           <planeGeometry args={[cw, 1.5]} />
           {/* a real photograph is held under the bloom threshold so highlights do not glow */}
-          <meshBasicMaterial map={cut} color={real ? '#cfcfcf' : '#ffffff'} transparent alphaTest={0.03} />
+          <meshBasicMaterial map={cut} color={dim ? '#5a5a5a' : real ? '#cfcfcf' : '#ffffff'} transparent alphaTest={0.03} />
         </mesh>
       ) : null}
       <mesh position={[-side * 1.2, -1.0, 0.36]}>

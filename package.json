@@ -11,7 +11,10 @@
     "pilot": "node bench/render_beats.mjs Pilot 1 0 11 && node bench/render_beats.mjs Pilot 1 join out/pilot.mp4",
     "bench": "node bench/run.mjs tiers",
     "determinism": "node bench/determinism.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "data:draft": "node bench/render_beats.mjs Data 0.5 0 25 && node bench/render_beats.mjs Data 0.5 join out/data_draft.mp4",
+    "data": "node bench/render_beats.mjs Data 1 0 25 && node bench/render_beats.mjs Data 1 join out/data.mp4",
+    "beats": "node bench/beats.mjs"
   },
   "keywords": [],
   "author": "",
