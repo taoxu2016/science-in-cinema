@@ -39,6 +39,7 @@ The code is in two parts:
 |---|---|---|---|---|
 | Episode 1, "Where does the data live?" | `data` | `src/films/data/` | `episodes/data/script.txt` | `public/story/` (`public/data/` belongs to the earlier timeline draft) |
 | Episode 2, "How do you make a computer faster?" (all eight scenes: Opening, Bench, Wall, Count, Case, Line, Test, Close) | `faster` | `src/films/faster/` | `episodes/faster/script.txt` | `public/faster/` |
+| Episode 3, "The Better Method" (so far scenes 2 to 4: Triangle, Split, Sixpence) | `method` | `src/films/method/` | `episodes/method/script.txt` | `public/method/` |
 
 Every command takes the film's id. Compositions are named `<film>-<Scene>`, for example `data-Rooms`.
 
@@ -60,6 +61,8 @@ Every command takes the film's id. Compositions are named `<film>-<Scene>`, for 
 - Fonts: the text uses DM Sans, Crimson Text and Courier 10 Pitch from the machine's installed fonts. Install them before rendering elsewhere.
 - Episode 2's workshop (cards, drawers with their lists of steps, the bench, the tangle of wires) is drawn by the shared `ModelScene.tsx` from optional parts of `ModelState`; `src/films/faster/workshop.ts` holds where things stand.
 - Episode 2 is one workshop rebuilt scene by scene, and each scene starts from the one before it: `wallState` calls `benchState`, `countState` calls `wallState`, and so on to `closeState`. A scene tells the one before what to put away through a small `rest` argument (`{calm}`, `{away}`, `{clear}`). The later parts of the model (a covered stretch of lane, station mats on a bench, a chip, a phone, step marks on a card, a count on a drawer front) are optional parts of `ModelState` too.
+- Episode 3's row (cards standing upright, the tiles their checks leave, the light that is the machine) is drawn by the shared `ModelScene.tsx` from two more optional parts of `ModelState`, `uprights` and `tiles`. `src/films/method/row.ts` holds the film's cards and runs the methods for real on them: every tile on screen is a check the method actually made (`obvious()` for the triangle, `split()` for Hoare's strip). The cards' heights and first order are chosen there, with the reasons. As in episode 2, each scene starts from the last picture of the one before: `splitState` calls `triangleState` at its end, and `sixpenceState` calls `splitState`.
+- A portrait the usual background remover gets wrong can be cut out with another model: `--model=isnet-general-use` or `--model=u2net` on `scripts/make_cutout.py`.
 - A drawn title page stands in where there is no usable photograph or where the subject is a paper: `python3 scripts/make_document_card.py public/portraits <slug> "<name>"`, with the citation in `CARDS` at the top of that script.
 
 ### Adding a film

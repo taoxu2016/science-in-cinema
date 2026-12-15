@@ -1,0 +1,89 @@
+Open your phone and everything is in order. Names by the alphabet. Messages by the hour. Photographs by the day.
+
+<break time="0.8s" />
+
+Putting things in order is one of the oldest jobs we give computers. In the 1960s, by one estimate, it took more than a quarter of their running time.
+
+Which helps more: a faster machine, or a better method?
+
+<break time="1.0s" />
+
+For a long time, a reasonable answer was the machine.
+
+Stand eight cards in a row, each a different height. To put them in order, do the obvious thing. Walk along the row, check each card against its neighbour, and swap any pair that is the wrong way round. The tallest ends up last. Walk the row again, and again.
+
+<break time="0.6s" />
+
+Every check leaves a tile on the table. Eight cards, twenty-eight tiles, in a triangle.
+
+It is easy to write and easy to trust. And if it is slow, wait. Machines were getting faster every year, and a faster machine lays the same tiles sooner.
+
+But it does not lay fewer. Make the row twice as long, and the triangle is about four times the size.
+
+<break time="1.0s" />
+
+Moscow, 1959. Tony Hoare, a visiting student from Britain, is thinking about how a machine might translate Russian into English. The dictionary is on a long magnetic tape, in alphabetical order. To look up a sentence in one pass, its words must be put in order first.
+
+He thinks of the obvious method, and sees it will be slow. Then he thinks of another.
+
+<break time="0.6s" />
+
+Pick one card. Move every shorter card to its left and every taller card to its right. That card is now where it belongs. Do the same to the group on each side, and to the groups inside those.
+
+Where the triangle was, there is a thin strip.
+
+<break time="0.8s" />
+
+In 1960, back in England, he joins a small computer company. His first task is to program a fast new sorting method. Hoare says he thinks he knows a faster one. His boss, Pat Shackleton, bets him sixpence that he does not.
+
+Hoare wins the sixpence. He calls the method Quicksort. In 1980 he receives the Turing Award, for his work on programming languages.
+
+<break time="0.8s" />
+
+Quicksort can have a bad day. Hand it a row already in order, let it always pick the first card, and each round sets only one card aside. The strip swells back into the triangle. Pick the card at random, and that day almost never comes.
+
+<break time="1.0s" />
+
+So how do you know a method is good? Not by timing it. A timing tells you about one machine. Donald Knuth turns counting into a discipline. Count the steps, and ask how the count grows as the list grows. From 1968 he sets it out in a series of books, The Art of Computer Programming. He receives the Turing Award in 1974.
+
+<break time="0.6s" />
+
+Watch it grow. At eight cards, the triangle is not twice the strip. At sixty-four, it is more than five times. At a million, twenty thousand times, and the triangle has left the table.
+
+At a billion cards, even at a billion checks a second, the obvious method needs about sixteen years. Quicksort, less than a minute. Descendants of it still sit inside major programming libraries.
+
+<break time="1.0s" />
+
+In 1984 Jon Bentley, at Bell Laboratories, stages the race as unfairly as he can. In one lane, a Cray-1 supercomputer running a clumsy method. In the other, a Radio Shack home computer running a good one. The job: find the highest-scoring stretch in a row of numbers.
+
+On a thousand numbers the supercomputer wins, three seconds to twenty. At a million, the home computer needs five and a half hours. The supercomputer would need ninety-five years.
+
+<break time="0.8s" />
+
+So the method wins.
+
+<break time="1.2s" />
+
+Now ask the same cards a different question. Lay them end to end in two lines. Can the two lines come out exactly the same length? A deal is easy to check. Finding the right one is the hard part.
+
+The obvious method is to try every way of dealing them. But each card you add doubles the number of ways. The tiles make a tower. A machine twice as fast buys you one more card.
+
+<break time="0.8s" />
+
+In 1971 Stephen Cook, in Toronto, shows that one problem of this kind is as hard as every other in a vast family. In 1972 Richard Karp, at Berkeley, shows that twenty-one familiar problems, this one among them, are the same problem in disguise. A good method for one would be a good method for all.
+
+Cook receives the Turing Award in 1982, Karp in 1985.
+
+<break time="1.0s" />
+
+Nobody has found that method. Nobody has proved there is none.
+
+<break time="1.0s" />
+
+So, which helps more, a faster machine or a better method?
+
+The method. Faster machines mattered: they turned hours into seconds. But a faster machine only does the same work sooner. A better method leaves less work to do.
+
+<break time="0.6s" />
+
+When there is one.

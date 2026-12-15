@@ -30,6 +30,7 @@ function dress(x: TextView): React.ReactNode {
     case 'credit': return <div style={{...TAG, fontSize: 21, letterSpacing: 5, color: '#cfeaf5'}}>{x.text}</div>;
     case 'cast': return <div style={{textAlign: 'center'}}><div style={{font: `36px ${SERIF}`, color: '#fff4e2'}}>{x.text}</div>{x.sub ? <div style={{...TAG, fontSize: 16, letterSpacing: 4, color: x.tint, marginTop: 6}}>{x.sub}</div> : null}</div>;
     case 'side': return <div><div style={{font: `44px ${SERIF}`, color: '#fff4e2'}}>{x.text}</div>{x.sub ? <div style={{...TAG, fontSize: 20, color: x.tint, marginTop: 6}}>{x.sub}</div> : null}</div>;
+    case 'tally': return <div style={{textAlign: 'center'}}><div style={{font: `500 66px/1 ${SANS}`, letterSpacing: 1, color: x.tint, fontVariantNumeric: 'tabular-nums'}}>{x.text}</div>{x.sub ? <div style={{...TAG, fontSize: 20, letterSpacing: 6, color: x.tint, marginTop: 8}}>{x.sub}</div> : null}</div>;
     case 'count': return <div style={{font: `500 34px ${SANS}`, letterSpacing: 2, color: x.tint, fontVariantNumeric: 'tabular-nums'}}>{x.text}</div>;
     case 'cost': return <div style={{font: `600 40px ${SANS}`, color: x.tint, fontVariantNumeric: 'tabular-nums'}}><span style={{...TAG, fontSize: 17, letterSpacing: 4, marginRight: 12, color: '#9fc3d2'}}>cost</span>{x.text}</div>;
     case 'badge': return <div style={{font: `700 28px ${SANS}`, letterSpacing: 6, color: '#06141b', background: '#9fe9ff', padding: '4px 14px 4px 20px', borderRadius: 4, textShadow: 'none'}}>{x.text}</div>;

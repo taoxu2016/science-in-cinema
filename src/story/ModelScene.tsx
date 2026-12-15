@@ -5,7 +5,7 @@ import {useTex} from '../components/useTex';
 import {clamp, ease} from './kit';
 import {AMBER, BOX, CYAN, DISK_AT, DOOR, DRAWER, FLOOR_T, KIND_TINT, RED, REEL_AT, SURFACE_Y, TABLE, WALL_H, WALL_T, benchTopY, rowZ,
   MONEY, type BeamView, type BenchView, type CardView, type ChipView, type DrawerView, type PhoneView, type FieldView, type Frame, type GateView, type MachinesView, type ModelState, type PaneView, type PulseView,
-  type RecordView, type RoomView, type SlabsView, type SparkView, type StandView, type StripView, type SurfaceView, type TableView, type TokenView, type WireView} from './model';
+  type RecordView, type RoomView, type SlabsView, type SparkView, type StandView, type StripView, type SurfaceView, type TableView, type TilesView, type TokenView, type UprightView, type WireView} from './model';
 import {padZ, workZ} from './model';
 
 // Draws a ModelState. Nothing here knows about time: every number arrives from the scene files.
@@ -469,9 +469,61 @@ const Phone: React.FC<{p: PhoneView}> = ({p}) => {
 const Spark: React.FC<{s: SparkView; pool: THREE.Texture}> = ({s, pool}) => (s.show < 0.01 ? null : (
   <group position={s.at}>
     <mesh scale={s.show}><sphereGeometry args={[s.r ?? 0.055, 20, 14]} /><meshBasicMaterial color={hot(s.tint ?? '#fff3e0', 3)} toneMapped={false} /></mesh>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.03, 0]} scale={s.pool ?? 0.9}><planeGeometry args={[1, 1]} /><meshBasicMaterial map={pool} color={hot(s.tint ?? AMBER, 1.2)} transparent opacity={s.show * 0.9} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} /></mesh>
+    {s.orb
+      ? <sprite scale={s.pool ?? 0.9}><spriteMaterial map={pool} color={hot(s.tint ?? AMBER, 1.2)} transparent opacity={s.show * 0.9} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} /></sprite>
+      : <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.03, 0]} scale={s.pool ?? 0.9}><planeGeometry args={[1, 1]} /><meshBasicMaterial map={pool} color={hot(s.tint ?? AMBER, 1.2)} transparent opacity={s.show * 0.9} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} /></mesh>}
   </group>
 ));
+
+// ---- The row (episode 3): a card standing upright, and the tiles its checks leave on the table.
+// A card is dark at its foot and pale at its top, so a row of them reads by where the tops are.
+const SLAB = (() => {
+  const g = new THREE.BoxGeometry(1, 1, 1), y = g.getAttribute('position'), c = new Float32Array(y.count * 3), low = new THREE.Color('#22323d'), high = new THREE.Color('#8fa3ae'), v = new THREE.Color();
+  for (let i = 0; i < y.count; i++) { v.copy(low).lerp(high, (y.getY(i) + 0.5) ** 1.4); c.set([v.r, v.g, v.b], i * 3); }
+  g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  return g;
+})();
+const Upright: React.FC<{u: UprightView}> = ({u}) => {
+  if (u.show < 0.01) return null;
+  const h = Math.max(u.h * u.show, 0.002), edge = u.edge ?? 0;
+  return (
+    <group position={u.at}>
+      <mesh position={[0, h / 2, 0]} scale={[u.w, h, 0.05]} geometry={SLAB}><meshLambertMaterial vertexColors emissive="#ffe9cc" emissiveIntensity={0.02 + u.glow * 0.5} /></mesh>
+      <mesh position={[0, h + 0.014, 0]}><boxGeometry args={[u.w + 0.012, 0.028, 0.062]} /><meshBasicMaterial color={hot(u.tint ?? '#ffe9cc', 0.62 + 1.0 * edge + 1.0 * u.glow)} toneMapped={false} /></mesh>
+    </group>
+  );
+};
+// A tile: a lit rim round a dimmer middle. All the tiles of one colour are drawn as one mesh however many there are:
+// a place and a brightness for each.
+function tileTexture() {
+  const n = 64, data = new Uint8Array(n * n * 4);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const d = Math.min(x, y, n - 1 - x, n - 1 - y), v = d < 4 ? 255 : 118;
+    data.set([v, v, v, 255], (y * n + x) * 4);
+  }
+  const t = new THREE.DataTexture(data, n, n, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
+  return t;
+}
+const Tiles: React.FC<{g: TilesView}> = ({g}) => {
+  const ref = useRef<THREE.InstancedMesh>(null), room = Math.max(64, 2 ** Math.ceil(Math.log2(Math.max(1, g.tiles.length)))), tex = useMemo(tileTexture, []);
+  const tools = useMemo(() => ({m: new THREE.Matrix4(), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)), p: new THREE.Vector3(), k: new THREE.Vector3(), c: new THREE.Color()}), []);
+  useLayoutEffect(() => {
+    const mesh = ref.current!;
+    g.tiles.forEach((tile, i) => {
+      const s = g.size * tile.show;                                         // a tile grows from nothing where it is laid
+      mesh.setMatrixAt(i, tools.m.compose(tools.p.set(tile.x, g.y ?? 0.012, tile.z), tools.q, tools.k.set(s, s, 1)));
+      mesh.setColorAt(i, tools.c.set(g.tint).multiplyScalar(0.12 + 1.5 * tile.lit));
+    });
+    mesh.count = g.tiles.length;
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  });
+  return (
+    <instancedMesh key={room} ref={ref} args={[undefined, undefined, room]} frustumCulled={false}>
+      <planeGeometry args={[1, 1]} /><meshBasicMaterial map={tex} toneMapped={false} />
+    </instancedMesh>
+  );
+};
 
 function poolTexture() {
   const n = 256, data = new Uint8Array(n * n * 4);
@@ -538,6 +590,8 @@ export const ModelScene: React.FC<{state: ModelState; az: number}> = ({state, az
       {(state.gates ?? []).map((g) => <Gate key={g.key} g={g} />)}
       {(state.phones ?? []).map((p) => <Phone key={p.key} p={p} />)}
       {(state.chips ?? []).map((c) => <Chip key={c.key} c={c} />)}
+      {(state.tiles ?? []).map((g) => <Tiles key={g.key} g={g} />)}
+      {(state.uprights ?? []).map((u) => <Upright key={u.key} u={u} />)}
       {(state.sparks ?? []).map((k) => <Spark key={k.key} s={k} pool={pool} />)}
       {state.beams.map((b) => <Beam key={b.key} b={b} />)}
       {(state.panes ?? []).map((p) => <Pane key={p.key} p={p} />)}

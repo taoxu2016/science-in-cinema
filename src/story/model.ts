@@ -36,7 +36,7 @@ export type TableView = {key: string; x: number; z?: number; show: number};
 export type BeamView = {key: string; from: V3; to: V3; f: number; opacity: number; lift?: number; gain?: number; tint?: string};   // lift: how high the arc rises
 export type TextView = {
   key: string; at: V3; dx?: number; dy?: number; leader?: boolean; align?: 'left' | 'center'; opacity: number;
-  style: 'tag' | 'title' | 'serif' | 'quote' | 'name' | 'side' | 'cell' | 'query' | 'code' | 'cost' | 'badge' | 'count' | 'credit' | 'cast';
+  style: 'tag' | 'title' | 'serif' | 'quote' | 'name' | 'side' | 'cell' | 'query' | 'code' | 'cost' | 'badge' | 'count' | 'credit' | 'cast' | 'tally';
   text: string; sub?: string; tint?: string; cursor?: boolean;
   full?: string;                    // typed text: the whole text, so its box has its final size from the first letter
   world?: number;                   // text height in world units: the text grows and shrinks with the model
@@ -109,7 +109,19 @@ export type GateView = {key: string; at: V3; w: number; d: number; h: number; sh
 export type ChipView = {key: string; at: V3; size: number; show: number; tint?: string; lit?: number; run?: number; grid?: number};   // lit 0..1: its line is drawn; run: where the light is (a running number; once along for every 5), -1 none; grid: ruled into 2^grid squares a side (transistors getting smaller)
 // A phone lying on the table, screen up. lift: picked up and turned to the viewer; see: its case turns to glass, to show what is inside.
 export type PhoneView = {key: string; at: V3; size: number; show: number; lit?: number; lift?: number; see?: number};   // size: its length
-export type SparkView = {key: string; at: V3; show: number; tint?: string; r?: number; pool?: number};   // a point of light on its way somewhere
+export type SparkView = {key: string; at: V3; show: number; tint?: string; r?: number; pool?: number; orb?: boolean};   // a point of light on its way somewhere. orb: it hangs in the air, so its glow faces the viewer instead of lying flat
+// ---- The row (episode 3). A card stands upright, as tall as the thing it stands for; a tile lies on the table for
+// every check a method makes, so the work it does becomes a shape. Both are optional in ModelState.
+export type UprightView = {
+  key: string; at: V3;               // the middle of its foot
+  w: number; h: number;              // its width, and its height when fully risen
+  glow: number;                      // 0..1: lit, while it is being checked
+  show: number;                      // 0..1: it rises out of the table
+  edge?: number;                     // 0..1: its top edge is lit (it stands where it belongs)
+  tint?: string;                     // the colour of that edge
+};
+export type TileView = {x: number; z: number; show: number; lit: number};   // lit: 0 a faint mark, about 0.6 lying there, 1 just laid
+export type TilesView = {key: string; size: number; tint: string; y?: number; tiles: TileView[]};   // all the tiles of one colour
 export type ModelState = {
   rooms: RoomView[]; records: RecordView[]; strips: StripView[]; walkers: WalkerView[]; marks: MarkView[];
   stands: StandView[]; tables: TableView[]; beams: BeamView[]; texts: TextView[];
@@ -118,4 +130,5 @@ export type ModelState = {
   dark?: number;                    // 0..1: the power is out
   surface?: SurfaceView; pulses?: PulseView[]; field?: FieldView; slabs?: SlabsView; machines?: MachinesView;
   benches?: BenchView[]; drawers?: DrawerView[]; cards?: CardView[]; wires?: WireView[]; sparks?: SparkView[]; gates?: GateView[]; chips?: ChipView[]; phones?: PhoneView[];
+  uprights?: UprightView[]; tiles?: TilesView[];
 };

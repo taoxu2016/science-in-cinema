@@ -1,0 +1,4218 @@
+{
+ "mode": "recording",
+ "duration": 303.539,
+ "paragraphs": [
+  {
+   "text": "Open your phone and everything is in order. Names by the alphabet. Messages by the hour. Photographs by the day.",
+   "start": 0.35,
+   "end": 7.88
+  },
+  {
+   "text": "Putting things in order is one of the oldest jobs we give computers. In the 1960s, by one estimate, it took more than a quarter of their running time.",
+   "start": 8.68,
+   "end": 17.56
+  },
+  {
+   "text": "Which helps more: a faster machine, or a better method?",
+   "start": 18.12,
+   "end": 21.75
+  },
+  {
+   "text": "For a long time, a reasonable answer was the machine.",
+   "start": 22.75,
+   "end": 25.72
+  },
+  {
+   "text": "Stand eight cards in a row, each a different height. To put them in order, do the obvious thing. Walk along the row, check each card against its neighbour, and swap any pair that is the wrong way round. The tallest ends up last. Walk the row again, and again.",
+   "start": 26.27,
+   "end": 42.17
+  },
+  {
+   "text": "Every check leaves a tile on the table. Eight cards, twenty-eight tiles, in a triangle.",
+   "start": 42.77,
+   "end": 48.275
+  },
+  {
+   "text": "It is easy to write and easy to trust. And if it is slow, wait. Machines were getting faster every year, and a faster machine lays the same tiles sooner.",
+   "start": 48.69,
+   "end": 58.855
+  },
+  {
+   "text": "But it does not lay fewer. Make the row twice as long, and the triangle is about four times the size.",
+   "start": 59.265,
+   "end": 65.765
+  },
+  {
+   "text": "Moscow, 1959. Tony Hoare, a visiting student from Britain, is thinking about how a machine might translate Russian into English. The dictionary is on a long magnetic tape, in alphabetical order. To look up a sentence in one pass, its words must be put in order first.",
+   "start": 66.765,
+   "end": 84.085
+  },
+  {
+   "text": "He thinks of the obvious method, and sees it will be slow. Then he thinks of another.",
+   "start": 84.525,
+   "end": 89.465
+  },
+  {
+   "text": "Pick one card. Move every shorter card to its left and every taller card to its right. That card is now where it belongs. Do the same to the group on each side, and to the groups inside those.",
+   "start": 90.085,
+   "end": 102.225
+  },
+  {
+   "text": "Where the triangle was, there is a thin strip.",
+   "start": 102.665,
+   "end": 105.215
+  },
+  {
+   "text": "In 1960, back in England, he joins a small computer company. His first task is to program a fast new sorting method. Hoare says he thinks he knows a faster one. His boss, Pat Shackleton, bets him sixpence that he does not.",
+   "start": 106.015,
+   "end": 120.325
+  },
+  {
+   "text": "Hoare wins the sixpence. He calls the method Quicksort. In 1980 he receives the Turing Award, for his work on programming languages.",
+   "start": 120.76,
+   "end": 129.275
+  },
+  {
+   "text": "Quicksort can have a bad day. Hand it a row already in order, let it always pick the first card, and each round sets only one card aside. The strip swells back into the triangle. Pick the card at random, and that day almost never comes.",
+   "start": 130.075,
+   "end": 145.46
+  },
+  {
+   "text": "So how do you know a method is good? Not by timing it. A timing tells you about one machine. Donald Knuth turns counting into a discipline. Count the steps, and ask how the count grows as the list grows. From 1968 he sets it out in a series of books, The Art of Computer Programming. He receives the Turing Award in 1974.",
+   "start": 146.46,
+   "end": 168.66
+  },
+  {
+   "text": "Watch it grow. At eight cards, the triangle is not twice the strip. At sixty-four, it is more than five times. At a million, twenty thousand times, and the triangle has left the table.",
+   "start": 169.26,
+   "end": 182.11
+  },
+  {
+   "text": "At a billion cards, even at a billion checks a second, the obvious method needs about sixteen years. Quicksort, less than a minute. Descendants of it still sit inside major programming libraries.",
+   "start": 182.585,
+   "end": 195.18
+  },
+  {
+   "text": "In 1984 Jon Bentley, at Bell Laboratories, stages the race as unfairly as he can. In one lane, a Cray-1 supercomputer running a clumsy method. In the other, a Radio Shack home computer running a good one. The job: find the highest-scoring stretch in a row of numbers.",
+   "start": 196.18,
+   "end": 214.06
+  },
+  {
+   "text": "On a thousand numbers the supercomputer wins, three seconds to twenty. At a million, the home computer needs five and a half hours. The supercomputer would need ninety-five years.",
+   "start": 214.67,
+   "end": 226.3
+  },
+  {
+   "text": "So the method wins.",
+   "start": 227.1,
+   "end": 228.395
+  },
+  {
+   "text": "Now ask the same cards a different question. Lay them end to end in two lines. Can the two lines come out exactly the same length? A deal is easy to check. Finding the right one is the hard part.",
+   "start": 229.595,
+   "end": 241.86
+  },
+  {
+   "text": "The obvious method is to try every way of dealing them. But each card you add doubles the number of ways. The tiles make a tower. A machine twice as fast buys you one more card.",
+   "start": 242.285,
+   "end": 253.41
+  },
+  {
+   "text": "In 1971 Stephen Cook, in Toronto, shows that one problem of this kind is as hard as every other in a vast family. In 1972 Richard Karp, at Berkeley, shows that twenty-one familiar problems, this one among them, are the same problem in disguise. A good method for one would be a good method for all.",
+   "start": 254.21,
+   "end": 274.32
+  },
+  {
+   "text": "Cook receives the Turing Award in 1982, Karp in 1985.",
+   "start": 274.95,
+   "end": 279.37
+  },
+  {
+   "text": "Nobody has found that method. Nobody has proved there is none.",
+   "start": 280.37,
+   "end": 284.01
+  },
+  {
+   "text": "So, which helps more, a faster machine or a better method?",
+   "start": 285.01,
+   "end": 288.875
+  },
+  {
+   "text": "The method. Faster machines mattered: they turned hours into seconds. But a faster machine only does the same work sooner. A better method leaves less work to do.",
+   "start": 289.49,
+   "end": 300.285
+  },
+  {
+   "text": "When there is one.",
+   "start": 300.885,
+   "end": 301.72
+  }
+ ],
+ "words": [
+  {
+   "word": "Open",
+   "start": 0.35,
+   "end": 0.75
+  },
+  {
+   "word": "your",
+   "start": 0.75,
+   "end": 0.99
+  },
+  {
+   "word": "phone",
+   "start": 0.99,
+   "end": 1.39
+  },
+  {
+   "word": "and",
+   "start": 1.39,
+   "end": 1.63
+  },
+  {
+   "word": "everything",
+   "start": 1.63,
+   "end": 2.11
+  },
+  {
+   "word": "is",
+   "start": 2.11,
+   "end": 2.35
+  },
+  {
+   "word": "in",
+   "start": 2.35,
+   "end": 2.51
+  },
+  {
+   "word": "order",
+   "start": 2.51,
+   "end": 2.83
+  },
+  {
+   "word": "Names",
+   "start": 3.31,
+   "end": 3.79
+  },
+  {
+   "word": "by",
+   "start": 3.79,
+   "end": 3.95
+  },
+  {
+   "word": "the",
+   "start": 3.95,
+   "end": 4.11
+  },
+  {
+   "word": "alphabet",
+   "start": 4.11,
+   "end": 4.62
+  },
+  {
+   "word": "Messages",
+   "start": 5.01,
+   "end": 5.63
+  },
+  {
+   "word": "by",
+   "start": 5.63,
+   "end": 5.79
+  },
+  {
+   "word": "the",
+   "start": 5.79,
+   "end": 5.95
+  },
+  {
+   "word": "hour",
+   "start": 5.95,
+   "end": 6.21
+  },
+  {
+   "word": "Photographs",
+   "start": 6.59,
+   "end": 7.39
+  },
+  {
+   "word": "by",
+   "start": 7.39,
+   "end": 7.55
+  },
+  {
+   "word": "the",
+   "start": 7.55,
+   "end": 7.79
+  },
+  {
+   "word": "day",
+   "start": 7.79,
+   "end": 7.88
+  },
+  {
+   "word": "Putting",
+   "start": 8.68,
+   "end": 9.08
+  },
+  {
+   "word": "things",
+   "start": 9.08,
+   "end": 9.32
+  },
+  {
+   "word": "in",
+   "start": 9.32,
+   "end": 9.48
+  },
+  {
+   "word": "order",
+   "start": 9.48,
+   "end": 9.88
+  },
+  {
+   "word": "is",
+   "start": 9.88,
+   "end": 10.04
+  },
+  {
+   "word": "one",
+   "start": 10.04,
+   "end": 10.2
+  },
+  {
+   "word": "of",
+   "start": 10.2,
+   "end": 10.36
+  },
+  {
+   "word": "the",
+   "start": 10.36,
+   "end": 10.52
+  },
+  {
+   "word": "oldest",
+   "start": 10.52,
+   "end": 11.0
+  },
+  {
+   "word": "jobs",
+   "start": 11.0,
+   "end": 11.4
+  },
+  {
+   "word": "we",
+   "start": 11.4,
+   "end": 11.56
+  },
+  {
+   "word": "give",
+   "start": 11.56,
+   "end": 11.8
+  },
+  {
+   "word": "computers",
+   "start": 11.8,
+   "end": 12.34
+  },
+  {
+   "word": "In",
+   "start": 12.76,
+   "end": 12.92
+  },
+  {
+   "word": "the",
+   "start": 12.92,
+   "end": 13.0
+  },
+  {
+   "word": "1960s",
+   "start": 13.0,
+   "end": 14.12
+  },
+  {
+   "word": "by",
+   "start": 14.12,
+   "end": 14.36
+  },
+  {
+   "word": "one",
+   "start": 14.36,
+   "end": 14.6
+  },
+  {
+   "word": "estimate",
+   "start": 14.6,
+   "end": 15.0
+  },
+  {
+   "word": "it",
+   "start": 15.33,
+   "end": 15.4
+  },
+  {
+   "word": "took",
+   "start": 15.4,
+   "end": 15.64
+  },
+  {
+   "word": "more",
+   "start": 15.64,
+   "end": 15.88
+  },
+  {
+   "word": "than",
+   "start": 15.88,
+   "end": 16.04
+  },
+  {
+   "word": "a",
+   "start": 16.04,
+   "end": 16.2
+  },
+  {
+   "word": "quarter",
+   "start": 16.2,
+   "end": 16.6
+  },
+  {
+   "word": "of",
+   "start": 16.6,
+   "end": 16.76
+  },
+  {
+   "word": "their",
+   "start": 16.76,
+   "end": 16.92
+  },
+  {
+   "word": "running",
+   "start": 16.92,
+   "end": 17.4
+  },
+  {
+   "word": "time",
+   "start": 17.4,
+   "end": 17.56
+  },
+  {
+   "word": "Which",
+   "start": 18.12,
+   "end": 18.44
+  },
+  {
+   "word": "helps",
+   "start": 18.44,
+   "end": 18.76
+  },
+  {
+   "word": "more",
+   "start": 18.76,
+   "end": 19.08
+  },
+  {
+   "word": "a",
+   "start": 19.54,
+   "end": 19.71
+  },
+  {
+   "word": "faster",
+   "start": 19.71,
+   "end": 20.11
+  },
+  {
+   "word": "machine",
+   "start": 20.11,
+   "end": 20.6
+  },
+  {
+   "word": "or",
+   "start": 20.86,
+   "end": 20.99
+  },
+  {
+   "word": "a",
+   "start": 20.99,
+   "end": 21.15
+  },
+  {
+   "word": "better",
+   "start": 21.15,
+   "end": 21.39
+  },
+  {
+   "word": "method",
+   "start": 21.39,
+   "end": 21.75
+  },
+  {
+   "word": "For",
+   "start": 22.75,
+   "end": 22.99
+  },
+  {
+   "word": "a",
+   "start": 22.99,
+   "end": 23.15
+  },
+  {
+   "word": "long",
+   "start": 23.15,
+   "end": 23.39
+  },
+  {
+   "word": "time",
+   "start": 23.39,
+   "end": 23.71
+  },
+  {
+   "word": "a",
+   "start": 23.71,
+   "end": 23.95
+  },
+  {
+   "word": "reasonable",
+   "start": 23.95,
+   "end": 24.51
+  },
+  {
+   "word": "answer",
+   "start": 24.51,
+   "end": 24.91
+  },
+  {
+   "word": "was",
+   "start": 24.91,
+   "end": 25.15
+  },
+  {
+   "word": "the",
+   "start": 25.15,
+   "end": 25.31
+  },
+  {
+   "word": "machine",
+   "start": 25.31,
+   "end": 25.72
+  },
+  {
+   "word": "Stand",
+   "start": 26.27,
+   "end": 26.67
+  },
+  {
+   "word": "eight",
+   "start": 26.67,
+   "end": 26.99
+  },
+  {
+   "word": "cards",
+   "start": 26.99,
+   "end": 27.31
+  },
+  {
+   "word": "in",
+   "start": 27.31,
+   "end": 27.47
+  },
+  {
+   "word": "a",
+   "start": 27.47,
+   "end": 27.55
+  },
+  {
+   "word": "row",
+   "start": 27.55,
+   "end": 27.75
+  },
+  {
+   "word": "each",
+   "start": 28.11,
+   "end": 28.35
+  },
+  {
+   "word": "a",
+   "start": 28.35,
+   "end": 28.59
+  },
+  {
+   "word": "different",
+   "start": 28.59,
+   "end": 28.91
+  },
+  {
+   "word": "height",
+   "start": 28.91,
+   "end": 29.16
+  },
+  {
+   "word": "To",
+   "start": 29.47,
+   "end": 29.71
+  },
+  {
+   "word": "put",
+   "start": 29.71,
+   "end": 29.87
+  },
+  {
+   "word": "them",
+   "start": 29.87,
+   "end": 30.03
+  },
+  {
+   "word": "in",
+   "start": 30.03,
+   "end": 30.19
+  },
+  {
+   "word": "order",
+   "start": 30.19,
+   "end": 30.67
+  },
+  {
+   "word": "do",
+   "start": 30.67,
+   "end": 30.83
+  },
+  {
+   "word": "the",
+   "start": 30.83,
+   "end": 30.99
+  },
+  {
+   "word": "obvious",
+   "start": 30.99,
+   "end": 31.47
+  },
+  {
+   "word": "thing",
+   "start": 31.47,
+   "end": 31.65
+  },
+  {
+   "word": "Walk",
+   "start": 32.11,
+   "end": 32.43
+  },
+  {
+   "word": "along",
+   "start": 32.43,
+   "end": 32.67
+  },
+  {
+   "word": "the",
+   "start": 32.67,
+   "end": 32.83
+  },
+  {
+   "word": "row",
+   "start": 32.83,
+   "end": 33.17
+  },
+  {
+   "word": "check",
+   "start": 33.44,
+   "end": 33.71
+  },
+  {
+   "word": "each",
+   "start": 33.71,
+   "end": 34.03
+  },
+  {
+   "word": "card",
+   "start": 34.03,
+   "end": 34.35
+  },
+  {
+   "word": "against",
+   "start": 34.35,
+   "end": 34.59
+  },
+  {
+   "word": "its",
+   "start": 34.59,
+   "end": 34.83
+  },
+  {
+   "word": "neighbour",
+   "start": 34.83,
+   "end": 35.16
+  },
+  {
+   "word": "and",
+   "start": 35.39,
+   "end": 35.55
+  },
+  {
+   "word": "swap",
+   "start": 35.55,
+   "end": 35.95
+  },
+  {
+   "word": "any",
+   "start": 35.95,
+   "end": 36.19
+  },
+  {
+   "word": "pair",
+   "start": 36.19,
+   "end": 36.51
+  },
+  {
+   "word": "that",
+   "start": 36.51,
+   "end": 36.67
+  },
+  {
+   "word": "is",
+   "start": 36.67,
+   "end": 36.83
+  },
+  {
+   "word": "the",
+   "start": 36.83,
+   "end": 36.99
+  },
+  {
+   "word": "wrong",
+   "start": 36.99,
+   "end": 37.23
+  },
+  {
+   "word": "way",
+   "start": 37.23,
+   "end": 37.47
+  },
+  {
+   "word": "round",
+   "start": 37.47,
+   "end": 37.82
+  },
+  {
+   "word": "The",
+   "start": 38.27,
+   "end": 38.445
+  },
+  {
+   "word": "tallest",
+   "start": 38.445,
+   "end": 38.925
+  },
+  {
+   "word": "ends",
+   "start": 38.925,
+   "end": 39.245
+  },
+  {
+   "word": "up",
+   "start": 39.245,
+   "end": 39.485
+  },
+  {
+   "word": "last",
+   "start": 39.485,
+   "end": 39.74
+  },
+  {
+   "word": "Walk",
+   "start": 40.125,
+   "end": 40.445
+  },
+  {
+   "word": "the",
+   "start": 40.445,
+   "end": 40.605
+  },
+  {
+   "word": "row",
+   "start": 40.605,
+   "end": 41.005
+  },
+  {
+   "word": "again",
+   "start": 41.005,
+   "end": 41.3
+  },
+  {
+   "word": "and",
+   "start": 41.65,
+   "end": 41.805
+  },
+  {
+   "word": "again",
+   "start": 41.805,
+   "end": 42.17
+  },
+  {
+   "word": "Every",
+   "start": 42.77,
+   "end": 43.09
+  },
+  {
+   "word": "check",
+   "start": 43.09,
+   "end": 43.49
+  },
+  {
+   "word": "leaves",
+   "start": 43.49,
+   "end": 43.81
+  },
+  {
+   "word": "a",
+   "start": 43.81,
+   "end": 43.97
+  },
+  {
+   "word": "tile",
+   "start": 43.97,
+   "end": 44.37
+  },
+  {
+   "word": "on",
+   "start": 44.37,
+   "end": 44.53
+  },
+  {
+   "word": "the",
+   "start": 44.53,
+   "end": 44.61
+  },
+  {
+   "word": "table",
+   "start": 44.61,
+   "end": 44.905
+  },
+  {
+   "word": "Eight",
+   "start": 45.33,
+   "end": 45.65
+  },
+  {
+   "word": "cards",
+   "start": 45.65,
+   "end": 46.115
+  },
+  {
+   "word": "twenty-eight",
+   "start": 46.405,
+   "end": 46.93
+  },
+  {
+   "word": "tiles",
+   "start": 46.93,
+   "end": 47.355
+  },
+  {
+   "word": "in",
+   "start": 47.595,
+   "end": 47.65
+  },
+  {
+   "word": "a",
+   "start": 47.65,
+   "end": 47.81
+  },
+  {
+   "word": "triangle",
+   "start": 47.81,
+   "end": 48.275
+  },
+  {
+   "word": "It",
+   "start": 48.69,
+   "end": 48.85
+  },
+  {
+   "word": "is",
+   "start": 48.85,
+   "end": 49.09
+  },
+  {
+   "word": "easy",
+   "start": 49.09,
+   "end": 49.41
+  },
+  {
+   "word": "to",
+   "start": 49.41,
+   "end": 49.57
+  },
+  {
+   "word": "write",
+   "start": 49.57,
+   "end": 49.905
+  },
+  {
+   "word": "and",
+   "start": 50.155,
+   "end": 50.29
+  },
+  {
+   "word": "easy",
+   "start": 50.29,
+   "end": 50.61
+  },
+  {
+   "word": "to",
+   "start": 50.61,
+   "end": 50.85
+  },
+  {
+   "word": "trust",
+   "start": 50.85,
+   "end": 51.195
+  },
+  {
+   "word": "And",
+   "start": 51.65,
+   "end": 51.81
+  },
+  {
+   "word": "if",
+   "start": 51.81,
+   "end": 51.97
+  },
+  {
+   "word": "it",
+   "start": 51.97,
+   "end": 52.13
+  },
+  {
+   "word": "is",
+   "start": 52.13,
+   "end": 52.29
+  },
+  {
+   "word": "slow",
+   "start": 52.29,
+   "end": 52.785
+  },
+  {
+   "word": "wait",
+   "start": 53.105,
+   "end": 53.505
+  },
+  {
+   "word": "Machines",
+   "start": 53.89,
+   "end": 54.45
+  },
+  {
+   "word": "were",
+   "start": 54.45,
+   "end": 54.69
+  },
+  {
+   "word": "getting",
+   "start": 54.69,
+   "end": 54.93
+  },
+  {
+   "word": "faster",
+   "start": 54.93,
+   "end": 55.49
+  },
+  {
+   "word": "every",
+   "start": 55.49,
+   "end": 55.73
+  },
+  {
+   "word": "year",
+   "start": 55.73,
+   "end": 56.075
+  },
+  {
+   "word": "and",
+   "start": 56.375,
+   "end": 56.545
+  },
+  {
+   "word": "a",
+   "start": 56.545,
+   "end": 56.625
+  },
+  {
+   "word": "faster",
+   "start": 56.625,
+   "end": 56.945
+  },
+  {
+   "word": "machine",
+   "start": 56.945,
+   "end": 57.425
+  },
+  {
+   "word": "lays",
+   "start": 57.425,
+   "end": 57.745
+  },
+  {
+   "word": "the",
+   "start": 57.745,
+   "end": 57.905
+  },
+  {
+   "word": "same",
+   "start": 57.905,
+   "end": 58.145
+  },
+  {
+   "word": "tiles",
+   "start": 58.145,
+   "end": 58.625
+  },
+  {
+   "word": "sooner",
+   "start": 58.625,
+   "end": 58.855
+  },
+  {
+   "word": "But",
+   "start": 59.265,
+   "end": 59.505
+  },
+  {
+   "word": "it",
+   "start": 59.505,
+   "end": 59.665
+  },
+  {
+   "word": "does",
+   "start": 59.665,
+   "end": 59.825
+  },
+  {
+   "word": "not",
+   "start": 59.825,
+   "end": 60.145
+  },
+  {
+   "word": "lay",
+   "start": 60.145,
+   "end": 60.465
+  },
+  {
+   "word": "fewer",
+   "start": 60.465,
+   "end": 60.865
+  },
+  {
+   "word": "Make",
+   "start": 61.345,
+   "end": 61.585
+  },
+  {
+   "word": "the",
+   "start": 61.585,
+   "end": 61.745
+  },
+  {
+   "word": "row",
+   "start": 61.745,
+   "end": 62.065
+  },
+  {
+   "word": "twice",
+   "start": 62.065,
+   "end": 62.385
+  },
+  {
+   "word": "as",
+   "start": 62.385,
+   "end": 62.625
+  },
+  {
+   "word": "long",
+   "start": 62.625,
+   "end": 62.965
+  },
+  {
+   "word": "and",
+   "start": 63.155,
+   "end": 63.265
+  },
+  {
+   "word": "the",
+   "start": 63.265,
+   "end": 63.425
+  },
+  {
+   "word": "triangle",
+   "start": 63.425,
+   "end": 63.985
+  },
+  {
+   "word": "is",
+   "start": 63.985,
+   "end": 64.145
+  },
+  {
+   "word": "about",
+   "start": 64.145,
+   "end": 64.295
+  },
+  {
+   "word": "four",
+   "start": 64.505,
+   "end": 64.785
+  },
+  {
+   "word": "times",
+   "start": 64.785,
+   "end": 65.185
+  },
+  {
+   "word": "the",
+   "start": 65.185,
+   "end": 65.425
+  },
+  {
+   "word": "size",
+   "start": 65.425,
+   "end": 65.765
+  },
+  {
+   "word": "Moscow",
+   "start": 66.765,
+   "end": 67.415
+  },
+  {
+   "word": "1959",
+   "start": 67.725,
+   "end": 68.745
+  },
+  {
+   "word": "Tony",
+   "start": 69.365,
+   "end": 69.645
+  },
+  {
+   "word": "Hoare",
+   "start": 69.645,
+   "end": 70.285
+  },
+  {
+   "word": "a",
+   "start": 70.285,
+   "end": 70.365
+  },
+  {
+   "word": "visiting",
+   "start": 70.365,
+   "end": 70.765
+  },
+  {
+   "word": "student",
+   "start": 70.765,
+   "end": 71.085
+  },
+  {
+   "word": "from",
+   "start": 71.085,
+   "end": 71.245
+  },
+  {
+   "word": "Britain",
+   "start": 71.245,
+   "end": 71.705
+  },
+  {
+   "word": "is",
+   "start": 71.905,
+   "end": 72.045
+  },
+  {
+   "word": "thinking",
+   "start": 72.045,
+   "end": 72.365
+  },
+  {
+   "word": "about",
+   "start": 72.365,
+   "end": 72.605
+  },
+  {
+   "word": "how",
+   "start": 72.605,
+   "end": 72.845
+  },
+  {
+   "word": "a",
+   "start": 72.845,
+   "end": 73.005
+  },
+  {
+   "word": "machine",
+   "start": 73.005,
+   "end": 73.405
+  },
+  {
+   "word": "might",
+   "start": 73.405,
+   "end": 73.645
+  },
+  {
+   "word": "translate",
+   "start": 73.645,
+   "end": 74.125
+  },
+  {
+   "word": "Russian",
+   "start": 74.125,
+   "end": 74.685
+  },
+  {
+   "word": "into",
+   "start": 74.685,
+   "end": 74.925
+  },
+  {
+   "word": "English",
+   "start": 74.925,
+   "end": 75.445
+  },
+  {
+   "word": "The",
+   "start": 76.005,
+   "end": 76.045
+  },
+  {
+   "word": "dictionary",
+   "start": 76.045,
+   "end": 76.685
+  },
+  {
+   "word": "is",
+   "start": 76.685,
+   "end": 76.845
+  },
+  {
+   "word": "on",
+   "start": 76.845,
+   "end": 77.005
+  },
+  {
+   "word": "a",
+   "start": 77.005,
+   "end": 77.165
+  },
+  {
+   "word": "long",
+   "start": 77.165,
+   "end": 77.405
+  },
+  {
+   "word": "magnetic",
+   "start": 77.405,
+   "end": 77.965
+  },
+  {
+   "word": "tape",
+   "start": 77.965,
+   "end": 78.445
+  },
+  {
+   "word": "in",
+   "start": 78.445,
+   "end": 78.605
+  },
+  {
+   "word": "alphabetical",
+   "start": 78.605,
+   "end": 79.325
+  },
+  {
+   "word": "order",
+   "start": 79.325,
+   "end": 79.545
+  },
+  {
+   "word": "To",
+   "start": 79.965,
+   "end": 80.125
+  },
+  {
+   "word": "look",
+   "start": 80.125,
+   "end": 80.365
+  },
+  {
+   "word": "up",
+   "start": 80.365,
+   "end": 80.525
+  },
+  {
+   "word": "a",
+   "start": 80.525,
+   "end": 80.605
+  },
+  {
+   "word": "sentence",
+   "start": 80.605,
+   "end": 81.005
+  },
+  {
+   "word": "in",
+   "start": 81.005,
+   "end": 81.165
+  },
+  {
+   "word": "one",
+   "start": 81.165,
+   "end": 81.405
+  },
+  {
+   "word": "pass",
+   "start": 81.405,
+   "end": 81.965
+  },
+  {
+   "word": "its",
+   "start": 81.965,
+   "end": 82.205
+  },
+  {
+   "word": "words",
+   "start": 82.205,
+   "end": 82.525
+  },
+  {
+   "word": "must",
+   "start": 82.525,
+   "end": 82.765
+  },
+  {
+   "word": "be",
+   "start": 82.765,
+   "end": 82.925
+  },
+  {
+   "word": "put",
+   "start": 82.925,
+   "end": 83.085
+  },
+  {
+   "word": "in",
+   "start": 83.085,
+   "end": 83.325
+  },
+  {
+   "word": "order",
+   "start": 83.325,
+   "end": 83.805
+  },
+  {
+   "word": "first",
+   "start": 83.805,
+   "end": 84.085
+  },
+  {
+   "word": "He",
+   "start": 84.525,
+   "end": 84.685
+  },
+  {
+   "word": "thinks",
+   "start": 84.685,
+   "end": 84.925
+  },
+  {
+   "word": "of",
+   "start": 84.925,
+   "end": 85.085
+  },
+  {
+   "word": "the",
+   "start": 85.085,
+   "end": 85.245
+  },
+  {
+   "word": "obvious",
+   "start": 85.245,
+   "end": 85.725
+  },
+  {
+   "word": "method",
+   "start": 85.725,
+   "end": 86.075
+  },
+  {
+   "word": "and",
+   "start": 86.305,
+   "end": 86.445
+  },
+  {
+   "word": "sees",
+   "start": 86.445,
+   "end": 86.845
+  },
+  {
+   "word": "it",
+   "start": 86.845,
+   "end": 87.005
+  },
+  {
+   "word": "will",
+   "start": 87.005,
+   "end": 87.165
+  },
+  {
+   "word": "be",
+   "start": 87.165,
+   "end": 87.325
+  },
+  {
+   "word": "slow",
+   "start": 87.325,
+   "end": 87.635
+  },
+  {
+   "word": "Then",
+   "start": 88.205,
+   "end": 88.525
+  },
+  {
+   "word": "he",
+   "start": 88.525,
+   "end": 88.765
+  },
+  {
+   "word": "thinks",
+   "start": 88.765,
+   "end": 89.005
+  },
+  {
+   "word": "of",
+   "start": 89.005,
+   "end": 89.245
+  },
+  {
+   "word": "another",
+   "start": 89.245,
+   "end": 89.465
+  },
+  {
+   "word": "Pick",
+   "start": 90.085,
+   "end": 90.365
+  },
+  {
+   "word": "one",
+   "start": 90.365,
+   "end": 90.685
+  },
+  {
+   "word": "card",
+   "start": 90.685,
+   "end": 91.055
+  },
+  {
+   "word": "Move",
+   "start": 91.515,
+   "end": 91.805
+  },
+  {
+   "word": "every",
+   "start": 91.805,
+   "end": 92.125
+  },
+  {
+   "word": "shorter",
+   "start": 92.125,
+   "end": 92.605
+  },
+  {
+   "word": "card",
+   "start": 92.605,
+   "end": 92.925
+  },
+  {
+   "word": "to",
+   "start": 92.925,
+   "end": 93.085
+  },
+  {
+   "word": "its",
+   "start": 93.085,
+   "end": 93.245
+  },
+  {
+   "word": "left",
+   "start": 93.245,
+   "end": 93.645
+  },
+  {
+   "word": "and",
+   "start": 93.645,
+   "end": 93.885
+  },
+  {
+   "word": "every",
+   "start": 93.885,
+   "end": 94.125
+  },
+  {
+   "word": "taller",
+   "start": 94.125,
+   "end": 94.605
+  },
+  {
+   "word": "card",
+   "start": 94.605,
+   "end": 94.845
+  },
+  {
+   "word": "to",
+   "start": 94.845,
+   "end": 95.005
+  },
+  {
+   "word": "its",
+   "start": 95.005,
+   "end": 95.245
+  },
+  {
+   "word": "right",
+   "start": 95.245,
+   "end": 95.505
+  },
+  {
+   "word": "That",
+   "start": 95.965,
+   "end": 96.295
+  },
+  {
+   "word": "card",
+   "start": 96.295,
+   "end": 96.615
+  },
+  {
+   "word": "is",
+   "start": 96.615,
+   "end": 96.855
+  },
+  {
+   "word": "now",
+   "start": 96.855,
+   "end": 97.095
+  },
+  {
+   "word": "where",
+   "start": 97.095,
+   "end": 97.255
+  },
+  {
+   "word": "it",
+   "start": 97.255,
+   "end": 97.495
+  },
+  {
+   "word": "belongs",
+   "start": 97.495,
+   "end": 97.945
+  },
+  {
+   "word": "Do",
+   "start": 98.375,
+   "end": 98.615
+  },
+  {
+   "word": "the",
+   "start": 98.615,
+   "end": 98.775
+  },
+  {
+   "word": "same",
+   "start": 98.775,
+   "end": 98.935
+  },
+  {
+   "word": "to",
+   "start": 98.935,
+   "end": 99.095
+  },
+  {
+   "word": "the",
+   "start": 99.095,
+   "end": 99.175
+  },
+  {
+   "word": "group",
+   "start": 99.175,
+   "end": 99.575
+  },
+  {
+   "word": "on",
+   "start": 99.575,
+   "end": 99.735
+  },
+  {
+   "word": "each",
+   "start": 99.735,
+   "end": 99.975
+  },
+  {
+   "word": "side",
+   "start": 99.975,
+   "end": 100.325
+  },
+  {
+   "word": "and",
+   "start": 100.545,
+   "end": 100.775
+  },
+  {
+   "word": "to",
+   "start": 100.775,
+   "end": 100.855
+  },
+  {
+   "word": "the",
+   "start": 100.855,
+   "end": 101.015
+  },
+  {
+   "word": "groups",
+   "start": 101.015,
+   "end": 101.415
+  },
+  {
+   "word": "inside",
+   "start": 101.415,
+   "end": 101.815
+  },
+  {
+   "word": "those",
+   "start": 101.815,
+   "end": 102.225
+  },
+  {
+   "word": "Where",
+   "start": 102.665,
+   "end": 102.775
+  },
+  {
+   "word": "the",
+   "start": 102.775,
+   "end": 102.935
+  },
+  {
+   "word": "triangle",
+   "start": 102.935,
+   "end": 103.495
+  },
+  {
+   "word": "was",
+   "start": 103.495,
+   "end": 103.745
+  },
+  {
+   "word": "there",
+   "start": 103.995,
+   "end": 104.055
+  },
+  {
+   "word": "is",
+   "start": 104.055,
+   "end": 104.215
+  },
+  {
+   "word": "a",
+   "start": 104.215,
+   "end": 104.295
+  },
+  {
+   "word": "thin",
+   "start": 104.485,
+   "end": 104.775
+  },
+  {
+   "word": "strip",
+   "start": 104.775,
+   "end": 105.215
+  },
+  {
+   "word": "In",
+   "start": 106.015,
+   "end": 106.255
+  },
+  {
+   "word": "1960",
+   "start": 106.255,
+   "end": 107.295
+  },
+  {
+   "word": "back",
+   "start": 107.295,
+   "end": 107.455
+  },
+  {
+   "word": "in",
+   "start": 107.455,
+   "end": 107.615
+  },
+  {
+   "word": "England",
+   "start": 107.615,
+   "end": 107.995
+  },
+  {
+   "word": "he",
+   "start": 108.265,
+   "end": 108.335
+  },
+  {
+   "word": "joins",
+   "start": 108.335,
+   "end": 108.655
+  },
+  {
+   "word": "a",
+   "start": 108.655,
+   "end": 108.815
+  },
+  {
+   "word": "small",
+   "start": 108.815,
+   "end": 109.135
+  },
+  {
+   "word": "computer",
+   "start": 109.135,
+   "end": 109.615
+  },
+  {
+   "word": "company",
+   "start": 109.615,
+   "end": 109.885
+  },
+  {
+   "word": "His",
+   "start": 110.335,
+   "end": 110.575
+  },
+  {
+   "word": "first",
+   "start": 110.575,
+   "end": 110.895
+  },
+  {
+   "word": "task",
+   "start": 110.895,
+   "end": 111.295
+  },
+  {
+   "word": "is",
+   "start": 111.295,
+   "end": 111.455
+  },
+  {
+   "word": "to",
+   "start": 111.455,
+   "end": 111.615
+  },
+  {
+   "word": "program",
+   "start": 111.615,
+   "end": 112.015
+  },
+  {
+   "word": "a",
+   "start": 112.015,
+   "end": 112.255
+  },
+  {
+   "word": "fast",
+   "start": 112.255,
+   "end": 112.655
+  },
+  {
+   "word": "new",
+   "start": 112.655,
+   "end": 112.895
+  },
+  {
+   "word": "sorting",
+   "start": 112.895,
+   "end": 113.295
+  },
+  {
+   "word": "method",
+   "start": 113.295,
+   "end": 113.595
+  },
+  {
+   "word": "Hoare",
+   "start": 113.935,
+   "end": 114.495
+  },
+  {
+   "word": "says",
+   "start": 114.495,
+   "end": 114.735
+  },
+  {
+   "word": "he",
+   "start": 114.735,
+   "end": 114.815
+  },
+  {
+   "word": "thinks",
+   "start": 114.815,
+   "end": 115.135
+  },
+  {
+   "word": "he",
+   "start": 115.135,
+   "end": 115.215
+  },
+  {
+   "word": "knows",
+   "start": 115.215,
+   "end": 115.455
+  },
+  {
+   "word": "a",
+   "start": 115.455,
+   "end": 115.615
+  },
+  {
+   "word": "faster",
+   "start": 115.615,
+   "end": 116.015
+  },
+  {
+   "word": "one",
+   "start": 116.015,
+   "end": 116.185
+  },
+  {
+   "word": "His",
+   "start": 116.695,
+   "end": 116.84
+  },
+  {
+   "word": "boss",
+   "start": 116.84,
+   "end": 117.32
+  },
+  {
+   "word": "Pat",
+   "start": 117.32,
+   "end": 117.64
+  },
+  {
+   "word": "Shackleton",
+   "start": 117.64,
+   "end": 118.44
+  },
+  {
+   "word": "bets",
+   "start": 118.44,
+   "end": 118.76
+  },
+  {
+   "word": "him",
+   "start": 118.76,
+   "end": 119.0
+  },
+  {
+   "word": "sixpence",
+   "start": 119.0,
+   "end": 119.56
+  },
+  {
+   "word": "that",
+   "start": 119.56,
+   "end": 119.72
+  },
+  {
+   "word": "he",
+   "start": 119.72,
+   "end": 119.88
+  },
+  {
+   "word": "does",
+   "start": 119.88,
+   "end": 120.12
+  },
+  {
+   "word": "not",
+   "start": 120.12,
+   "end": 120.325
+  },
+  {
+   "word": "Hoare",
+   "start": 120.76,
+   "end": 121.32
+  },
+  {
+   "word": "wins",
+   "start": 121.32,
+   "end": 121.56
+  },
+  {
+   "word": "the",
+   "start": 121.56,
+   "end": 121.72
+  },
+  {
+   "word": "sixpence",
+   "start": 121.72,
+   "end": 122.285
+  },
+  {
+   "word": "He",
+   "start": 122.68,
+   "end": 122.84
+  },
+  {
+   "word": "calls",
+   "start": 122.84,
+   "end": 123.08
+  },
+  {
+   "word": "the",
+   "start": 123.08,
+   "end": 123.24
+  },
+  {
+   "word": "method",
+   "start": 123.24,
+   "end": 123.635
+  },
+  {
+   "word": "Quicksort",
+   "start": 123.835,
+   "end": 124.385
+  },
+  {
+   "word": "In",
+   "start": 124.76,
+   "end": 125.0
+  },
+  {
+   "word": "1980",
+   "start": 125.0,
+   "end": 125.715
+  },
+  {
+   "word": "he",
+   "start": 125.905,
+   "end": 125.96
+  },
+  {
+   "word": "receives",
+   "start": 125.96,
+   "end": 126.36
+  },
+  {
+   "word": "the",
+   "start": 126.36,
+   "end": 126.52
+  },
+  {
+   "word": "Turing",
+   "start": 126.52,
+   "end": 127.0
+  },
+  {
+   "word": "Award",
+   "start": 127.0,
+   "end": 127.305
+  },
+  {
+   "word": "for",
+   "start": 127.525,
+   "end": 127.64
+  },
+  {
+   "word": "his",
+   "start": 127.64,
+   "end": 127.8
+  },
+  {
+   "word": "work",
+   "start": 127.8,
+   "end": 128.04
+  },
+  {
+   "word": "on",
+   "start": 128.04,
+   "end": 128.2
+  },
+  {
+   "word": "programming",
+   "start": 128.2,
+   "end": 128.76
+  },
+  {
+   "word": "languages",
+   "start": 128.76,
+   "end": 129.275
+  },
+  {
+   "word": "Quicksort",
+   "start": 130.075,
+   "end": 130.795
+  },
+  {
+   "word": "can",
+   "start": 130.795,
+   "end": 131.035
+  },
+  {
+   "word": "have",
+   "start": 131.035,
+   "end": 131.195
+  },
+  {
+   "word": "a",
+   "start": 131.195,
+   "end": 131.355
+  },
+  {
+   "word": "bad",
+   "start": 131.355,
+   "end": 131.755
+  },
+  {
+   "word": "day",
+   "start": 131.755,
+   "end": 132.0
+  },
+  {
+   "word": "Hand",
+   "start": 132.395,
+   "end": 132.635
+  },
+  {
+   "word": "it",
+   "start": 132.635,
+   "end": 132.875
+  },
+  {
+   "word": "a",
+   "start": 132.875,
+   "end": 132.955
+  },
+  {
+   "word": "row",
+   "start": 132.955,
+   "end": 133.275
+  },
+  {
+   "word": "already",
+   "start": 133.275,
+   "end": 133.675
+  },
+  {
+   "word": "in",
+   "start": 133.675,
+   "end": 133.835
+  },
+  {
+   "word": "order",
+   "start": 133.835,
+   "end": 134.395
+  },
+  {
+   "word": "let",
+   "start": 134.395,
+   "end": 134.555
+  },
+  {
+   "word": "it",
+   "start": 134.555,
+   "end": 134.795
+  },
+  {
+   "word": "always",
+   "start": 134.795,
+   "end": 135.115
+  },
+  {
+   "word": "pick",
+   "start": 135.115,
+   "end": 135.435
+  },
+  {
+   "word": "the",
+   "start": 135.435,
+   "end": 135.515
+  },
+  {
+   "word": "first",
+   "start": 135.515,
+   "end": 135.755
+  },
+  {
+   "word": "card",
+   "start": 135.755,
+   "end": 136.19
+  },
+  {
+   "word": "and",
+   "start": 136.41,
+   "end": 136.62
+  },
+  {
+   "word": "each",
+   "start": 136.62,
+   "end": 136.86
+  },
+  {
+   "word": "round",
+   "start": 136.86,
+   "end": 137.18
+  },
+  {
+   "word": "sets",
+   "start": 137.18,
+   "end": 137.5
+  },
+  {
+   "word": "only",
+   "start": 137.5,
+   "end": 137.82
+  },
+  {
+   "word": "one",
+   "start": 137.82,
+   "end": 138.14
+  },
+  {
+   "word": "card",
+   "start": 138.14,
+   "end": 138.46
+  },
+  {
+   "word": "aside",
+   "start": 138.46,
+   "end": 138.9
+  },
+  {
+   "word": "The",
+   "start": 139.33,
+   "end": 139.42
+  },
+  {
+   "word": "strip",
+   "start": 139.42,
+   "end": 139.9
+  },
+  {
+   "word": "swells",
+   "start": 139.9,
+   "end": 140.46
+  },
+  {
+   "word": "back",
+   "start": 140.46,
+   "end": 140.62
+  },
+  {
+   "word": "into",
+   "start": 140.62,
+   "end": 140.86
+  },
+  {
+   "word": "the",
+   "start": 140.86,
+   "end": 141.02
+  },
+  {
+   "word": "triangle",
+   "start": 141.02,
+   "end": 141.47
+  },
+  {
+   "word": "Pick",
+   "start": 141.82,
+   "end": 142.14
+  },
+  {
+   "word": "the",
+   "start": 142.14,
+   "end": 142.22
+  },
+  {
+   "word": "card",
+   "start": 142.22,
+   "end": 142.54
+  },
+  {
+   "word": "at",
+   "start": 142.54,
+   "end": 142.7
+  },
+  {
+   "word": "random",
+   "start": 142.7,
+   "end": 143.06
+  },
+  {
+   "word": "and",
+   "start": 143.34,
+   "end": 143.5
+  },
+  {
+   "word": "that",
+   "start": 143.5,
+   "end": 143.74
+  },
+  {
+   "word": "day",
+   "start": 143.74,
+   "end": 144.14
+  },
+  {
+   "word": "almost",
+   "start": 144.14,
+   "end": 144.62
+  },
+  {
+   "word": "never",
+   "start": 144.62,
+   "end": 145.02
+  },
+  {
+   "word": "comes",
+   "start": 145.02,
+   "end": 145.46
+  },
+  {
+   "word": "So",
+   "start": 146.46,
+   "end": 146.7
+  },
+  {
+   "word": "how",
+   "start": 146.7,
+   "end": 146.86
+  },
+  {
+   "word": "do",
+   "start": 146.86,
+   "end": 147.02
+  },
+  {
+   "word": "you",
+   "start": 147.02,
+   "end": 147.1
+  },
+  {
+   "word": "know",
+   "start": 147.1,
+   "end": 147.34
+  },
+  {
+   "word": "a",
+   "start": 147.34,
+   "end": 147.42
+  },
+  {
+   "word": "method",
+   "start": 147.42,
+   "end": 147.82
+  },
+  {
+   "word": "is",
+   "start": 147.82,
+   "end": 148.06
+  },
+  {
+   "word": "good",
+   "start": 148.06,
+   "end": 148.28
+  },
+  {
+   "word": "Not",
+   "start": 148.7,
+   "end": 148.94
+  },
+  {
+   "word": "by",
+   "start": 148.94,
+   "end": 149.18
+  },
+  {
+   "word": "timing",
+   "start": 149.18,
+   "end": 149.66
+  },
+  {
+   "word": "it",
+   "start": 149.66,
+   "end": 149.81
+  },
+  {
+   "word": "A",
+   "start": 150.16,
+   "end": 150.3
+  },
+  {
+   "word": "timing",
+   "start": 150.3,
+   "end": 150.78
+  },
+  {
+   "word": "tells",
+   "start": 150.78,
+   "end": 151.02
+  },
+  {
+   "word": "you",
+   "start": 151.02,
+   "end": 151.18
+  },
+  {
+   "word": "about",
+   "start": 151.18,
+   "end": 151.42
+  },
+  {
+   "word": "one",
+   "start": 151.42,
+   "end": 151.66
+  },
+  {
+   "word": "machine",
+   "start": 151.66,
+   "end": 152.15
+  },
+  {
+   "word": "Donald",
+   "start": 152.54,
+   "end": 153.02
+  },
+  {
+   "word": "Knuth",
+   "start": 153.02,
+   "end": 153.74
+  },
+  {
+   "word": "turns",
+   "start": 153.74,
+   "end": 153.98
+  },
+  {
+   "word": "counting",
+   "start": 153.98,
+   "end": 154.46
+  },
+  {
+   "word": "into",
+   "start": 154.46,
+   "end": 154.7
+  },
+  {
+   "word": "a",
+   "start": 154.7,
+   "end": 154.86
+  },
+  {
+   "word": "discipline",
+   "start": 154.86,
+   "end": 155.42
+  },
+  {
+   "word": "Count",
+   "start": 155.93,
+   "end": 156.235
+  },
+  {
+   "word": "the",
+   "start": 156.235,
+   "end": 156.395
+  },
+  {
+   "word": "steps",
+   "start": 156.395,
+   "end": 156.76
+  },
+  {
+   "word": "and",
+   "start": 157.04,
+   "end": 157.195
+  },
+  {
+   "word": "ask",
+   "start": 157.195,
+   "end": 157.435
+  },
+  {
+   "word": "how",
+   "start": 157.435,
+   "end": 157.675
+  },
+  {
+   "word": "the",
+   "start": 157.675,
+   "end": 157.835
+  },
+  {
+   "word": "count",
+   "start": 157.835,
+   "end": 158.235
+  },
+  {
+   "word": "grows",
+   "start": 158.235,
+   "end": 158.635
+  },
+  {
+   "word": "as",
+   "start": 158.635,
+   "end": 158.875
+  },
+  {
+   "word": "the",
+   "start": 158.875,
+   "end": 159.035
+  },
+  {
+   "word": "list",
+   "start": 159.035,
+   "end": 159.355
+  },
+  {
+   "word": "grows",
+   "start": 159.355,
+   "end": 159.75
+  },
+  {
+   "word": "From",
+   "start": 159.96,
+   "end": 160.155
+  },
+  {
+   "word": "1968",
+   "start": 160.155,
+   "end": 161.275
+  },
+  {
+   "word": "he",
+   "start": 161.275,
+   "end": 161.435
+  },
+  {
+   "word": "sets",
+   "start": 161.435,
+   "end": 161.755
+  },
+  {
+   "word": "it",
+   "start": 161.755,
+   "end": 161.915
+  },
+  {
+   "word": "out",
+   "start": 161.915,
+   "end": 162.075
+  },
+  {
+   "word": "in",
+   "start": 162.075,
+   "end": 162.235
+  },
+  {
+   "word": "a",
+   "start": 162.235,
+   "end": 162.395
+  },
+  {
+   "word": "series",
+   "start": 162.395,
+   "end": 162.715
+  },
+  {
+   "word": "of",
+   "start": 162.715,
+   "end": 162.875
+  },
+  {
+   "word": "books",
+   "start": 162.875,
+   "end": 163.26
+  },
+  {
+   "word": "The",
+   "start": 163.58,
+   "end": 163.755
+  },
+  {
+   "word": "Art",
+   "start": 163.755,
+   "end": 164.075
+  },
+  {
+   "word": "of",
+   "start": 164.075,
+   "end": 164.235
+  },
+  {
+   "word": "Computer",
+   "start": 164.235,
+   "end": 164.715
+  },
+  {
+   "word": "Programming",
+   "start": 164.715,
+   "end": 165.3
+  },
+  {
+   "word": "He",
+   "start": 165.755,
+   "end": 165.915
+  },
+  {
+   "word": "receives",
+   "start": 165.915,
+   "end": 166.315
+  },
+  {
+   "word": "the",
+   "start": 166.315,
+   "end": 166.475
+  },
+  {
+   "word": "Turing",
+   "start": 166.475,
+   "end": 167.035
+  },
+  {
+   "word": "Award",
+   "start": 167.035,
+   "end": 167.355
+  },
+  {
+   "word": "in",
+   "start": 167.355,
+   "end": 167.595
+  },
+  {
+   "word": "1974",
+   "start": 167.595,
+   "end": 168.66
+  },
+  {
+   "word": "Watch",
+   "start": 169.26,
+   "end": 169.555
+  },
+  {
+   "word": "it",
+   "start": 169.555,
+   "end": 169.795
+  },
+  {
+   "word": "grow",
+   "start": 169.795,
+   "end": 170.15
+  },
+  {
+   "word": "At",
+   "start": 170.71,
+   "end": 170.835
+  },
+  {
+   "word": "eight",
+   "start": 170.835,
+   "end": 171.155
+  },
+  {
+   "word": "cards",
+   "start": 171.155,
+   "end": 171.635
+  },
+  {
+   "word": "the",
+   "start": 171.635,
+   "end": 171.875
+  },
+  {
+   "word": "triangle",
+   "start": 171.875,
+   "end": 172.435
+  },
+  {
+   "word": "is",
+   "start": 172.435,
+   "end": 172.595
+  },
+  {
+   "word": "not",
+   "start": 172.595,
+   "end": 172.915
+  },
+  {
+   "word": "twice",
+   "start": 172.915,
+   "end": 173.235
+  },
+  {
+   "word": "the",
+   "start": 173.235,
+   "end": 173.395
+  },
+  {
+   "word": "strip",
+   "start": 173.395,
+   "end": 173.77
+  },
+  {
+   "word": "At",
+   "start": 174.28,
+   "end": 174.425
+  },
+  {
+   "word": "sixty-four",
+   "start": 174.425,
+   "end": 175.24
+  },
+  {
+   "word": "it",
+   "start": 175.42,
+   "end": 175.465
+  },
+  {
+   "word": "is",
+   "start": 175.465,
+   "end": 175.705
+  },
+  {
+   "word": "more",
+   "start": 175.705,
+   "end": 175.865
+  },
+  {
+   "word": "than",
+   "start": 175.865,
+   "end": 176.105
+  },
+  {
+   "word": "five",
+   "start": 176.105,
+   "end": 176.585
+  },
+  {
+   "word": "times",
+   "start": 176.585,
+   "end": 177.1
+  },
+  {
+   "word": "At",
+   "start": 177.62,
+   "end": 177.705
+  },
+  {
+   "word": "a",
+   "start": 177.705,
+   "end": 177.865
+  },
+  {
+   "word": "million",
+   "start": 177.865,
+   "end": 178.3
+  },
+  {
+   "word": "twenty",
+   "start": 178.65,
+   "end": 179.111
+  },
+  {
+   "word": "thousand",
+   "start": 179.111,
+   "end": 179.785
+  },
+  {
+   "word": "times",
+   "start": 179.785,
+   "end": 180.26
+  },
+  {
+   "word": "and",
+   "start": 180.54,
+   "end": 180.585
+  },
+  {
+   "word": "the",
+   "start": 180.585,
+   "end": 180.745
+  },
+  {
+   "word": "triangle",
+   "start": 180.745,
+   "end": 181.305
+  },
+  {
+   "word": "has",
+   "start": 181.305,
+   "end": 181.465
+  },
+  {
+   "word": "left",
+   "start": 181.465,
+   "end": 181.705
+  },
+  {
+   "word": "the",
+   "start": 181.705,
+   "end": 181.865
+  },
+  {
+   "word": "table",
+   "start": 181.865,
+   "end": 182.11
+  },
+  {
+   "word": "At",
+   "start": 182.585,
+   "end": 182.825
+  },
+  {
+   "word": "a",
+   "start": 182.825,
+   "end": 182.985
+  },
+  {
+   "word": "billion",
+   "start": 182.985,
+   "end": 183.385
+  },
+  {
+   "word": "cards",
+   "start": 183.385,
+   "end": 183.81
+  },
+  {
+   "word": "even",
+   "start": 184.185,
+   "end": 184.425
+  },
+  {
+   "word": "at",
+   "start": 184.425,
+   "end": 184.585
+  },
+  {
+   "word": "a",
+   "start": 184.585,
+   "end": 184.745
+  },
+  {
+   "word": "billion",
+   "start": 184.745,
+   "end": 185.145
+  },
+  {
+   "word": "checks",
+   "start": 185.145,
+   "end": 185.625
+  },
+  {
+   "word": "a",
+   "start": 185.625,
+   "end": 185.785
+  },
+  {
+   "word": "second",
+   "start": 185.785,
+   "end": 186.07
+  },
+  {
+   "word": "the",
+   "start": 186.41,
+   "end": 186.505
+  },
+  {
+   "word": "obvious",
+   "start": 186.505,
+   "end": 186.985
+  },
+  {
+   "word": "method",
+   "start": 186.985,
+   "end": 187.385
+  },
+  {
+   "word": "needs",
+   "start": 187.385,
+   "end": 187.705
+  },
+  {
+   "word": "about",
+   "start": 187.705,
+   "end": 187.945
+  },
+  {
+   "word": "sixteen",
+   "start": 187.945,
+   "end": 188.665
+  },
+  {
+   "word": "years",
+   "start": 188.665,
+   "end": 188.96
+  },
+  {
+   "word": "Quicksort",
+   "start": 189.5,
+   "end": 189.93
+  },
+  {
+   "word": "less",
+   "start": 190.42,
+   "end": 190.665
+  },
+  {
+   "word": "than",
+   "start": 190.665,
+   "end": 190.825
+  },
+  {
+   "word": "a",
+   "start": 190.825,
+   "end": 190.985
+  },
+  {
+   "word": "minute",
+   "start": 190.985,
+   "end": 191.17
+  },
+  {
+   "word": "Descendants",
+   "start": 191.705,
+   "end": 192.345
+  },
+  {
+   "word": "of",
+   "start": 192.345,
+   "end": 192.505
+  },
+  {
+   "word": "it",
+   "start": 192.505,
+   "end": 192.745
+  },
+  {
+   "word": "still",
+   "start": 192.745,
+   "end": 193.065
+  },
+  {
+   "word": "sit",
+   "start": 193.065,
+   "end": 193.385
+  },
+  {
+   "word": "inside",
+   "start": 193.385,
+   "end": 193.705
+  },
+  {
+   "word": "major",
+   "start": 193.705,
+   "end": 194.185
+  },
+  {
+   "word": "programming",
+   "start": 194.185,
+   "end": 194.745
+  },
+  {
+   "word": "libraries",
+   "start": 194.745,
+   "end": 195.18
+  },
+  {
+   "word": "In",
+   "start": 196.18,
+   "end": 196.3
+  },
+  {
+   "word": "1984",
+   "start": 196.3,
+   "end": 197.34
+  },
+  {
+   "word": "Jon",
+   "start": 197.34,
+   "end": 197.66
+  },
+  {
+   "word": "Bentley",
+   "start": 197.66,
+   "end": 198.3
+  },
+  {
+   "word": "at",
+   "start": 198.3,
+   "end": 198.46
+  },
+  {
+   "word": "Bell",
+   "start": 198.46,
+   "end": 198.86
+  },
+  {
+   "word": "Laboratories",
+   "start": 198.86,
+   "end": 199.43
+  },
+  {
+   "word": "stages",
+   "start": 199.66,
+   "end": 200.14
+  },
+  {
+   "word": "the",
+   "start": 200.14,
+   "end": 200.3
+  },
+  {
+   "word": "race",
+   "start": 200.3,
+   "end": 200.62
+  },
+  {
+   "word": "as",
+   "start": 200.62,
+   "end": 200.86
+  },
+  {
+   "word": "unfairly",
+   "start": 200.86,
+   "end": 201.58
+  },
+  {
+   "word": "as",
+   "start": 201.58,
+   "end": 201.74
+  },
+  {
+   "word": "he",
+   "start": 201.74,
+   "end": 201.9
+  },
+  {
+   "word": "can",
+   "start": 201.9,
+   "end": 202.15
+  },
+  {
+   "word": "In",
+   "start": 202.54,
+   "end": 202.78
+  },
+  {
+   "word": "one",
+   "start": 202.78,
+   "end": 203.02
+  },
+  {
+   "word": "lane",
+   "start": 203.02,
+   "end": 203.42
+  },
+  {
+   "word": "a",
+   "start": 203.42,
+   "end": 203.58
+  },
+  {
+   "word": "Cray-1",
+   "start": 203.58,
+   "end": 204.3
+  },
+  {
+   "word": "supercomputer",
+   "start": 204.3,
+   "end": 205.1
+  },
+  {
+   "word": "running",
+   "start": 205.1,
+   "end": 205.34
+  },
+  {
+   "word": "a",
+   "start": 205.34,
+   "end": 205.5
+  },
+  {
+   "word": "clumsy",
+   "start": 205.5,
+   "end": 205.98
+  },
+  {
+   "word": "method",
+   "start": 205.98,
+   "end": 206.26
+  },
+  {
+   "word": "In",
+   "start": 206.7,
+   "end": 206.86
+  },
+  {
+   "word": "the",
+   "start": 206.86,
+   "end": 207.02
+  },
+  {
+   "word": "other",
+   "start": 207.02,
+   "end": 207.3
+  },
+  {
+   "word": "a",
+   "start": 207.61,
+   "end": 207.66
+  },
+  {
+   "word": "Radio",
+   "start": 207.66,
+   "end": 208.06
+  },
+  {
+   "word": "Shack",
+   "start": 208.06,
+   "end": 208.46
+  },
+  {
+   "word": "home",
+   "start": 208.46,
+   "end": 208.7
+  },
+  {
+   "word": "computer",
+   "start": 208.7,
+   "end": 209.18
+  },
+  {
+   "word": "running",
+   "start": 209.18,
+   "end": 209.5
+  },
+  {
+   "word": "a",
+   "start": 209.5,
+   "end": 209.58
+  },
+  {
+   "word": "good",
+   "start": 209.58,
+   "end": 209.82
+  },
+  {
+   "word": "one",
+   "start": 209.82,
+   "end": 209.89
+  },
+  {
+   "word": "The",
+   "start": 210.38,
+   "end": 210.54
+  },
+  {
+   "word": "job",
+   "start": 210.54,
+   "end": 210.91
+  },
+  {
+   "word": "find",
+   "start": 211.4,
+   "end": 211.58
+  },
+  {
+   "word": "the",
+   "start": 211.58,
+   "end": 211.82
+  },
+  {
+   "word": "highest-scoring",
+   "start": 211.82,
+   "end": 212.62
+  },
+  {
+   "word": "stretch",
+   "start": 212.62,
+   "end": 213.02
+  },
+  {
+   "word": "in",
+   "start": 213.02,
+   "end": 213.18
+  },
+  {
+   "word": "a",
+   "start": 213.18,
+   "end": 213.26
+  },
+  {
+   "word": "row",
+   "start": 213.26,
+   "end": 213.5
+  },
+  {
+   "word": "of",
+   "start": 213.5,
+   "end": 213.66
+  },
+  {
+   "word": "numbers",
+   "start": 213.66,
+   "end": 214.06
+  },
+  {
+   "word": "On",
+   "start": 214.67,
+   "end": 214.765
+  },
+  {
+   "word": "a",
+   "start": 214.765,
+   "end": 214.925
+  },
+  {
+   "word": "thousand",
+   "start": 214.925,
+   "end": 215.325
+  },
+  {
+   "word": "numbers",
+   "start": 215.325,
+   "end": 215.805
+  },
+  {
+   "word": "the",
+   "start": 215.805,
+   "end": 215.965
+  },
+  {
+   "word": "supercomputer",
+   "start": 215.965,
+   "end": 216.845
+  },
+  {
+   "word": "wins",
+   "start": 216.845,
+   "end": 217.19
+  },
+  {
+   "word": "three",
+   "start": 217.58,
+   "end": 217.805
+  },
+  {
+   "word": "seconds",
+   "start": 217.805,
+   "end": 218.285
+  },
+  {
+   "word": "to",
+   "start": 218.285,
+   "end": 218.445
+  },
+  {
+   "word": "twenty",
+   "start": 218.445,
+   "end": 218.78
+  },
+  {
+   "word": "At",
+   "start": 219.245,
+   "end": 219.485
+  },
+  {
+   "word": "a",
+   "start": 219.485,
+   "end": 219.645
+  },
+  {
+   "word": "million",
+   "start": 219.645,
+   "end": 220.06
+  },
+  {
+   "word": "the",
+   "start": 220.35,
+   "end": 220.365
+  },
+  {
+   "word": "home",
+   "start": 220.365,
+   "end": 220.685
+  },
+  {
+   "word": "computer",
+   "start": 220.685,
+   "end": 221.165
+  },
+  {
+   "word": "needs",
+   "start": 221.165,
+   "end": 221.405
+  },
+  {
+   "word": "five",
+   "start": 221.405,
+   "end": 221.725
+  },
+  {
+   "word": "and",
+   "start": 221.725,
+   "end": 221.885
+  },
+  {
+   "word": "a",
+   "start": 221.885,
+   "end": 221.965
+  },
+  {
+   "word": "half",
+   "start": 221.965,
+   "end": 222.285
+  },
+  {
+   "word": "hours",
+   "start": 222.285,
+   "end": 222.84
+  },
+  {
+   "word": "The",
+   "start": 223.34,
+   "end": 223.405
+  },
+  {
+   "word": "supercomputer",
+   "start": 223.405,
+   "end": 224.365
+  },
+  {
+   "word": "would",
+   "start": 224.365,
+   "end": 224.525
+  },
+  {
+   "word": "need",
+   "start": 224.525,
+   "end": 224.765
+  },
+  {
+   "word": "ninety-five",
+   "start": 224.765,
+   "end": 225.805
+  },
+  {
+   "word": "years",
+   "start": 225.805,
+   "end": 226.3
+  },
+  {
+   "word": "So",
+   "start": 227.1,
+   "end": 227.42
+  },
+  {
+   "word": "the",
+   "start": 227.42,
+   "end": 227.66
+  },
+  {
+   "word": "method",
+   "start": 227.66,
+   "end": 228.06
+  },
+  {
+   "word": "wins",
+   "start": 228.06,
+   "end": 228.395
+  },
+  {
+   "word": "Now",
+   "start": 229.595,
+   "end": 229.915
+  },
+  {
+   "word": "ask",
+   "start": 229.915,
+   "end": 230.155
+  },
+  {
+   "word": "the",
+   "start": 230.155,
+   "end": 230.315
+  },
+  {
+   "word": "same",
+   "start": 230.315,
+   "end": 230.635
+  },
+  {
+   "word": "cards",
+   "start": 230.635,
+   "end": 231.115
+  },
+  {
+   "word": "a",
+   "start": 231.115,
+   "end": 231.275
+  },
+  {
+   "word": "different",
+   "start": 231.275,
+   "end": 231.755
+  },
+  {
+   "word": "question",
+   "start": 231.755,
+   "end": 232.02
+  },
+  {
+   "word": "Lay",
+   "start": 232.395,
+   "end": 232.715
+  },
+  {
+   "word": "them",
+   "start": 232.715,
+   "end": 232.955
+  },
+  {
+   "word": "end",
+   "start": 232.955,
+   "end": 233.195
+  },
+  {
+   "word": "to",
+   "start": 233.195,
+   "end": 233.435
+  },
+  {
+   "word": "end",
+   "start": 233.435,
+   "end": 233.675
+  },
+  {
+   "word": "in",
+   "start": 233.675,
+   "end": 233.835
+  },
+  {
+   "word": "two",
+   "start": 233.835,
+   "end": 234.155
+  },
+  {
+   "word": "lines",
+   "start": 234.155,
+   "end": 234.61
+  },
+  {
+   "word": "Can",
+   "start": 235.08,
+   "end": 235.245
+  },
+  {
+   "word": "the",
+   "start": 235.245,
+   "end": 235.325
+  },
+  {
+   "word": "two",
+   "start": 235.325,
+   "end": 235.565
+  },
+  {
+   "word": "lines",
+   "start": 235.565,
+   "end": 235.965
+  },
+  {
+   "word": "come",
+   "start": 235.965,
+   "end": 236.125
+  },
+  {
+   "word": "out",
+   "start": 236.125,
+   "end": 236.365
+  },
+  {
+   "word": "exactly",
+   "start": 236.365,
+   "end": 236.925
+  },
+  {
+   "word": "the",
+   "start": 236.925,
+   "end": 237.085
+  },
+  {
+   "word": "same",
+   "start": 237.085,
+   "end": 237.325
+  },
+  {
+   "word": "length",
+   "start": 237.325,
+   "end": 237.56
+  },
+  {
+   "word": "A",
+   "start": 238.125,
+   "end": 238.365
+  },
+  {
+   "word": "deal",
+   "start": 238.365,
+   "end": 238.765
+  },
+  {
+   "word": "is",
+   "start": 238.765,
+   "end": 238.925
+  },
+  {
+   "word": "easy",
+   "start": 238.925,
+   "end": 239.245
+  },
+  {
+   "word": "to",
+   "start": 239.245,
+   "end": 239.405
+  },
+  {
+   "word": "check",
+   "start": 239.405,
+   "end": 239.61
+  },
+  {
+   "word": "Finding",
+   "start": 240.045,
+   "end": 240.365
+  },
+  {
+   "word": "the",
+   "start": 240.365,
+   "end": 240.525
+  },
+  {
+   "word": "right",
+   "start": 240.525,
+   "end": 240.925
+  },
+  {
+   "word": "one",
+   "start": 240.925,
+   "end": 241.085
+  },
+  {
+   "word": "is",
+   "start": 241.085,
+   "end": 241.245
+  },
+  {
+   "word": "the",
+   "start": 241.245,
+   "end": 241.405
+  },
+  {
+   "word": "hard",
+   "start": 241.405,
+   "end": 241.725
+  },
+  {
+   "word": "part",
+   "start": 241.725,
+   "end": 241.86
+  },
+  {
+   "word": "The",
+   "start": 242.285,
+   "end": 242.525
+  },
+  {
+   "word": "obvious",
+   "start": 242.525,
+   "end": 243.005
+  },
+  {
+   "word": "method",
+   "start": 243.005,
+   "end": 243.405
+  },
+  {
+   "word": "is",
+   "start": 243.405,
+   "end": 243.565
+  },
+  {
+   "word": "to",
+   "start": 243.565,
+   "end": 243.725
+  },
+  {
+   "word": "try",
+   "start": 243.725,
+   "end": 243.965
+  },
+  {
+   "word": "every",
+   "start": 243.965,
+   "end": 244.365
+  },
+  {
+   "word": "way",
+   "start": 244.365,
+   "end": 244.525
+  },
+  {
+   "word": "of",
+   "start": 244.525,
+   "end": 244.685
+  },
+  {
+   "word": "dealing",
+   "start": 244.685,
+   "end": 245.165
+  },
+  {
+   "word": "them",
+   "start": 245.165,
+   "end": 245.565
+  },
+  {
+   "word": "But",
+   "start": 245.565,
+   "end": 245.805
+  },
+  {
+   "word": "each",
+   "start": 245.805,
+   "end": 246.125
+  },
+  {
+   "word": "card",
+   "start": 246.125,
+   "end": 246.445
+  },
+  {
+   "word": "you",
+   "start": 246.445,
+   "end": 246.685
+  },
+  {
+   "word": "add",
+   "start": 246.685,
+   "end": 247.005
+  },
+  {
+   "word": "doubles",
+   "start": 247.005,
+   "end": 247.485
+  },
+  {
+   "word": "the",
+   "start": 247.485,
+   "end": 247.645
+  },
+  {
+   "word": "number",
+   "start": 247.645,
+   "end": 247.885
+  },
+  {
+   "word": "of",
+   "start": 247.885,
+   "end": 248.125
+  },
+  {
+   "word": "ways",
+   "start": 248.125,
+   "end": 248.47
+  },
+  {
+   "word": "The",
+   "start": 248.93,
+   "end": 249.005
+  },
+  {
+   "word": "tiles",
+   "start": 249.005,
+   "end": 249.565
+  },
+  {
+   "word": "make",
+   "start": 249.565,
+   "end": 249.725
+  },
+  {
+   "word": "a",
+   "start": 249.725,
+   "end": 249.885
+  },
+  {
+   "word": "tower",
+   "start": 249.885,
+   "end": 250.21
+  },
+  {
+   "word": "A",
+   "start": 250.525,
+   "end": 250.685
+  },
+  {
+   "word": "machine",
+   "start": 250.685,
+   "end": 251.245
+  },
+  {
+   "word": "twice",
+   "start": 251.245,
+   "end": 251.565
+  },
+  {
+   "word": "as",
+   "start": 251.565,
+   "end": 251.725
+  },
+  {
+   "word": "fast",
+   "start": 251.725,
+   "end": 252.125
+  },
+  {
+   "word": "buys",
+   "start": 252.125,
+   "end": 252.445
+  },
+  {
+   "word": "you",
+   "start": 252.445,
+   "end": 252.605
+  },
+  {
+   "word": "one",
+   "start": 252.605,
+   "end": 252.845
+  },
+  {
+   "word": "more",
+   "start": 252.845,
+   "end": 253.085
+  },
+  {
+   "word": "card",
+   "start": 253.085,
+   "end": 253.41
+  },
+  {
+   "word": "In",
+   "start": 254.21,
+   "end": 254.34
+  },
+  {
+   "word": "1971",
+   "start": 254.34,
+   "end": 255.46
+  },
+  {
+   "word": "Stephen",
+   "start": 255.46,
+   "end": 255.94
+  },
+  {
+   "word": "Cook",
+   "start": 255.94,
+   "end": 256.33
+  },
+  {
+   "word": "in",
+   "start": 256.52,
+   "end": 256.66
+  },
+  {
+   "word": "Toronto",
+   "start": 256.66,
+   "end": 257.22
+  },
+  {
+   "word": "shows",
+   "start": 257.47,
+   "end": 257.78
+  },
+  {
+   "word": "that",
+   "start": 257.78,
+   "end": 258.02
+  },
+  {
+   "word": "one",
+   "start": 258.02,
+   "end": 258.26
+  },
+  {
+   "word": "problem",
+   "start": 258.26,
+   "end": 258.66
+  },
+  {
+   "word": "of",
+   "start": 258.66,
+   "end": 258.82
+  },
+  {
+   "word": "this",
+   "start": 258.82,
+   "end": 259.06
+  },
+  {
+   "word": "kind",
+   "start": 259.06,
+   "end": 259.3
+  },
+  {
+   "word": "is",
+   "start": 259.3,
+   "end": 259.54
+  },
+  {
+   "word": "as",
+   "start": 259.54,
+   "end": 259.7
+  },
+  {
+   "word": "hard",
+   "start": 259.7,
+   "end": 260.02
+  },
+  {
+   "word": "as",
+   "start": 260.02,
+   "end": 260.26
+  },
+  {
+   "word": "every",
+   "start": 260.26,
+   "end": 260.58
+  },
+  {
+   "word": "other",
+   "start": 260.58,
+   "end": 260.9
+  },
+  {
+   "word": "in",
+   "start": 260.9,
+   "end": 261.14
+  },
+  {
+   "word": "a",
+   "start": 261.14,
+   "end": 261.3
+  },
+  {
+   "word": "vast",
+   "start": 261.3,
+   "end": 261.62
+  },
+  {
+   "word": "family",
+   "start": 261.62,
+   "end": 262.02
+  },
+  {
+   "word": "In",
+   "start": 262.5,
+   "end": 262.66
+  },
+  {
+   "word": "1972",
+   "start": 262.66,
+   "end": 263.75
+  },
+  {
+   "word": "Richard",
+   "start": 264.02,
+   "end": 264.34
+  },
+  {
+   "word": "Karp",
+   "start": 264.34,
+   "end": 264.9
+  },
+  {
+   "word": "at",
+   "start": 264.9,
+   "end": 265.06
+  },
+  {
+   "word": "Berkeley",
+   "start": 265.06,
+   "end": 265.47
+  },
+  {
+   "word": "shows",
+   "start": 265.7,
+   "end": 266.02
+  },
+  {
+   "word": "that",
+   "start": 266.02,
+   "end": 266.26
+  },
+  {
+   "word": "twenty-one",
+   "start": 266.26,
+   "end": 266.9
+  },
+  {
+   "word": "familiar",
+   "start": 266.9,
+   "end": 267.46
+  },
+  {
+   "word": "problems",
+   "start": 267.46,
+   "end": 267.93
+  },
+  {
+   "word": "this",
+   "start": 268.12,
+   "end": 268.34
+  },
+  {
+   "word": "one",
+   "start": 268.34,
+   "end": 268.5
+  },
+  {
+   "word": "among",
+   "start": 268.5,
+   "end": 268.74
+  },
+  {
+   "word": "them",
+   "start": 268.74,
+   "end": 268.92
+  },
+  {
+   "word": "are",
+   "start": 269.24,
+   "end": 269.38
+  },
+  {
+   "word": "the",
+   "start": 269.38,
+   "end": 269.62
+  },
+  {
+   "word": "same",
+   "start": 269.62,
+   "end": 269.94
+  },
+  {
+   "word": "problem",
+   "start": 269.94,
+   "end": 270.34
+  },
+  {
+   "word": "in",
+   "start": 270.34,
+   "end": 270.5
+  },
+  {
+   "word": "disguise",
+   "start": 270.5,
+   "end": 271.11
+  },
+  {
+   "word": "A",
+   "start": 271.59,
+   "end": 271.7
+  },
+  {
+   "word": "good",
+   "start": 271.7,
+   "end": 271.86
+  },
+  {
+   "word": "method",
+   "start": 271.86,
+   "end": 272.26
+  },
+  {
+   "word": "for",
+   "start": 272.26,
+   "end": 272.42
+  },
+  {
+   "word": "one",
+   "start": 272.42,
+   "end": 272.82
+  },
+  {
+   "word": "would",
+   "start": 272.82,
+   "end": 272.98
+  },
+  {
+   "word": "be",
+   "start": 272.98,
+   "end": 273.14
+  },
+  {
+   "word": "a",
+   "start": 273.14,
+   "end": 273.3
+  },
+  {
+   "word": "good",
+   "start": 273.3,
+   "end": 273.46
+  },
+  {
+   "word": "method",
+   "start": 273.46,
+   "end": 273.86
+  },
+  {
+   "word": "for",
+   "start": 273.86,
+   "end": 274.02
+  },
+  {
+   "word": "all",
+   "start": 274.02,
+   "end": 274.32
+  },
+  {
+   "word": "Cook",
+   "start": 274.95,
+   "end": 275.195
+  },
+  {
+   "word": "receives",
+   "start": 275.195,
+   "end": 275.515
+  },
+  {
+   "word": "the",
+   "start": 275.515,
+   "end": 275.595
+  },
+  {
+   "word": "Turing",
+   "start": 275.595,
+   "end": 276.075
+  },
+  {
+   "word": "Award",
+   "start": 276.075,
+   "end": 276.395
+  },
+  {
+   "word": "in",
+   "start": 276.395,
+   "end": 276.555
+  },
+  {
+   "word": "1982",
+   "start": 276.555,
+   "end": 277.5
+  },
+  {
+   "word": "Karp",
+   "start": 277.89,
+   "end": 278.395
+  },
+  {
+   "word": "in",
+   "start": 278.395,
+   "end": 278.555
+  },
+  {
+   "word": "1985",
+   "start": 278.555,
+   "end": 279.37
+  },
+  {
+   "word": "Nobody",
+   "start": 280.37,
+   "end": 280.895
+  },
+  {
+   "word": "has",
+   "start": 280.895,
+   "end": 281.055
+  },
+  {
+   "word": "found",
+   "start": 281.055,
+   "end": 281.375
+  },
+  {
+   "word": "that",
+   "start": 281.375,
+   "end": 281.535
+  },
+  {
+   "word": "method",
+   "start": 281.535,
+   "end": 281.93
+  },
+  {
+   "word": "Nobody",
+   "start": 282.335,
+   "end": 282.735
+  },
+  {
+   "word": "has",
+   "start": 282.735,
+   "end": 282.975
+  },
+  {
+   "word": "proved",
+   "start": 282.975,
+   "end": 283.375
+  },
+  {
+   "word": "there",
+   "start": 283.375,
+   "end": 283.615
+  },
+  {
+   "word": "is",
+   "start": 283.615,
+   "end": 283.855
+  },
+  {
+   "word": "none",
+   "start": 283.855,
+   "end": 284.01
+  },
+  {
+   "word": "So",
+   "start": 285.01,
+   "end": 285.275
+  },
+  {
+   "word": "which",
+   "start": 285.635,
+   "end": 285.81
+  },
+  {
+   "word": "helps",
+   "start": 285.81,
+   "end": 286.21
+  },
+  {
+   "word": "more",
+   "start": 286.21,
+   "end": 286.445
+  },
+  {
+   "word": "a",
+   "start": 286.835,
+   "end": 286.93
+  },
+  {
+   "word": "faster",
+   "start": 286.93,
+   "end": 287.33
+  },
+  {
+   "word": "machine",
+   "start": 287.33,
+   "end": 287.855
+  },
+  {
+   "word": "or",
+   "start": 288.045,
+   "end": 288.045
+  },
+  {
+   "word": "a",
+   "start": 288.045,
+   "end": 288.29
+  },
+  {
+   "word": "better",
+   "start": 288.29,
+   "end": 288.53
+  },
+  {
+   "word": "method",
+   "start": 288.53,
+   "end": 288.875
+  },
+  {
+   "word": "The",
+   "start": 289.49,
+   "end": 289.73
+  },
+  {
+   "word": "method",
+   "start": 289.73,
+   "end": 290.165
+  },
+  {
+   "word": "Faster",
+   "start": 290.69,
+   "end": 291.09
+  },
+  {
+   "word": "machines",
+   "start": 291.09,
+   "end": 291.65
+  },
+  {
+   "word": "mattered",
+   "start": 291.65,
+   "end": 292.005
+  },
+  {
+   "word": "they",
+   "start": 292.325,
+   "end": 292.45
+  },
+  {
+   "word": "turned",
+   "start": 292.45,
+   "end": 292.77
+  },
+  {
+   "word": "hours",
+   "start": 292.77,
+   "end": 293.25
+  },
+  {
+   "word": "into",
+   "start": 293.25,
+   "end": 293.57
+  },
+  {
+   "word": "seconds",
+   "start": 293.57,
+   "end": 294.095
+  },
+  {
+   "word": "But",
+   "start": 294.505,
+   "end": 294.62
+  },
+  {
+   "word": "a",
+   "start": 294.62,
+   "end": 294.78
+  },
+  {
+   "word": "faster",
+   "start": 294.78,
+   "end": 295.1
+  },
+  {
+   "word": "machine",
+   "start": 295.1,
+   "end": 295.66
+  },
+  {
+   "word": "only",
+   "start": 295.66,
+   "end": 295.98
+  },
+  {
+   "word": "does",
+   "start": 295.98,
+   "end": 296.22
+  },
+  {
+   "word": "the",
+   "start": 296.22,
+   "end": 296.38
+  },
+  {
+   "word": "same",
+   "start": 296.38,
+   "end": 296.62
+  },
+  {
+   "word": "work",
+   "start": 296.62,
+   "end": 297.02
+  },
+  {
+   "word": "sooner",
+   "start": 297.02,
+   "end": 297.405
+  },
+  {
+   "word": "A",
+   "start": 297.82,
+   "end": 297.98
+  },
+  {
+   "word": "better",
+   "start": 297.98,
+   "end": 298.3
+  },
+  {
+   "word": "method",
+   "start": 298.3,
+   "end": 298.86
+  },
+  {
+   "word": "leaves",
+   "start": 298.86,
+   "end": 299.26
+  },
+  {
+   "word": "less",
+   "start": 299.26,
+   "end": 299.66
+  },
+  {
+   "word": "work",
+   "start": 299.66,
+   "end": 299.9
+  },
+  {
+   "word": "to",
+   "start": 299.9,
+   "end": 300.14
+  },
+  {
+   "word": "do",
+   "start": 300.14,
+   "end": 300.285
+  },
+  {
+   "word": "When",
+   "start": 300.885,
+   "end": 301.125
+  },
+  {
+   "word": "there",
+   "start": 301.125,
+   "end": 301.285
+  },
+  {
+   "word": "is",
+   "start": 301.285,
+   "end": 301.525
+  },
+  {
+   "word": "one",
+   "start": 301.525,
+   "end": 301.72
+  }
+ ]
+}
