@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {useTex} from '../components/useTex';
 import {ease} from './kit';
 import {AMBER, BOX, CYAN, DOOR, FLOOR_T, KIND_TINT, RED, TABLE, WALL_H, WALL_T, rowZ,
-  type BeamView, type ModelState, type RecordView, type RoomView, type StandView, type StripView, type TableView} from './model';
+  type BeamView, type ModelState, type PaneView, type RecordView, type RoomView, type StandView, type StripView, type TableView, type TokenView} from './model';
 
 // Draws a ModelState. Nothing here knows about time: every number arrives from the scene files.
 const hot = (hex: string, k: number) => new THREE.Color(hex).multiplyScalar(k);
@@ -60,7 +60,7 @@ const Room: React.FC<{room: RoomView; rim: number}> = ({room, rim}) => {
 // cell is that stripe. Every part of it moves from the one shape to the other as m goes 0 to 1.
 const Rec: React.FC<{r: RecordView}> = ({r}) => {
   const m = r.m, L = (a: number, b: number) => a + (b - a) * m;
-  const tint = KIND_TINT[r.kind], y = L(0.012, 0.017);
+  const tint = r.keyTint ?? KIND_TINT[r.kind], y = L(0.012, 0.017);
   const bar = (key: number, x: number, z: number, w: number, d: number, color: THREE.Color, opacity: number) => (opacity > 0.01 ? (
     <mesh key={key} position={[x, y, z]} scale={[w, 1, d]}><boxGeometry args={[1, 0.004, 1]} /><meshBasicMaterial color={color} transparent={opacity < 0.995} opacity={opacity} /></mesh>
   ) : null);
@@ -77,10 +77,10 @@ const Rec: React.FC<{r: RecordView}> = ({r}) => {
       </mesh>
       {r.fk && m > 0.55 ? (
         <mesh position={[TABLE.cols[1], 0.012, 0]} scale={[TABLE.colW[1] - 0.06, 1, TABLE.row - 0.07]}>
-          <boxGeometry args={[1, 0.006, 1]} /><meshBasicMaterial color={hot(KIND_TINT[r.fk], 0.3 + r.fkGlow * 1.5 + r.glow * 0.6)} toneMapped={false} transparent opacity={ease(0.55, 1, m)} />
+          <boxGeometry args={[1, 0.006, 1]} /><meshBasicMaterial color={hot(r.fkTint ?? KIND_TINT[r.fk], 0.3 + r.fkGlow * 1.5 + r.glow * 0.6)} toneMapped={false} transparent opacity={ease(0.55, 1, m) * (r.fkShow ?? 1)} />
         </mesh>
       ) : null}
-      {bar(0, L(-0.06, TABLE.cols[1]), L(-0.08, 0), L(0.38, 0.6), L(0.045, 0.05), r.fk ? mix('#39444b', '#1b2830', m) : ink, 1 - r.fkText)}
+      {bar(0, L(-0.06, TABLE.cols[1]), L(-0.08, 0), L(0.38, 0.6), L(0.045, 0.05), r.fk ? ink.clone().lerp(mix('#39444b', '#1b2830', m), r.fkShow ?? 1) : ink, 1 - r.fkText)}
       {bar(1, L(-0.06, TABLE.cols[2]), L(0.08, 0), L(0.38, 0.72), L(0.045, 0.05), ink, 1)}
       {bar(2, L(-0.06, TABLE.cols[2]), L(0.24, 0), L(0.38, 0.3), 0.045, ink, 1 - ease(0, 0.6, m))}
     </group>
@@ -122,6 +122,40 @@ const Beam: React.FC<{b: BeamView}> = ({b}) => {
   geo.setDrawRange(0, Math.round(b.f * SEG) * RAD * 6);
   if (b.f < 0.02 || b.opacity < 0.01) return null;
   return <mesh geometry={geo}><meshBasicMaterial color={hot('#c9f3ff', b.gain ?? 2.3)} toneMapped={false} transparent opacity={b.opacity} /></mesh>;
+};
+
+// A coin of money, or a bank card held over the table.
+const Token: React.FC<{k: TokenView; pool: THREE.Texture}> = ({k, pool}) => {
+  if (k.show < 0.01) return null;
+  if (k.shape === 'coin') return (
+    <group position={k.at}>
+      <mesh scale={k.show}><cylinderGeometry args={[0.17, 0.17, 0.05, 32]} /><meshBasicMaterial color={hot(k.tint, 2.1)} toneMapped={false} /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.04, 0]} scale={1.5}><planeGeometry args={[1, 1]} /><meshBasicMaterial map={pool} color={hot(k.tint, 1.1)} transparent opacity={k.show * 0.9} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} /></mesh>
+    </group>
+  );
+  return (
+    <group position={k.at} rotation={[0, k.yaw ?? 0, 0]} scale={k.show * 1.45}>
+      <group rotation={[0.85, 0, 0]}>
+        <mesh><boxGeometry args={[0.78, 0.03, 0.5]} /><meshLambertMaterial color={mix(k.tint, '#ffffff', 0.15)} emissive={k.tint} emissiveIntensity={0.55} /></mesh>
+        <mesh position={[0, 0.017, -0.12]}><boxGeometry args={[0.78, 0.004, 0.09]} /><meshBasicMaterial color="#1b2830" /></mesh>
+        <mesh position={[-0.22, 0.017, 0.1]}><boxGeometry args={[0.16, 0.004, 0.12]} /><meshBasicMaterial color={hot('#fff6dc', 1.6)} toneMapped={false} /></mesh>
+      </group>
+    </group>
+  );
+};
+
+// A veil over rows that are mid-change, or a lit frame around what belongs to one change.
+const Pane: React.FC<{p: PaneView}> = ({p}) => {
+  if (p.show < 0.01) return null;
+  const line = <meshBasicMaterial color={hot(p.tint ?? '#dff6ff', p.gain ?? 1.8)} toneMapped={false} transparent opacity={p.kind === 'veil' ? p.show * 0.5 : p.show} />;
+  const grow = p.kind === 'frame' ? p.show : 1;
+  return (
+    <group position={p.at}>
+      {p.kind === 'veil' ? <mesh rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[p.w, p.d]} /><meshBasicMaterial color="#07141c" transparent opacity={p.show * 0.86} depthWrite={false} /></mesh> : null}
+      {[-p.d / 2, p.d / 2].map((z) => <mesh key={z} position={[0, 0.004, z]}><boxGeometry args={[p.w * grow, 0.012, 0.026]} />{line}</mesh>)}
+      {[-p.w / 2, p.w / 2].map((x) => <mesh key={x} position={[x, 0.004, 0]}><boxGeometry args={[0.026, 0.012, p.d * grow]} />{line}</mesh>)}
+    </group>
+  );
 };
 
 function poolTexture() {
@@ -178,6 +212,8 @@ export const ModelScene: React.FC<{state: ModelState; az: number}> = ({state, az
         </group>
       ) : null))}
       {state.beams.map((b) => <Beam key={b.key} b={b} />)}
+      {(state.panes ?? []).map((p) => <Pane key={p.key} p={p} />)}
+      {(state.tokens ?? []).map((k) => <Token key={k.key} k={k} pool={pool} />)}
       {state.stands.map((s) => <Stand key={s.key} s={s} az={az} pool={pool} />)}
     </>
   );

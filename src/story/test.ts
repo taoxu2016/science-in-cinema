@@ -50,8 +50,8 @@ export function testCamera(t: number, S: StoryTimes): CamPose {
   ], t);
 }
 
-export function testState(t: number, S: StoryTimes): ModelState {
-  const X = S.test, D = S.debate;
+export function testState(t: number, S: StoryTimes, rest = 0): ModelState {
+  const X = S.test, D = S.debate, keep = 1 - rest;
   const reset = ease(X.start + 0.2, X.start + 1.4, t);               // the race is put away
   const numbers = ease(X.chamberlin - 0.3, X.chamberlin + 0.5, t);   // close to the tables again, the numbers can be read
   const pick = ease(X.cheapest - 0.15, X.cheapest + 0.35, t);        // "pick the cheapest"
@@ -62,7 +62,7 @@ export function testState(t: number, S: StoryTimes): ModelState {
   const gone = ease(X.award - 0.3, X.award + 0.9, t);                // the map leaves the table
   const base = debateState(t, S, {
     rest: reset,
-    tables: {numbers: 1 - numbers, answer: [1 - stage[0], 1 - stage[1], 1 - stage[2]], question: 1},
+    tables: {numbers: 1 - numbers * keep, answer: [1 - stage[0] * keep, 1 - stage[1] * keep, 1 - stage[2] * keep], question: 1},
     map: {riseAt: D.meet, runs: [{appear: D.against, go: D.machine + 0.2}, {appear: again - 0.6, go: again}], lost: [X.almost + 0.3, X.almost + 0.65, X.almost + 1.0], gone},
   });
 
@@ -76,7 +76,7 @@ export function testState(t: number, S: StoryTimes): ModelState {
     const lit = mine ? works * (1 - dip + dip * relit[k]) * (k === 2 ? 1 : 0.5) : 0;
     return {id: 200 + k * 8 + j, kind, x: tableX(k) + INGRES[0], y: 0.03 + (mine && k === 2 ? lit * 0.13 : 0), z: rowZ(j) + INGRES[1], yaw: 0, lit: 0, m: 1, fk: FK[kind],
       glow: Math.max(lit, flash(k, j)), keyGlow: mine ? 0.45 * works : 0, fkGlow: mine ? 0.45 * works : 0, fkText: 0,
-      scale: ease(X.berkeley + 0.5 + delay, X.berkeley + 1.0 + delay, t)};
+      scale: ease(X.berkeley + 0.5 + delay, X.berkeley + 1.0 + delay, t) * keep};
   }));
   const records = [...base.records.map((rec) => (rec.id < 100 ? {...rec, glow: Math.max(rec.glow, flash(SLOT[rec.id].table, SLOT[rec.id].row))} : rec)), ...ingres];
 
@@ -96,26 +96,26 @@ export function testState(t: number, S: StoryTimes): ModelState {
   const move = ease(X.start + 1.0, X.ibm + 0.4, t);
   const sqlIn = ease(X.language - 0.15, X.language + 0.2, t), sqlOut = 1 - ease(X.berkeley - 0.45, X.berkeley + 0.15, t);
   const typed = Math.floor(SQL.length * clamp((t - X.language) / (X.sql - 0.4 - X.language)));
-  const award = ease(X.award + 0.4, X.award + 1.4, t);
+  const award = ease(X.award + 0.4, X.award + 1.4, t) * keep;
   const AWARD_AT: V3 = [MAP_X + 0.6, 0, -0.4];
   const texts: ModelState['texts'] = [
     ...base.texts,
     {key: 'question-test', at: [lerp(FRONT[0], ASK[0], move), 0, lerp(FRONT[2], ASK[2], move)], opacity: reset * (1 - sqlIn), style: 'query', text: QUESTION},
-    {key: 'system-r', at: [tableX(0) - 1.65, 0.05, rowZ(7) + 0.45], dy: 56, align: 'left', opacity: ease(X.systemR - 0.2, X.systemR + 0.3, t), style: 'side', text: 'System R', sub: 'IBM', tint: CYAN},
+    {key: 'system-r', at: [tableX(0) - 1.65, 0.05, rowZ(7) + 0.45], dy: 56, align: 'left', opacity: ease(X.systemR - 0.2, X.systemR + 0.3, t) * keep, style: 'side', text: 'System R', sub: 'IBM', tint: CYAN},
     {key: 'sql', at: ASK, opacity: sqlIn * sqlOut, style: 'code', text: SQL.slice(0, typed), full: SQL, cursor: typed < SQL.length || Math.floor(t * 2.4) % 2 === 0},
     {key: 'sql-makers', at: ASK, dx: -385, dy: lerp(-70, -136, sqlIn), align: 'left', opacity: ease(X.chamberlin - 0.1, X.chamberlin + 0.4, t) * sqlOut, style: 'credit', text: 'Donald Chamberlin · Raymond Boyce'},
     {key: 'sql-name', at: ASK, dx: 338, dy: -136, opacity: ease(X.sql - 0.05, X.sql + 0.2, t) * sqlOut, style: 'badge', text: 'SQL'},
     {key: 'selinger', at: [0, 3.7, -0.2], opacity: ease(X.selinger - 0.1, X.selinger + 0.4, t) * (1 - ease(X.berkeley - 0.5, X.berkeley, t)), style: 'name', text: 'Patricia Selinger', sub: 'weighs the routes', tint: CYAN},
     ...costs,
-    {key: 'ingres-place', at: [tableX(0) - 1.65 + INGRES[0], 0.05, -2.2 + INGRES[1]], dy: -30, align: 'left', opacity: ease(X.berkeley + 0.8, X.berkeley + 1.3, t), style: 'credit', text: 'Berkeley'},
-    {key: 'ingres', at: [tableX(0) - 1.65 + INGRES[0], 0.05, -2.2 + INGRES[1]], dy: -72, align: 'left', opacity: ease(X.ingres - 0.2, X.ingres + 0.25, t), style: 'side', text: 'Ingres', tint: CYAN},
+    {key: 'ingres-place', at: [tableX(0) - 1.65 + INGRES[0], 0.05, -2.2 + INGRES[1]], dy: -30, align: 'left', opacity: ease(X.berkeley + 0.8, X.berkeley + 1.3, t) * keep, style: 'credit', text: 'Berkeley'},
+    {key: 'ingres', at: [tableX(0) - 1.65 + INGRES[0], 0.05, -2.2 + INGRES[1]], dy: -72, align: 'left', opacity: ease(X.ingres - 0.2, X.ingres + 0.25, t) * keep, style: 'side', text: 'Ingres', tint: CYAN},
     {key: 'ingres-makers', at: [tableX(1) + 1.3 + INGRES[0], 0.05, -2.2 + INGRES[1]], dy: -46, align: 'left', opacity: ease(X.stonebraker - 0.1, X.stonebraker + 0.4, t) * (1 - ease(X.rare - 0.4, X.rare, t)), style: 'credit', text: 'Michael Stonebraker · Eugene Wong'},
     {key: 'codd-award', at: AWARD_AT, dy: 74, opacity: award, style: 'name', text: 'Edgar F. Codd', sub: 'Turing Award · 1981', tint: CYAN},
   ];
 
   return {
     ...base, records, beams, texts,
-    tables: [...base.tables, ...KINDS.map((kind, k) => ({key: `ingres-${kind}`, x: tableX(k) + INGRES[0], z: INGRES[1], show: ease(X.berkeley + 0.9 + k * 0.12, X.berkeley + 1.6 + k * 0.12, t)}))],
+    tables: [...base.tables, ...KINDS.map((kind, k) => ({key: `ingres-${kind}`, x: tableX(k) + INGRES[0], z: INGRES[1], show: ease(X.berkeley + 0.9 + k * 0.12, X.berkeley + 1.6 + k * 0.12, t) * keep}))],
     stands: [...base.stands, {key: 'codd-award', image: 'portraits/codd', at: [AWARD_AT[0], (award - 1) * 0.6, AWARD_AT[2]], height: 6.2, aspect: 1320 / 1720, show: award, tint: CYAN, backing: false}],
   };
 }

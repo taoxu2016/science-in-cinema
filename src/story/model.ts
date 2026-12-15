@@ -26,6 +26,7 @@ export type RecordView = {
   fk: Kind | null;                  // as a row: whose number its second cell holds
   glow: number; keyGlow: number; fkGlow: number; fkText: number;
   scale?: number;                   // 0..1: the record grows into place (default 1)
+  keyTint?: string; fkTint?: string; fkShow?: number;   // a row put to another use (a bank account): its cells recoloured
 };
 export type StripView = {key: string; a: [number, number]; b: [number, number]; f: number; y: number; w: number; color: string; to: string; mix: number; gain: number; opacity: number};
 export type WalkerView = {key: string; x: number; y: number; z: number; show: number; red: number};
@@ -40,8 +41,15 @@ export type TextView = {
   full?: string;                    // typed text: the whole text, so its box has its final size from the first letter
   world?: number;                   // text height in world units: the text grows and shrinks with the model
 };
+// Money, and the cards that reach for it
+export const MONEY = '#8df5b0';
+export type TokenView = {key: string; shape: 'coin' | 'card'; at: V3; yaw?: number; tint: string; show: number};
+// A veil hides what is underneath; a frame marks what belongs together.
+export type PaneView = {key: string; kind: 'veil' | 'frame'; at: V3; w: number; d: number; show: number; tint?: string; gain?: number};
 export type ModelState = {
   rooms: RoomView[]; records: RecordView[]; strips: StripView[]; walkers: WalkerView[]; marks: MarkView[];
   stands: StandView[]; tables: TableView[]; beams: BeamView[]; texts: TextView[];
   rim: number;                      // brightness of the lit wall edges
+  tokens?: TokenView[]; panes?: PaneView[];
+  dark?: number;                    // 0..1: the power is out
 };

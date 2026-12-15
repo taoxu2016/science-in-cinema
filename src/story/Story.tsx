@@ -22,7 +22,7 @@ const SANS = '"DM Sans", sans-serif', SERIF = '"Crimson Text", serif', TYPED = '
 const TAG: React.CSSProperties = {font: `500 26px ${SANS}`, letterSpacing: 6, textTransform: 'uppercase', color: '#ffe9cc'};
 function dress(x: TextView): React.ReactNode {
   switch (x.style) {
-    case 'tag': return <div style={TAG}>{x.text}</div>;
+    case 'tag': return <div style={{...TAG, ...(x.tint ? {color: x.tint} : {})}}>{x.text}</div>;
     case 'title': return <div style={{...TAG, fontSize: 24, color: '#d6f3ff'}}>{x.text}</div>;
     case 'serif': return <div style={{font: `italic 60px ${SERIF}`, color: '#fff4e2'}}>{x.text}</div>;
     case 'quote': return <div style={{font: `italic 104px ${SERIF}`, color: '#f2fbff'}}>{x.text}</div>;
@@ -40,12 +40,13 @@ function dress(x: TextView): React.ReactNode {
       });
       return (
         <div style={{position: 'relative', color: '#eaf9ff', border: '1px solid rgba(127,227,255,0.55)', borderRadius: 6, background: 'rgba(6,14,20,0.82)'}}>
+          {x.sub ? <div style={{...TAG, fontSize: 17, letterSpacing: 5, color: '#9fc3d2', position: 'absolute', left: 4, top: -32}}>{x.sub}</div> : null}
           <div style={{...box, visibility: 'hidden'}}>{lines(x.full ?? x.text)}</div>
           <div style={{...box, position: 'absolute', left: 0, top: 0}}>{lines(x.text)}</div>
         </div>
       );
     }
-    case 'cell': return <div style={{font: `700 100px ${SANS}`, color: '#08161d', fontVariantNumeric: 'tabular-nums', letterSpacing: 2, textShadow: 'none'}}>{x.text}</div>;
+    case 'cell': return <div style={{font: `700 100px ${SANS}`, color: x.tint ?? '#08161d', fontVariantNumeric: 'tabular-nums', letterSpacing: 2, textShadow: 'none'}}>{x.text}</div>;
     case 'query': {
       const box: React.CSSProperties = {font: `38px ${TYPED}`, padding: '18px 34px', whiteSpace: 'pre'};
       const cursor = <span style={{display: 'inline-block', width: 20, height: 36, marginLeft: 5, verticalAlign: -6, background: x.cursor ? '#9fe9ff' : 'transparent'}} />;
@@ -107,6 +108,7 @@ export const Story: React.FC<StoryProps> = ({words, from}) => {
         </EffectComposer>
       </ThreeCanvas>
       <Texts pose={pose} items={state.texts} />
+      {state.dark ? <AbsoluteFill style={{backgroundColor: '#010203', opacity: state.dark}} /> : null}
     </AbsoluteFill>
   );
 };

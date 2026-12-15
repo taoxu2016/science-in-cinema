@@ -11,6 +11,13 @@ export const ease = (a: number, b: number, x: number) => {
   return t * t * t * (t * (6 * t - 15) + 10);
 };
 
+/** A colour between two hex colours. */
+export const mixHex = (a: string, b: string, t: number) => {
+  const p = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const x = p(a), y = p(b);
+  return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * clamp(t)).toString(16).padStart(2, '0')).join('');
+};
+
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, '').split(' ').filter(Boolean);
 
 /** When a phrase of the narration is spoken: the start of its `which`-th word, first time at or after `after`. */

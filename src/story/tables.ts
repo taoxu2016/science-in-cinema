@@ -38,6 +38,8 @@ export const SLOT: {table: number; row: number}[] = (() => {
   });
   return slot;
 })();
+/** The record standing in a given row of a given table. */
+export const rowId = (table: number, row: number) => SLOT.findIndex((s) => s && s.table === table && s.row === row);
 export const FK: Record<Kind, Kind | null> = {customer: null, order: 'customer', part: 'order'};
 export const CUSTOMER_NO = '1042', ORDER_NO = '77';
 export const QUESTION = 'which parts did customer 1042 order?';
