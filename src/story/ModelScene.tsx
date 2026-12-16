@@ -7,6 +7,7 @@ import {AMBER, BOX, CYAN, DISK_AT, DOOR, DRAWER, FLOOR_T, KIND_TINT, RED, REEL_A
   MONEY, type BeamView, type BenchView, type CardView, type ChipView, type DrawerView, type PhoneView, type FieldView, type Frame, type GateView, type MachinesView, type ModelState, type PaneView, type PulseView,
   type RecordView, type RoomView, type SlabsView, type SparkView, type StandView, type StripView, type SurfaceView, type TableView, type TilesView, type TokenView, type UprightView, type WireView} from './model';
 import {padZ, workZ} from './model';
+import {SparkParts} from './spark/Parts';
 
 // Draws a ModelState. Nothing here knows about time: every number arrives from the scene files.
 const hot = (hex: string, k: number) => new THREE.Color(hex).multiplyScalar(k);
@@ -583,6 +584,7 @@ export const ModelScene: React.FC<{state: ModelState; az: number}> = ({state, az
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.11, 0]} scale={1.5}><planeGeometry args={[1, 1]} /><meshBasicMaterial map={pool} color={mix(AMBER, RED, w.red, 1.2)} transparent opacity={w.show * 0.9} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} /></mesh>
         </group>
       ) : null))}
+      {(state.spark ?? []).map((s, i) => <SparkParts key={i} s={s} pool={pool} />)}
       {(state.benches ?? []).map((b) => <Bench key={b.key} b={b} pool={pool} />)}
       {(state.drawers ?? []).map((d) => <Drawer key={d.key} d={d} />)}
       {(state.wires ?? []).map((w) => <Wire key={w.key} w={w} />)}

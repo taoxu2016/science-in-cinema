@@ -122,6 +122,7 @@ export type UprightView = {
 };
 export type TileView = {x: number; z: number; show: number; lit: number};   // lit: 0 a faint mark, about 0.6 lying there, 1 just laid
 export type TilesView = {key: string; size: number; tint: string; y?: number; tiles: TileView[]};   // all the tiles of one colour
+import type {SparkState} from './spark/model';
 export type ModelState = {
   rooms: RoomView[]; records: RecordView[]; strips: StripView[]; walkers: WalkerView[]; marks: MarkView[];
   stands: StandView[]; tables: TableView[]; beams: BeamView[]; texts: TextView[];
@@ -131,4 +132,5 @@ export type ModelState = {
   surface?: SurfaceView; pulses?: PulseView[]; field?: FieldView; slabs?: SlabsView; machines?: MachinesView;
   benches?: BenchView[]; drawers?: DrawerView[]; cards?: CardView[]; wires?: WireView[]; sparks?: SparkView[]; gates?: GateView[]; chips?: ChipView[]; phones?: PhoneView[];
   uprights?: UprightView[]; tiles?: TilesView[];
+  spark?: SparkState[];             // the Spark series' kit (src/story/spark): one table, or two side by side
 };

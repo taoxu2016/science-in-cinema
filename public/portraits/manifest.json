@@ -115,5 +115,21 @@
   "aspect": 0.817,
   "cleared": true,
   "source": "1200x1600 px; Wikimedia Commons, File:Stephen_Cook_June_2007.jpg"
+ },
+ "MapReduce: A major step backwards": {
+  "slug": "mr2008",
+  "dir": "portraits",
+  "aspect": 0.7674,
+  "cleared": true,
+  "kind": "document",
+  "source": "Drawn for the series: title page typeset from the citation of the 2008 post. Not a photograph."
+ },
+ "Spark: Cluster Computing with Working Sets": {
+  "slug": "spark2010",
+  "dir": "portraits",
+  "aspect": 0.7674,
+  "cleared": true,
+  "kind": "document",
+  "source": "Drawn for the series: title page typeset from the citation of the 2010 paper. Not a photograph."
  }
 }

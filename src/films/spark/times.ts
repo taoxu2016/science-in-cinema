@@ -1,4 +1,13 @@
 import {cueTime, type Word} from '../../story/kit';
+import {archiveTimes, type ArchiveTimes} from './archive';
+import {catchTimes, type CatchTimes} from './catch';
+import {lawTimes, type LawTimes} from './law';
+import {memoryTimes, type MemoryTimes} from './memory';
+import {objectionTimes, type ObjectionTimes} from './objection';
+import {planTimes, type PlanTimes} from './plan';
+import {roundsTimes, type RoundsTimes} from './rounds';
+import {shrinkTimes, type ShrinkTimes} from './shrink';
+import {untidyTimes, type UntidyTimes} from './untidy';
 
 // Episode 0 of the Spark series, "Where does the time go?": where each scene starts and stops in the narration.
 // Scene boundaries only. A scene's own cues (when "pruning" is said, when the directory card lands) belong in the
@@ -38,5 +47,9 @@ export function sparkSpans(words: Word[]): Record<SceneKey, Span> {
 }
 
 /** The film's table of cue times. Each scene adds its own entry (its own cues) as it is built. */
-export type SparkTimes = {spans: Record<SceneKey, Span>};
-export const sparkTimes = (words: Word[], _duration: number): SparkTimes => ({spans: sparkSpans(words)});
+export type SparkTimes = {spans: Record<SceneKey, Span>; archive: ArchiveTimes; rounds: RoundsTimes; objection: ObjectionTimes; memory: MemoryTimes; plan: PlanTimes; catch: CatchTimes; shrink: ShrinkTimes; law: LawTimes; untidy: UntidyTimes};
+export const sparkTimes = (words: Word[], _duration: number): SparkTimes => {
+  const spans = sparkSpans(words);
+  const of = <T,>(key: SceneKey, make: (words: Word[], start: number, end: number) => T): T => make(words, spans[key].start, spans[key].end);
+  return {spans, archive: archiveTimes(words, spans.archive.start, spans.archive.end), rounds: of('rounds', roundsTimes), objection: of('objection', objectionTimes), memory: of('memory', memoryTimes), plan: planTimes(words, spans.plan.start, spans.plan.end), catch: of('catch', catchTimes), shrink: shrinkTimes(words, spans.shrink.start, spans.shrink.end), law: of('law', lawTimes), untidy: of('untidy', untidyTimes)};
+};

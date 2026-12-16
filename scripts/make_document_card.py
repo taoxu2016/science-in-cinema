@@ -40,6 +40,19 @@ CARDS = {
         'author': ['DILEEP BHANDARKAR', 'DOUGLAS W. CLARK'], 'affiliation': ['Digital Equipment Corporation'],
         'source': 'the 1991 paper',
     },
+    # Spark series, Episode 0 (no photographs in that series: people are names in type, their work a drawn title page)
+    'mr2008': {                                          # a post on the blog The Database Column, 17 January 2008 (no page number: it is not a journal)
+        'journal': 'THE DATABASE COLUMN', 'date': 'JANUARY 2008', 'page': '', 'seed': 2008,
+        'title': ['MapReduce:', 'A major step', 'backwards'],
+        'author': ['DAVID J. DEWITT', 'MICHAEL STONEBRAKER'], 'affiliation': [],
+        'source': 'the 2008 post',
+    },
+    'spark2010': {                                       # HotCloud '10 (USENIX), June 2010; also UC Berkeley tech report UCB/EECS-2010-53, May 2010
+        'journal': 'HOTCLOUD 2010', 'date': 'JUNE 2010', 'page': '', 'seed': 2010,
+        'title': ['Spark: Cluster', 'Computing with', 'Working Sets'],
+        'author': ['M. ZAHARIA, M. CHOWDHURY,', 'M. J. FRANKLIN, S. SHENKER,', 'I. STOICA'], 'affiliation': ['University of California, Berkeley'],
+        'source': 'the 2010 paper',
+    },
 }
 CARD = CARDS[slug]
 
