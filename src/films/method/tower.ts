@@ -60,7 +60,8 @@ const FOUND8 = EQUAL8[0], FOUND9 = EQUAL9.find((i) => i >= 256) ?? 511;     // w
 // ---- the stage
 const FAR_Z = 0.75, NEAR_Z = 1.65, ROW0_Z = 1.2, LOW = 0.34;               // the two lines; where the cards first stand; how high a card lies
 const TOWER_Z = -0.6;                                                      // the tower's first line of tiles; the rest lie behind it
-const wayAt = (i: number): [number, number] => [slotX(i % 8), TOWER_Z - Math.floor(i / 8) * PITCH];
+/** Where the tile of way i lies: lines of eight, each line further from the viewer. */
+export const wayAt = (i: number): [number, number] => [slotX(i % 8), TOWER_Z - Math.floor(i / 8) * PITCH];
 const PALE = '#e6f1f7';
 
 // ---- the far view (Cook and Karp): everything on the table is drawn smaller about a point well behind the table's middle,

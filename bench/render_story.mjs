@@ -79,12 +79,13 @@ for (let f = 1; f < frames - 1; f++) {
 }
 console.log(damaged.length ? `DAMAGED FRAMES: ${damaged.join(', ')}` : `checked ${frames} frames: none damaged`);
 
+// (a film may run past its narration, as episode 3 does for its last card: the sound is padded with silence to the picture's length)
 const dur = total / fps, from = scenes[0].props.from ?? 0;
 const narration = path.join(ROOT, 'public', scenes[0].props.media, 'narration.mp3'), ambient = path.join(ROOT, 'public/audio/ambient.wav');
 if (fs.existsSync(narration)) {
   const bed = fs.existsSync(ambient);
   execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', silent, '-ss', String(from), '-t', String(dur), '-i', narration, ...(bed ? ['-stream_loop', '-1', '-i', ambient] : []),
-    '-filter_complex', `${bed ? '[2:a]volume=0.3[b];[1:a][b]amix=inputs=2:duration=first:normalize=0' : '[1:a]anull'},afade=t=in:d=0.2,afade=t=out:st=${dur - 0.5}:d=0.5[a]`,
+    '-filter_complex', `${bed ? '[2:a]volume=0.3[b];[1:a][b]amix=inputs=2:duration=first:normalize=0' : '[1:a]anull'},apad=whole_dur=${dur},afade=t=in:d=0.2,afade=t=out:st=${dur - 0.5}:d=0.5[a]`,
     '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-t', String(dur), out]);
   console.log('sound: narration' + (bed ? ' + ambient' : ''), '->', out);
 } else { fs.copyFileSync(silent, out); console.log(`no narration at ${path.relative(ROOT, narration)}: silent picture ->`, out); }
