@@ -1,0 +1,221 @@
+{
+ "made": "2026-12-16",
+ "pyspark": "4.3.0",
+ "master": "local[4]",
+ "rows": 4000000,
+ "rows2025": 400000,
+ "notebook": [
+  {
+   "code": "receipts = spark.read.parquet(\"receipts\")",
+   "seconds": 0.071,
+   "jobs": 1,
+   "stagesRun": 1,
+   "stagesSkipped": 0,
+   "tasks": [
+    1
+   ],
+   "recordsRead": 0,
+   "sql": []
+  },
+  {
+   "code": "y2025 = receipts.filter(col(\"year\") == 2025)",
+   "seconds": 0.01,
+   "jobs": 0,
+   "stagesRun": 0,
+   "stagesSkipped": 0,
+   "tasks": [],
+   "recordsRead": 0,
+   "sql": []
+  },
+  {
+   "code": "clean = y2025.withColumn(\n    \"ref\", regexp_extract(\"note\", r\"ref:(\\w{12})\", 1))",
+   "seconds": 0.007,
+   "jobs": 0,
+   "stagesRun": 0,
+   "stagesSkipped": 0,
+   "tasks": [],
+   "recordsRead": 0,
+   "sql": []
+  },
+  {
+   "code": "clean.write.parquet(\"receipts_2025\")",
+   "seconds": 0.7,
+   "jobs": 1,
+   "stagesRun": 1,
+   "stagesSkipped": 0,
+   "tasks": [
+    4
+   ],
+   "recordsRead": 400000,
+   "sql": [
+    {
+     "id": 4,
+     "description": "parquet at DirectMethodHandleAccessor.java:103",
+     "durationMs": 694,
+     "jobs": 1,
+     "scan": {
+      "number of files read": "8",
+      "scan time": "total (min, med, max (stageId: taskId))\n237 ms (55 ms, 61 ms, 64 ms (stage 15.0: task 37))",
+      "dynamic partition pruning time": "0 ms",
+      "metadata time": "0 ms",
+      "size of files read": "30.3 MiB",
+      "number of output rows": "400,000",
+      "number of partitions read": "1"
+     }
+    }
+   ]
+  }
+ ],
+ "debug": [
+  {
+   "code": "receipts = spark.read.parquet(\"receipts\")",
+   "seconds": 0.077,
+   "jobs": 1,
+   "stagesRun": 1,
+   "stagesSkipped": 0,
+   "tasks": [
+    1
+   ],
+   "recordsRead": 0,
+   "sql": []
+  },
+  {
+   "code": "y2025 = receipts.filter(col(\"year\") == 2025)",
+   "seconds": 0.007,
+   "jobs": 0,
+   "stagesRun": 0,
+   "stagesSkipped": 0,
+   "tasks": [],
+   "recordsRead": 0,
+   "sql": []
+  },
+  {
+   "code": "clean = y2025.withColumn(\n    \"ref\", regexp_extract(\"note\", r\"ref:(\\w{12})\", 1))",
+   "seconds": 0.016,
+   "jobs": 0,
+   "stagesRun": 0,
+   "stagesSkipped": 0,
+   "tasks": [],
+   "recordsRead": 0,
+   "sql": []
+  },
+  {
+   "code": "clean.count()",
+   "seconds": 0.118,
+   "jobs": 2,
+   "stagesRun": 2,
+   "stagesSkipped": 1,
+   "tasks": [
+    4,
+    1
+   ],
+   "recordsRead": 400000,
+   "sql": [
+    {
+     "id": 9,
+     "description": "count at DirectMethodHandleAccessor.java:103",
+     "durationMs": 107,
+     "jobs": 2,
+     "scan": {
+      "number of files read": "8",
+      "scan time": "total (min, med, max (stageId: taskId))\n22 ms (2 ms, 8 ms, 10 ms (stage 27.0: task 62))",
+      "dynamic partition pruning time": "0 ms",
+      "metadata time": "0 ms",
+      "size of files read": "30.3 MiB",
+      "number of output rows": "400,000",
+      "number of partitions read": "1"
+     }
+    }
+   ],
+   "value": 400000
+  },
+  {
+   "code": "clean.write.parquet(\"receipts_2025\")",
+   "seconds": 0.616,
+   "jobs": 1,
+   "stagesRun": 1,
+   "stagesSkipped": 0,
+   "tasks": [
+    4
+   ],
+   "recordsRead": 400000,
+   "sql": [
+    {
+     "id": 10,
+     "description": "parquet at DirectMethodHandleAccessor.java:103",
+     "durationMs": 603,
+     "jobs": 1,
+     "scan": {
+      "number of files read": "8",
+      "scan time": "total (min, med, max (stageId: taskId))\n206 ms (40 ms, 48 ms, 78 ms (stage 30.0: task 66))",
+      "dynamic partition pruning time": "0 ms",
+      "metadata time": "0 ms",
+      "size of files read": "30.3 MiB",
+      "number of output rows": "400,000",
+      "number of partitions read": "1"
+     }
+    }
+   ]
+  }
+ ],
+ "reads": {
+  "count": [
+   "struct<>"
+  ],
+  "write": [
+   "struct<id:bigint,store:string,amount:decimal(8,2),note:string>"
+  ]
+ },
+ "csvInferSchema": {
+  "seconds": 1.415,
+  "jobs": 2,
+  "stagesRun": 2,
+  "stagesSkipped": 0,
+  "tasks": [
+   1,
+   4
+  ],
+  "recordsRead": 300005,
+  "sql": [
+   {
+    "id": 11,
+    "description": "csv at DirectMethodHandleAccessor.java:103",
+    "durationMs": 114,
+    "jobs": 1,
+    "scan": {
+     "number of output rows": "1",
+     "number of files read": "4",
+     "metadata time": "0 ms",
+     "size of files read": "30.8 MiB"
+    }
+   },
+   {
+    "id": 12,
+    "description": "csv at DirectMethodHandleAccessor.java:103",
+    "durationMs": 32,
+    "jobs": 0,
+    "scan": {
+     "number of files read": "4",
+     "metadata time": "0 ms",
+     "size of files read": "30.8 MiB"
+    }
+   }
+  ]
+ },
+ "persist": {
+  "200 shuffle partitions, plain": 1.62,
+  "200 shuffle partitions, persisted": 5.03,
+  "4 shuffle partitions, plain": 1.26,
+  "4 shuffle partitions, persisted": 0.72
+ },
+ "aqeTasks": {
+  "true": [
+   4,
+   1
+  ],
+  "false": [
+   4,
+   200
+  ]
+ }
+}

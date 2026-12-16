@@ -1,0 +1,83 @@
+Episode 0 ended where Spark starts: with the plan. Here is what that looks like from your side of the screen: a notebook.
+
+Our archive is Episode 0's, in small: four million receipts, ten years, one drawer for each year. And one machine, with four cores.
+
+Four cells. The first reads the receipts. The second keeps one year, 2025. The third pulls an order reference out of every note. The fourth writes the result to new files.
+
+Run them. The first three, together, take about a tenth of a second. The fourth takes most of a second.
+
+<break time="0.6s" />
+
+On our small archive, all of that is a blink. On a real one, the first three would still be quick, and the last would be the cell you wait for. Why?
+
+<break time="0.8s" />
+
+It is natural to read a notebook one cell at a time. The first cell loads the receipts. The second throws away the other nine years. The third reads every note. And the last is slow, because writing is slow.
+
+That is how most Python works. You run a line, and it does its work.
+
+But look at the table. Nothing has moved. No drawer opened. No core lit.
+
+Each of the three cells did one thing: it added a step to the plan. The name in the third cell, clean, holds no receipts at all. It holds a plan.
+
+The read did a little more. It ran one tiny job, to learn the columns from a file. It read no receipts.
+
+<break time="0.8s" />
+
+Spark sorts what you write into two kinds. A filter, a new column, a join: these are transformations. They describe the data you want, and Spark only writes them down. Transformations are lazy.
+
+A write, a count, a show: these are actions. An action needs an answer, so only an action makes Spark run.
+
+When the write arrives, Spark reads the whole plan, top to bottom, before anything moves. You wrote: read the receipts, then keep 2025. Spark moves that filter down into the read itself, so the plan opens one drawer of ten.
+
+The write needs every field, so it lifts all four columns: id, store, amount, and the note. The notes alone are nearly nine tenths of the bytes.
+
+That year comes in four partitions, one for each core. Each core reads its notes, pulls out the references, and writes its part of the new files.
+
+<break time="0.8s" />
+
+So the last cell was not slow because writing is slow. It was slow because it was the first cell to do any work. It did the work of all four.
+
+<break time="1.0s" />
+
+Now add one more cell, the kind everyone adds to check their work: count the rows, before the write.
+
+<break time="0.6s" />
+
+It is natural to think the count does the work, and the write reuses it. It does not. Spark keeps the plan, not the results.
+
+Each action gets its own plan, cut down to what that action needs. The count needs to know how many rows, and nothing else. So its plan opens the same drawer, lifts no column at all, and counts. It never reads a note.
+
+Then the write. A new plan, from the top: the same drawer, all four columns, every note.
+
+Two actions, two trips back to the files. Each read only what it needed. But neither could use what the other had read.
+
+<break time="1.0s" />
+
+You can check all of this in the Spark UI. Its SQL tab lists one entry for each action: one for the count, one for the write. The transformations have no entry at all.
+
+Open each entry, and look at the scan at the bottom of its plan. Both read four hundred thousand rows, from one folder of ten. But the count's read schema is empty. No columns. The write's has four.
+
+The count took about a tenth of a second. The write took most of a second. Only the write reads the notes, which are most of the bytes, and only the write makes new files.
+
+One figure there can fool you. "Size of files read" is the same for both. It adds up the files Spark chose, not the bytes it read.
+
+On Databricks, this tab is in the cluster's Spark UI. With Photon, the steps have other names, and a disk cache can make a second trip cheaper. It is still a second trip.
+
+<break time="1.0s" />
+
+So the fix is simple. Every count or show you leave in to check your work is one more trip back to the files. Take them out before the notebook runs for real. If you want the number, the write's own entry already has it: four hundred thousand rows written.
+
+Or you might keep the data in memory between actions, with cache. Sometimes that pays, but not always. On our archive, at Spark's default settings, caching a summary that two cells used made them more than twice as slow. When caching pays is episode eight.
+
+And watch for one cell that works early. Read a CSV and ask Spark to infer its schema, and that cell reads the whole file before any action, just to guess the types.
+
+<break time="1.0s" />
+
+So why is a notebook fast until the last cell? A transformation adds a step to the plan. An action runs the plan. And every action runs it again, from the files, reading only what it needs.
+
+<break time="1.2s" />
+
+One more thing in the UI. In its Jobs tab, our one count shows up as two jobs.
+
+Why does one action become two jobs? And who, inside Spark, does the work? That is the next episode.
