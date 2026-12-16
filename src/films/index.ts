@@ -4,9 +4,11 @@ import type {Film} from '../story/film';
 import {DATA} from './data/film';
 import {FASTER} from './faster/film';
 import {METHOD} from './method/film';
+import {SPARK} from './spark/film';
 
 export const FILMS: Film[] = [
   DATA,      // episode 1: Where does the data live?
   FASTER,    // episode 2: How do you make a computer faster?
   METHOD,    // episode 3: The Better Method
+  SPARK,     // Spark series, episode 0: Where does the time go? (no scenes built yet)
 ];

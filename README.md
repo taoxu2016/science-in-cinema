@@ -51,7 +51,7 @@ Every command takes the film's id. Compositions are named `<film>-<Scene>`, for 
 | Render part of it | `node bench/render_story.mjs data out/part.mp4 Rooms Tables` (scene names, in order) |
 | Thumbnails, drawn by the film's own model | `node bench/thumbs.mjs data tap,rooms 1 1` (last argument 0 leaves the headline off) |
 | Re-render one scene only | change it, then the render command with `--keep` after deleting `out/data-<Scene>_1_a.mp4` and `_b.mp4` |
-| Check that a film has not changed | `node bench/same.mjs draw out/ref data` before a change to shared code, `node bench/same.mjs draw out/now data` after it, then `node bench/same.mjs compare out/ref out/now` |
+| Check that a film has not changed | `node bench/same.mjs draw out/ref data` before a change to shared code, `node bench/same.mjs draw out/now data` after it, then `node bench/same.mjs compare out/ref out/now`. Without the real portraits, draw both sides with stand-ins: `python3 scripts/standin_portraits.py make` first, `remove` after |
 | Check that every scene starts on the picture the last one ends on | `node bench/joins.mjs faster` (compares the model and the camera at each boundary; no browser needed) |
 
 - Word timings (`words.json`) are in git. The narration (`narration.mp3`, same folder) is not: put the recording there.
@@ -110,7 +110,7 @@ Finished beats are kept in `out/<Composition>_<scale>/`; delete one file to re-r
                                 HudOverlay, PostFX, HeroMediaLayer, BakedSet, hero/ (one component per hero stop:
                                 NavigatorHero, RelationalHero, TransactionHero)
     src/Episode.tsx             wires the layers together
-    scripts/                    make_narration.py, time_recording.py, make_cutout.py, fetch_portraits.py, make_assets.py
+    scripts/                    make_narration.py, time_recording.py, make_cutout.py, fetch_portraits.py, make_assets.py, standin_portraits.py
     src/story/, src/films/      the story films: shared engine, and one folder per film (see above)
     bench/                      render_story.mjs (story films), same.mjs (has a film changed?), joins.mjs (do the scenes join?), stills.mjs, thumbs.mjs,
                                 render_beats.mjs (the earlier timeline films), benchmarks
@@ -125,7 +125,7 @@ Finished beats are kept in `out/<Composition>_<scale>/`; delete one file to re-r
 4. Antialiasing is on (`msaa: 4`); bloom is restrained (`bloom: 0.5`); depth of field is opt-in.
 5. Assets that appear mid-shot hold the frame and force a redraw (`useTex`).
 6. Only animate live uniforms on post effects; constructor arguments rebuild the effect.
-7. Real photographs never enter git, cleared or not (`.gitignore` names each person's files in `public/portraits/`). A photograph is used in a film only when its row in `credits.md` is complete. The maker keeps the processed portraits in `portraits-private.zip`; unzip it at the top of the repository before rendering, or the render stops with "Could not load portraits/...". Drawn title pages are not photographs and are in git.
+7. Real photographs never enter git, cleared or not (`.gitignore` names each person's files in `public/portraits/`). A photograph is used in a film only when its row in `credits.md` is complete. The maker keeps the processed portraits in `portraits-private.zip`; unzip it at the top of the repository before rendering, or the render stops with "Could not load portraits/...". Drawn title pages are not photographs and are in git. The Spark series uses no photographs at all; to draw the older films without them (for `bench/same.mjs`), `python3 scripts/standin_portraits.py make` writes plain grey stand-ins (ignored by git) and `remove` deletes them.
 8. One browser tab per render process. Two tabs in one browser share the software GL context and
    now and then return a frame made of repeated tiles (seen as flashes). `render_story.mjs` splits a
    scene between two single-tab processes instead, and checks every finished frame.

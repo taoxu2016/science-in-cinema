@@ -1,0 +1,69 @@
+Here is an archive: a billion sales receipts, ten years of them, one drawer for each year.
+
+<break time="0.6s" />
+
+And one simple question: how much did each region sell last year?
+
+One computer alone would take a long time. So give the job to five machines, with four cores each. Twenty cores should mean twenty times the speed.
+
+<break time="0.8s" />
+
+It rarely does. Most of the time does not go into the work. It goes into moving data between the work.
+
+<break time="1.0s" />
+
+In 2004, Google described a way to put a whole cluster to work, called MapReduce. Hadoop soon made it free for everyone. It was simple, and it was safe: split a job into rounds, and at the end of every round, write the results down to disk. If a machine failed, nothing was lost.
+
+But many questions take many rounds. And every round ended the same way: everything down to disk, then everything back up again.
+
+<break time="0.8s" />
+
+In 2008, two database researchers, Michael Stonebraker and David DeWitt, called MapReduce "a major step backwards." It solved everything by brute force, they wrote, and ignored twenty-five years of parallel database research.
+
+Many disagreed. MapReduce ran on cheap machines, at a scale few databases could reach. But the question they raised would not go away: how much of all that work needed doing at all?
+
+<break time="1.0s" />
+
+At UC Berkeley, a PhD student named Matei Zaharia and his colleagues took another road. In 2010 they described Spark. Its first idea: when the same data is needed again, keep it in the machines' memory, instead of sending it down to disk and back.
+
+And for safety, Spark keeps a short recipe for how each piece was made. If a machine fails, Spark reads the recipe and remakes just that piece.
+
+<break time="1.0s" />
+
+Then Spark learned the databases' lesson as well. In 2014 came Spark SQL, with a planner called Catalyst. A year later came the DataFrame API, the way this series will write Spark.
+
+So when we ask our question, nothing moves at first. Spark reads the whole question, and draws a plan.
+
+The archive is split by year, so the plan opens one drawer of ten. Inside, every field is stored as its own column, so it reads two columns of forty: store, and amount. Spark calls this pruning.
+
+In our archive, that is about one two-hundredth of everything. The rest never leaves its drawer.
+
+In our archive, that year comes in twenty partitions, one for each core, so all twenty can work at once.
+
+<break time="1.0s" />
+
+Then comes a catch. Each receipt carries only a store number. Which region a store is in lives somewhere else: in a directory of two thousand stores and five regions.
+
+On the plan, the plain way to join them sends receipts across the network, from every machine to every other, so that each one lands beside its store. Moving data between machines is called a shuffle. And a shuffle is where the time goes.
+
+But the directory is small. So Catalyst chooses a broadcast join.
+
+<break time="0.6s" />
+
+Only now does anything move. One copy of the directory goes to each machine, and every receipt finds its region where it lies.
+
+<break time="0.8s" />
+
+One trip is left. To add up a region, its numbers have to meet, and that takes one more shuffle. So before anything leaves, each partition adds up its own: five small numbers, one for each region.
+
+Twenty partitions, a hundred small numbers. That is all that crosses the network. And out of them come five totals.
+
+<break time="1.2s" />
+
+So where did the time go? Not into adding. Spark is fast because it plans before it moves, keeps the data it will need again, shrinks what it must send, and sends as little as it can across the network.
+
+<break time="1.2s" />
+
+That is the tidy version. Real data is rarely tidy. Sometimes most of a year lands in one partition. Sometimes a machine goes dark halfway through.
+
+This series opens the machine, one part at a time. And it starts where Spark starts: with the plan.
