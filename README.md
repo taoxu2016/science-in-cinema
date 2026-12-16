@@ -111,6 +111,7 @@ Finished beats are kept in `out/<Composition>_<scale>/`; delete one file to re-r
                                 NavigatorHero, RelationalHero, TransactionHero)
     src/Episode.tsx             wires the layers together
     scripts/                    make_narration.py, time_recording.py, make_cutout.py, fetch_portraits.py, make_assets.py, standin_portraits.py
+    demos/spark/                Spark series demos on invented data (common.py; epNN_checks.py), run before each episode's script: `pip install pyspark`, then `python3 -I demos/spark/ep01_checks.py`
     src/story/, src/films/      the story films: shared engine, and one folder per film (see above)
     bench/                      render_story.mjs (story films), same.mjs (has a film changed?), joins.mjs (do the scenes join?), stills.mjs, thumbs.mjs,
                                 render_beats.mjs (the earlier timeline films), benchmarks
