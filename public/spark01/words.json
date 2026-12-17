@@ -1,0 +1,5008 @@
+{
+ "mode": "recording",
+ "duration": 354.008,
+ "paragraphs": [
+  {
+   "text": "Episode 0 ended where Spark starts: with the plan. Here is what that looks like from your side of the screen: a notebook.",
+   "start": 0.43,
+   "end": 8.34
+  },
+  {
+   "text": "Our archive is Episode 0's, in small: four million receipts, stored as Parquet. Ten years, one drawer for each year, and four columns in every drawer. And one machine, with four cores.",
+   "start": 9.14,
+   "end": 22.46
+  },
+  {
+   "text": "Four cells. The first reads the receipts. The second keeps one year, 2025. The third pulls an order reference out of every note. The fourth writes the result to new files.",
+   "start": 23.46,
+   "end": 35.12
+  },
+  {
+   "text": "Run them. The first three, together, take about a tenth of a second. The fourth takes most of a second.",
+   "start": 36.52,
+   "end": 42.35
+  },
+  {
+   "text": "On our small archive, all of that is a blink. On a real one, the first three would still be quick, and the last would be the cell you wait for. Why?",
+   "start": 43.55,
+   "end": 52.455
+  },
+  {
+   "text": "It is natural to read a notebook one cell at a time. The first cell loads the receipts. The second throws away the other nine years. The third reads every note. And the last is slow, because writing is slow.",
+   "start": 54.055,
+   "end": 66.92
+  },
+  {
+   "text": "That is how most Python works. You run a line, and it does its work.",
+   "start": 67.72,
+   "end": 71.49
+  },
+  {
+   "text": "But look at the table. Nothing has moved. No drawer opened. No core lit.",
+   "start": 72.29,
+   "end": 77.2
+  },
+  {
+   "text": "Each of the three cells did one thing: it added a step to the plan.",
+   "start": 78.2,
+   "end": 82.32
+  },
+  {
+   "text": "The name in the third cell, clean, holds no receipts at all. It holds a plan.",
+   "start": 82.92,
+   "end": 87.81
+  },
+  {
+   "text": "The read did a little more. It ran one tiny job, to learn the columns from a file. It read no receipts.",
+   "start": 88.81,
+   "end": 95.43
+  },
+  {
+   "text": "Spark sorts what you write into two kinds.",
+   "start": 97.03,
+   "end": 99.52
+  },
+  {
+   "text": "A filter, a new column, a join: these are transformations. They describe the data you want, and Spark only writes them down. Transformations are lazy.",
+   "start": 100.02,
+   "end": 109.95
+  },
+  {
+   "text": "A write, a count, a show: these are actions. An action needs an answer, so only an action makes Spark run.",
+   "start": 110.95,
+   "end": 118.575
+  },
+  {
+   "text": "When the write arrives, Spark reads the whole plan, top to bottom, before anything moves.",
+   "start": 119.575,
+   "end": 124.87
+  },
+  {
+   "text": "You wrote: read the receipts, then keep 2025. Spark moves that filter down into the read itself, so the plan opens one drawer of ten.",
+   "start": 125.47,
+   "end": 134.47
+  },
+  {
+   "text": "The write needs every field, so it lifts all four columns in the drawer: id, store, amount, and the note. The notes alone are nearly nine tenths of the bytes.",
+   "start": 135.27,
+   "end": 145.45
+  },
+  {
+   "text": "That year is read in four pieces, called partitions, one for each core. Each core reads its notes, pulls out the references, and writes its part of the new files.",
+   "start": 146.25,
+   "end": 155.85
+  },
+  {
+   "text": "So the last cell was not slow because writing is slow. It was slow because it was the first cell to do any work. It did the work of all four.",
+   "start": 156.85,
+   "end": 165.08
+  },
+  {
+   "text": "Now add one more cell, the kind everyone adds to check their work: count the rows, before the write.",
+   "start": 166.68,
+   "end": 172.415
+  },
+  {
+   "text": "It is natural to think the count does the work, and the write reuses it. It does not. Spark keeps the plan, not the results.",
+   "start": 173.815,
+   "end": 181.735
+  },
+  {
+   "text": "Each action gets its own plan, cut down to what that action needs.",
+   "start": 182.735,
+   "end": 186.78
+  },
+  {
+   "text": "The count needs to know how many rows, and nothing else. Parquet stores each column on its own, so the count's plan opens the same drawer, lifts no column at all, and counts. It never reads a note.",
+   "start": 187.38,
+   "end": 199.86
+  },
+  {
+   "text": "Then the write. A new plan, from the top: the same drawer, all four columns, every note.",
+   "start": 200.66,
+   "end": 206.76
+  },
+  {
+   "text": "Two actions, two trips back to the files. Each read only what it needed. But neither could use what the other had read.",
+   "start": 207.56,
+   "end": 214.695
+  },
+  {
+   "text": "You can check all of this in the Spark UI.",
+   "start": 216.295,
+   "end": 218.455
+  },
+  {
+   "text": "Its SQL tab lists one entry for each action: one for the count, one for the write. The transformations have no entry at all.",
+   "start": 219.255,
+   "end": 228.735
+  },
+  {
+   "text": "Open each entry, and find the scan, where its plan reads the files. Both read four hundred thousand rows, from one folder of ten.",
+   "start": 228.735,
+   "end": 236.935
+  },
+  {
+   "text": "But the count's read schema is empty. No columns. The write's has four.",
+   "start": 237.535,
+   "end": 242.075
+  },
+  {
+   "text": "The count took about a tenth of a second. The write took most of a second. Only the write reads the notes, which are most of the bytes, and only the write makes new files.",
+   "start": 243.475,
+   "end": 253.175
+  },
+  {
+   "text": "One figure there can fool you. \"Size of files read\" is the same for both. It adds up the files Spark chose, not the bytes it read.",
+   "start": 253.975,
+   "end": 262.385
+  },
+  {
+   "text": "On Databricks, this tab is in the cluster's Spark UI. With Photon, the steps have other names, and a disk cache can make a second trip cheaper. It is still a second trip.",
+   "start": 263.385,
+   "end": 273.63
+  },
+  {
+   "text": "So the fix is simple. Every count or show you leave in to check your work is one more trip back to the files. Take them out before the notebook runs for real. If you want the number, the write's own entry already has it: four hundred thousand rows written.",
+   "start": 275.23,
+   "end": 289.92
+  },
+  {
+   "text": "Two cautions.",
+   "start": 291.12,
+   "end": 291.96
+  },
+  {
+   "text": "You might keep data in memory between actions, with cache. Sometimes that pays, but not always. In a test on our archive, at Spark's default settings, we cached a table of totals by store that two later cells used. It made those cells more than twice as slow. When caching pays is episode eight.",
+   "start": 292.56,
+   "end": 310.88
+  },
+  {
+   "text": "And one kind of cell works early. Read a CSV and ask Spark to infer its schema, and that cell reads the whole file before any action, just to guess the types.",
+   "start": 311.88,
+   "end": 321.88
+  },
+  {
+   "text": "So why is a notebook fast until the last cell?",
+   "start": 323.48,
+   "end": 326.24
+  },
+  {
+   "text": "A transformation adds a step to the plan.",
+   "start": 327.24,
+   "end": 329.6
+  },
+  {
+   "text": "An action runs the plan.",
+   "start": 330.2,
+   "end": 331.61
+  },
+  {
+   "text": "And every action runs it again, from the files, reading only what it needs.",
+   "start": 332.21,
+   "end": 336.63
+  },
+  {
+   "text": "One more thing in the UI. In its Jobs tab, our one count shows up as two jobs.",
+   "start": 338.23,
+   "end": 343.6
+  },
+  {
+   "text": "Why does one action become two jobs? And who, inside Spark, does the work? That is the next episode.",
+   "start": 344.6,
+   "end": 352.17
+  }
+ ],
+ "words": [
+  {
+   "word": "Episode",
+   "start": 0.43,
+   "end": 0.99
+  },
+  {
+   "word": "0",
+   "start": 0.99,
+   "end": 1.47
+  },
+  {
+   "word": "ended",
+   "start": 1.47,
+   "end": 1.79
+  },
+  {
+   "word": "where",
+   "start": 1.79,
+   "end": 2.03
+  },
+  {
+   "word": "Spark",
+   "start": 2.03,
+   "end": 2.67
+  },
+  {
+   "word": "starts",
+   "start": 2.67,
+   "end": 3.05
+  },
+  {
+   "word": "with",
+   "start": 3.44,
+   "end": 3.63
+  },
+  {
+   "word": "the",
+   "start": 3.63,
+   "end": 3.87
+  },
+  {
+   "word": "plan",
+   "start": 3.87,
+   "end": 4.27
+  },
+  {
+   "word": "Here",
+   "start": 4.75,
+   "end": 4.99
+  },
+  {
+   "word": "is",
+   "start": 4.99,
+   "end": 5.15
+  },
+  {
+   "word": "what",
+   "start": 5.15,
+   "end": 5.31
+  },
+  {
+   "word": "that",
+   "start": 5.31,
+   "end": 5.47
+  },
+  {
+   "word": "looks",
+   "start": 5.47,
+   "end": 5.71
+  },
+  {
+   "word": "like",
+   "start": 5.71,
+   "end": 5.95
+  },
+  {
+   "word": "from",
+   "start": 5.95,
+   "end": 6.11
+  },
+  {
+   "word": "your",
+   "start": 6.11,
+   "end": 6.35
+  },
+  {
+   "word": "side",
+   "start": 6.35,
+   "end": 6.59
+  },
+  {
+   "word": "of",
+   "start": 6.59,
+   "end": 6.75
+  },
+  {
+   "word": "the",
+   "start": 6.75,
+   "end": 6.83
+  },
+  {
+   "word": "screen",
+   "start": 6.83,
+   "end": 7.15
+  },
+  {
+   "word": "a",
+   "start": 7.63,
+   "end": 7.87
+  },
+  {
+   "word": "notebook",
+   "start": 7.87,
+   "end": 8.34
+  },
+  {
+   "word": "Our",
+   "start": 9.14,
+   "end": 9.38
+  },
+  {
+   "word": "archive",
+   "start": 9.38,
+   "end": 9.94
+  },
+  {
+   "word": "is",
+   "start": 9.94,
+   "end": 10.1
+  },
+  {
+   "word": "Episode",
+   "start": 10.1,
+   "end": 10.58
+  },
+  {
+   "word": "0's",
+   "start": 10.58,
+   "end": 11.19
+  },
+  {
+   "word": "in",
+   "start": 11.46,
+   "end": 11.7
+  },
+  {
+   "word": "small",
+   "start": 11.7,
+   "end": 12.08
+  },
+  {
+   "word": "four",
+   "start": 12.51,
+   "end": 12.82
+  },
+  {
+   "word": "million",
+   "start": 12.82,
+   "end": 13.38
+  },
+  {
+   "word": "receipts",
+   "start": 13.38,
+   "end": 14.02
+  },
+  {
+   "word": "stored",
+   "start": 14.02,
+   "end": 14.34
+  },
+  {
+   "word": "as",
+   "start": 14.34,
+   "end": 14.5
+  },
+  {
+   "word": "Parquet",
+   "start": 14.5,
+   "end": 14.98
+  },
+  {
+   "word": "Ten",
+   "start": 15.46,
+   "end": 15.86
+  },
+  {
+   "word": "years",
+   "start": 15.86,
+   "end": 16.32
+  },
+  {
+   "word": "one",
+   "start": 16.51,
+   "end": 16.74
+  },
+  {
+   "word": "drawer",
+   "start": 16.74,
+   "end": 17.14
+  },
+  {
+   "word": "for",
+   "start": 17.14,
+   "end": 17.3
+  },
+  {
+   "word": "each",
+   "start": 17.3,
+   "end": 17.54
+  },
+  {
+   "word": "year",
+   "start": 17.54,
+   "end": 17.79
+  },
+  {
+   "word": "and",
+   "start": 18.01,
+   "end": 18.18
+  },
+  {
+   "word": "four",
+   "start": 18.18,
+   "end": 18.5
+  },
+  {
+   "word": "columns",
+   "start": 18.5,
+   "end": 19.06
+  },
+  {
+   "word": "in",
+   "start": 19.06,
+   "end": 19.22
+  },
+  {
+   "word": "every",
+   "start": 19.22,
+   "end": 19.46
+  },
+  {
+   "word": "drawer",
+   "start": 19.46,
+   "end": 19.85
+  },
+  {
+   "word": "And",
+   "start": 20.47,
+   "end": 20.64
+  },
+  {
+   "word": "one",
+   "start": 20.64,
+   "end": 20.88
+  },
+  {
+   "word": "machine",
+   "start": 20.88,
+   "end": 21.29
+  },
+  {
+   "word": "with",
+   "start": 21.48,
+   "end": 21.68
+  },
+  {
+   "word": "four",
+   "start": 21.68,
+   "end": 21.92
+  },
+  {
+   "word": "cores",
+   "start": 21.92,
+   "end": 22.46
+  },
+  {
+   "word": "Four",
+   "start": 23.46,
+   "end": 23.71
+  },
+  {
+   "word": "cells",
+   "start": 23.71,
+   "end": 24.28
+  },
+  {
+   "word": "The",
+   "start": 24.75,
+   "end": 24.99
+  },
+  {
+   "word": "first",
+   "start": 24.99,
+   "end": 25.39
+  },
+  {
+   "word": "reads",
+   "start": 25.39,
+   "end": 25.71
+  },
+  {
+   "word": "the",
+   "start": 25.71,
+   "end": 25.87
+  },
+  {
+   "word": "receipts",
+   "start": 25.87,
+   "end": 26.41
+  },
+  {
+   "word": "The",
+   "start": 26.75,
+   "end": 26.83
+  },
+  {
+   "word": "second",
+   "start": 26.83,
+   "end": 27.31
+  },
+  {
+   "word": "keeps",
+   "start": 27.31,
+   "end": 27.63
+  },
+  {
+   "word": "one",
+   "start": 27.63,
+   "end": 27.95
+  },
+  {
+   "word": "year",
+   "start": 27.95,
+   "end": 28.16
+  },
+  {
+   "word": "2025",
+   "start": 28.41,
+   "end": 29.22
+  },
+  {
+   "word": "The",
+   "start": 29.78,
+   "end": 29.87
+  },
+  {
+   "word": "third",
+   "start": 29.87,
+   "end": 30.27
+  },
+  {
+   "word": "pulls",
+   "start": 30.27,
+   "end": 30.59
+  },
+  {
+   "word": "an",
+   "start": 30.59,
+   "end": 30.75
+  },
+  {
+   "word": "order",
+   "start": 30.75,
+   "end": 31.07
+  },
+  {
+   "word": "reference",
+   "start": 31.07,
+   "end": 31.47
+  },
+  {
+   "word": "out",
+   "start": 31.47,
+   "end": 31.63
+  },
+  {
+   "word": "of",
+   "start": 31.63,
+   "end": 31.79
+  },
+  {
+   "word": "every",
+   "start": 31.79,
+   "end": 32.11
+  },
+  {
+   "word": "note",
+   "start": 32.11,
+   "end": 32.42
+  },
+  {
+   "word": "The",
+   "start": 32.75,
+   "end": 32.99
+  },
+  {
+   "word": "fourth",
+   "start": 32.99,
+   "end": 33.39
+  },
+  {
+   "word": "writes",
+   "start": 33.39,
+   "end": 33.79
+  },
+  {
+   "word": "the",
+   "start": 33.79,
+   "end": 33.87
+  },
+  {
+   "word": "result",
+   "start": 33.87,
+   "end": 34.27
+  },
+  {
+   "word": "to",
+   "start": 34.27,
+   "end": 34.43
+  },
+  {
+   "word": "new",
+   "start": 34.43,
+   "end": 34.67
+  },
+  {
+   "word": "files",
+   "start": 34.67,
+   "end": 35.12
+  },
+  {
+   "word": "Run",
+   "start": 36.52,
+   "end": 36.76
+  },
+  {
+   "word": "them",
+   "start": 36.76,
+   "end": 36.94
+  },
+  {
+   "word": "The",
+   "start": 37.4,
+   "end": 37.56
+  },
+  {
+   "word": "first",
+   "start": 37.56,
+   "end": 37.96
+  },
+  {
+   "word": "three",
+   "start": 37.96,
+   "end": 38.28
+  },
+  {
+   "word": "together",
+   "start": 38.28,
+   "end": 38.84
+  },
+  {
+   "word": "take",
+   "start": 38.84,
+   "end": 39.08
+  },
+  {
+   "word": "about",
+   "start": 39.08,
+   "end": 39.24
+  },
+  {
+   "word": "a",
+   "start": 39.24,
+   "end": 39.4
+  },
+  {
+   "word": "tenth",
+   "start": 39.4,
+   "end": 39.64
+  },
+  {
+   "word": "of",
+   "start": 39.64,
+   "end": 39.8
+  },
+  {
+   "word": "a",
+   "start": 39.8,
+   "end": 39.88
+  },
+  {
+   "word": "second",
+   "start": 39.88,
+   "end": 40.18
+  },
+  {
+   "word": "The",
+   "start": 40.65,
+   "end": 40.815
+  },
+  {
+   "word": "fourth",
+   "start": 40.815,
+   "end": 41.295
+  },
+  {
+   "word": "takes",
+   "start": 41.295,
+   "end": 41.615
+  },
+  {
+   "word": "most",
+   "start": 41.615,
+   "end": 41.775
+  },
+  {
+   "word": "of",
+   "start": 41.775,
+   "end": 42.015
+  },
+  {
+   "word": "a",
+   "start": 42.015,
+   "end": 42.095
+  },
+  {
+   "word": "second",
+   "start": 42.095,
+   "end": 42.35
+  },
+  {
+   "word": "On",
+   "start": 43.55,
+   "end": 43.79
+  },
+  {
+   "word": "our",
+   "start": 43.79,
+   "end": 43.95
+  },
+  {
+   "word": "small",
+   "start": 43.95,
+   "end": 44.27
+  },
+  {
+   "word": "archive",
+   "start": 44.27,
+   "end": 44.765
+  },
+  {
+   "word": "all",
+   "start": 45.025,
+   "end": 45.15
+  },
+  {
+   "word": "of",
+   "start": 45.15,
+   "end": 45.31
+  },
+  {
+   "word": "that",
+   "start": 45.31,
+   "end": 45.47
+  },
+  {
+   "word": "is",
+   "start": 45.47,
+   "end": 45.71
+  },
+  {
+   "word": "a",
+   "start": 45.71,
+   "end": 45.87
+  },
+  {
+   "word": "blink",
+   "start": 45.87,
+   "end": 46.215
+  },
+  {
+   "word": "On",
+   "start": 46.67,
+   "end": 46.83
+  },
+  {
+   "word": "a",
+   "start": 46.83,
+   "end": 46.99
+  },
+  {
+   "word": "real",
+   "start": 46.99,
+   "end": 47.39
+  },
+  {
+   "word": "one",
+   "start": 47.39,
+   "end": 47.575
+  },
+  {
+   "word": "the",
+   "start": 47.835,
+   "end": 47.95
+  },
+  {
+   "word": "first",
+   "start": 47.95,
+   "end": 48.19
+  },
+  {
+   "word": "three",
+   "start": 48.19,
+   "end": 48.51
+  },
+  {
+   "word": "would",
+   "start": 48.51,
+   "end": 48.67
+  },
+  {
+   "word": "still",
+   "start": 48.67,
+   "end": 48.91
+  },
+  {
+   "word": "be",
+   "start": 48.91,
+   "end": 49.07
+  },
+  {
+   "word": "quick",
+   "start": 49.07,
+   "end": 49.365
+  },
+  {
+   "word": "and",
+   "start": 49.575,
+   "end": 49.71
+  },
+  {
+   "word": "the",
+   "start": 49.71,
+   "end": 49.87
+  },
+  {
+   "word": "last",
+   "start": 49.87,
+   "end": 50.19
+  },
+  {
+   "word": "would",
+   "start": 50.19,
+   "end": 50.35
+  },
+  {
+   "word": "be",
+   "start": 50.35,
+   "end": 50.51
+  },
+  {
+   "word": "the",
+   "start": 50.51,
+   "end": 50.67
+  },
+  {
+   "word": "cell",
+   "start": 50.67,
+   "end": 50.99
+  },
+  {
+   "word": "you",
+   "start": 50.99,
+   "end": 51.15
+  },
+  {
+   "word": "wait",
+   "start": 51.15,
+   "end": 51.47
+  },
+  {
+   "word": "for",
+   "start": 51.47,
+   "end": 51.525
+  },
+  {
+   "word": "Why",
+   "start": 52.03,
+   "end": 52.455
+  },
+  {
+   "word": "It",
+   "start": 54.055,
+   "end": 54.215
+  },
+  {
+   "word": "is",
+   "start": 54.215,
+   "end": 54.375
+  },
+  {
+   "word": "natural",
+   "start": 54.375,
+   "end": 54.855
+  },
+  {
+   "word": "to",
+   "start": 54.855,
+   "end": 54.935
+  },
+  {
+   "word": "read",
+   "start": 54.935,
+   "end": 55.175
+  },
+  {
+   "word": "a",
+   "start": 55.175,
+   "end": 55.255
+  },
+  {
+   "word": "notebook",
+   "start": 55.255,
+   "end": 55.815
+  },
+  {
+   "word": "one",
+   "start": 55.815,
+   "end": 56.055
+  },
+  {
+   "word": "cell",
+   "start": 56.055,
+   "end": 56.375
+  },
+  {
+   "word": "at",
+   "start": 56.375,
+   "end": 56.535
+  },
+  {
+   "word": "a",
+   "start": 56.535,
+   "end": 56.695
+  },
+  {
+   "word": "time",
+   "start": 56.695,
+   "end": 56.87
+  },
+  {
+   "word": "The",
+   "start": 57.255,
+   "end": 57.495
+  },
+  {
+   "word": "first",
+   "start": 57.495,
+   "end": 57.735
+  },
+  {
+   "word": "cell",
+   "start": 57.735,
+   "end": 58.135
+  },
+  {
+   "word": "loads",
+   "start": 58.135,
+   "end": 58.375
+  },
+  {
+   "word": "the",
+   "start": 58.375,
+   "end": 58.535
+  },
+  {
+   "word": "receipts",
+   "start": 58.535,
+   "end": 59.06
+  },
+  {
+   "word": "The",
+   "start": 59.39,
+   "end": 59.495
+  },
+  {
+   "word": "second",
+   "start": 59.495,
+   "end": 59.975
+  },
+  {
+   "word": "throws",
+   "start": 59.975,
+   "end": 60.375
+  },
+  {
+   "word": "away",
+   "start": 60.375,
+   "end": 60.615
+  },
+  {
+   "word": "the",
+   "start": 60.615,
+   "end": 60.775
+  },
+  {
+   "word": "other",
+   "start": 60.775,
+   "end": 61.095
+  },
+  {
+   "word": "nine",
+   "start": 61.095,
+   "end": 61.415
+  },
+  {
+   "word": "years",
+   "start": 61.415,
+   "end": 61.82
+  },
+  {
+   "word": "The",
+   "start": 62.18,
+   "end": 62.4
+  },
+  {
+   "word": "third",
+   "start": 62.4,
+   "end": 62.8
+  },
+  {
+   "word": "reads",
+   "start": 62.8,
+   "end": 63.2
+  },
+  {
+   "word": "every",
+   "start": 63.2,
+   "end": 63.52
+  },
+  {
+   "word": "note",
+   "start": 63.52,
+   "end": 63.84
+  },
+  {
+   "word": "And",
+   "start": 64.25,
+   "end": 64.32
+  },
+  {
+   "word": "the",
+   "start": 64.32,
+   "end": 64.56
+  },
+  {
+   "word": "last",
+   "start": 64.56,
+   "end": 64.96
+  },
+  {
+   "word": "is",
+   "start": 64.96,
+   "end": 65.2
+  },
+  {
+   "word": "slow",
+   "start": 65.2,
+   "end": 65.59
+  },
+  {
+   "word": "because",
+   "start": 65.82,
+   "end": 66.08
+  },
+  {
+   "word": "writing",
+   "start": 66.08,
+   "end": 66.48
+  },
+  {
+   "word": "is",
+   "start": 66.48,
+   "end": 66.64
+  },
+  {
+   "word": "slow",
+   "start": 66.64,
+   "end": 66.92
+  },
+  {
+   "word": "That",
+   "start": 67.72,
+   "end": 67.88
+  },
+  {
+   "word": "is",
+   "start": 67.88,
+   "end": 68.04
+  },
+  {
+   "word": "how",
+   "start": 68.04,
+   "end": 68.28
+  },
+  {
+   "word": "most",
+   "start": 68.28,
+   "end": 68.52
+  },
+  {
+   "word": "Python",
+   "start": 68.52,
+   "end": 69.16
+  },
+  {
+   "word": "works",
+   "start": 69.16,
+   "end": 69.48
+  },
+  {
+   "word": "You",
+   "start": 69.8,
+   "end": 69.88
+  },
+  {
+   "word": "run",
+   "start": 69.88,
+   "end": 70.12
+  },
+  {
+   "word": "a",
+   "start": 70.12,
+   "end": 70.28
+  },
+  {
+   "word": "line",
+   "start": 70.28,
+   "end": 70.68
+  },
+  {
+   "word": "and",
+   "start": 70.68,
+   "end": 70.84
+  },
+  {
+   "word": "it",
+   "start": 70.84,
+   "end": 71.0
+  },
+  {
+   "word": "does",
+   "start": 71.0,
+   "end": 71.16
+  },
+  {
+   "word": "its",
+   "start": 71.16,
+   "end": 71.4
+  },
+  {
+   "word": "work",
+   "start": 71.4,
+   "end": 71.49
+  },
+  {
+   "word": "But",
+   "start": 72.29,
+   "end": 72.53
+  },
+  {
+   "word": "look",
+   "start": 72.53,
+   "end": 72.69
+  },
+  {
+   "word": "at",
+   "start": 72.69,
+   "end": 72.85
+  },
+  {
+   "word": "the",
+   "start": 72.85,
+   "end": 73.01
+  },
+  {
+   "word": "table",
+   "start": 73.01,
+   "end": 73.34
+  },
+  {
+   "word": "Nothing",
+   "start": 73.81,
+   "end": 74.21
+  },
+  {
+   "word": "has",
+   "start": 74.21,
+   "end": 74.37
+  },
+  {
+   "word": "moved",
+   "start": 74.37,
+   "end": 74.82
+  },
+  {
+   "word": "No",
+   "start": 75.14,
+   "end": 75.33
+  },
+  {
+   "word": "drawer",
+   "start": 75.33,
+   "end": 75.89
+  },
+  {
+   "word": "opened",
+   "start": 75.89,
+   "end": 76.29
+  },
+  {
+   "word": "No",
+   "start": 76.29,
+   "end": 76.53
+  },
+  {
+   "word": "core",
+   "start": 76.53,
+   "end": 76.93
+  },
+  {
+   "word": "lit",
+   "start": 76.93,
+   "end": 77.2
+  },
+  {
+   "word": "Each",
+   "start": 78.2,
+   "end": 78.36
+  },
+  {
+   "word": "of",
+   "start": 78.36,
+   "end": 78.44
+  },
+  {
+   "word": "the",
+   "start": 78.44,
+   "end": 78.6
+  },
+  {
+   "word": "three",
+   "start": 78.6,
+   "end": 78.84
+  },
+  {
+   "word": "cells",
+   "start": 78.84,
+   "end": 79.32
+  },
+  {
+   "word": "did",
+   "start": 79.32,
+   "end": 79.56
+  },
+  {
+   "word": "one",
+   "start": 79.56,
+   "end": 79.88
+  },
+  {
+   "word": "thing",
+   "start": 79.88,
+   "end": 80.19
+  },
+  {
+   "word": "it",
+   "start": 80.61,
+   "end": 80.76
+  },
+  {
+   "word": "added",
+   "start": 80.76,
+   "end": 81.08
+  },
+  {
+   "word": "a",
+   "start": 81.08,
+   "end": 81.32
+  },
+  {
+   "word": "step",
+   "start": 81.32,
+   "end": 81.64
+  },
+  {
+   "word": "to",
+   "start": 81.64,
+   "end": 81.8
+  },
+  {
+   "word": "the",
+   "start": 81.8,
+   "end": 81.96
+  },
+  {
+   "word": "plan",
+   "start": 81.96,
+   "end": 82.32
+  },
+  {
+   "word": "The",
+   "start": 82.92,
+   "end": 82.97
+  },
+  {
+   "word": "name",
+   "start": 82.97,
+   "end": 83.29
+  },
+  {
+   "word": "in",
+   "start": 83.29,
+   "end": 83.37
+  },
+  {
+   "word": "the",
+   "start": 83.37,
+   "end": 83.53
+  },
+  {
+   "word": "third",
+   "start": 83.53,
+   "end": 83.77
+  },
+  {
+   "word": "cell",
+   "start": 83.77,
+   "end": 84.16
+  },
+  {
+   "word": "clean",
+   "start": 84.37,
+   "end": 84.83
+  },
+  {
+   "word": "holds",
+   "start": 85.07,
+   "end": 85.37
+  },
+  {
+   "word": "no",
+   "start": 85.37,
+   "end": 85.53
+  },
+  {
+   "word": "receipts",
+   "start": 85.53,
+   "end": 86.09
+  },
+  {
+   "word": "at",
+   "start": 86.09,
+   "end": 86.17
+  },
+  {
+   "word": "all",
+   "start": 86.17,
+   "end": 86.29
+  },
+  {
+   "word": "It",
+   "start": 86.66,
+   "end": 86.81
+  },
+  {
+   "word": "holds",
+   "start": 86.81,
+   "end": 87.13
+  },
+  {
+   "word": "a",
+   "start": 87.13,
+   "end": 87.37
+  },
+  {
+   "word": "plan",
+   "start": 87.37,
+   "end": 87.81
+  },
+  {
+   "word": "The",
+   "start": 88.81,
+   "end": 88.9
+  },
+  {
+   "word": "read",
+   "start": 88.9,
+   "end": 89.38
+  },
+  {
+   "word": "did",
+   "start": 89.38,
+   "end": 89.54
+  },
+  {
+   "word": "a",
+   "start": 89.54,
+   "end": 89.62
+  },
+  {
+   "word": "little",
+   "start": 89.62,
+   "end": 89.86
+  },
+  {
+   "word": "more",
+   "start": 89.86,
+   "end": 90.08
+  },
+  {
+   "word": "It",
+   "start": 90.49,
+   "end": 90.58
+  },
+  {
+   "word": "ran",
+   "start": 90.58,
+   "end": 90.98
+  },
+  {
+   "word": "one",
+   "start": 90.98,
+   "end": 91.3
+  },
+  {
+   "word": "tiny",
+   "start": 91.3,
+   "end": 91.78
+  },
+  {
+   "word": "job",
+   "start": 91.78,
+   "end": 92.1
+  },
+  {
+   "word": "to",
+   "start": 92.28,
+   "end": 92.34
+  },
+  {
+   "word": "learn",
+   "start": 92.34,
+   "end": 92.66
+  },
+  {
+   "word": "the",
+   "start": 92.66,
+   "end": 92.74
+  },
+  {
+   "word": "columns",
+   "start": 92.74,
+   "end": 93.22
+  },
+  {
+   "word": "from",
+   "start": 93.22,
+   "end": 93.38
+  },
+  {
+   "word": "a",
+   "start": 93.38,
+   "end": 93.54
+  },
+  {
+   "word": "file",
+   "start": 93.54,
+   "end": 93.78
+  },
+  {
+   "word": "It",
+   "start": 94.1,
+   "end": 94.34
+  },
+  {
+   "word": "read",
+   "start": 94.34,
+   "end": 94.58
+  },
+  {
+   "word": "no",
+   "start": 94.58,
+   "end": 94.82
+  },
+  {
+   "word": "receipts",
+   "start": 94.82,
+   "end": 95.43
+  },
+  {
+   "word": "Spark",
+   "start": 97.03,
+   "end": 97.59
+  },
+  {
+   "word": "sorts",
+   "start": 97.59,
+   "end": 97.91
+  },
+  {
+   "word": "what",
+   "start": 97.91,
+   "end": 98.07
+  },
+  {
+   "word": "you",
+   "start": 98.07,
+   "end": 98.23
+  },
+  {
+   "word": "write",
+   "start": 98.23,
+   "end": 98.47
+  },
+  {
+   "word": "into",
+   "start": 98.47,
+   "end": 98.79
+  },
+  {
+   "word": "two",
+   "start": 98.79,
+   "end": 99.11
+  },
+  {
+   "word": "kinds",
+   "start": 99.11,
+   "end": 99.52
+  },
+  {
+   "word": "A",
+   "start": 100.02,
+   "end": 100.13
+  },
+  {
+   "word": "filter",
+   "start": 100.13,
+   "end": 100.63
+  },
+  {
+   "word": "a",
+   "start": 100.87,
+   "end": 100.93
+  },
+  {
+   "word": "new",
+   "start": 100.93,
+   "end": 101.25
+  },
+  {
+   "word": "column",
+   "start": 101.25,
+   "end": 101.73
+  },
+  {
+   "word": "a",
+   "start": 101.73,
+   "end": 101.89
+  },
+  {
+   "word": "join",
+   "start": 101.89,
+   "end": 102.32
+  },
+  {
+   "word": "these",
+   "start": 102.67,
+   "end": 102.975
+  },
+  {
+   "word": "are",
+   "start": 102.975,
+   "end": 103.215
+  },
+  {
+   "word": "transformations",
+   "start": 103.215,
+   "end": 104.29
+  },
+  {
+   "word": "They",
+   "start": 104.62,
+   "end": 104.735
+  },
+  {
+   "word": "describe",
+   "start": 104.735,
+   "end": 105.295
+  },
+  {
+   "word": "the",
+   "start": 105.295,
+   "end": 105.375
+  },
+  {
+   "word": "data",
+   "start": 105.375,
+   "end": 105.695
+  },
+  {
+   "word": "you",
+   "start": 105.695,
+   "end": 105.855
+  },
+  {
+   "word": "want",
+   "start": 105.855,
+   "end": 106.255
+  },
+  {
+   "word": "and",
+   "start": 106.255,
+   "end": 106.415
+  },
+  {
+   "word": "Spark",
+   "start": 106.415,
+   "end": 106.975
+  },
+  {
+   "word": "only",
+   "start": 106.975,
+   "end": 107.215
+  },
+  {
+   "word": "writes",
+   "start": 107.215,
+   "end": 107.615
+  },
+  {
+   "word": "them",
+   "start": 107.615,
+   "end": 107.775
+  },
+  {
+   "word": "down",
+   "start": 107.775,
+   "end": 107.99
+  },
+  {
+   "word": "Transformations",
+   "start": 108.47,
+   "end": 109.295
+  },
+  {
+   "word": "are",
+   "start": 109.295,
+   "end": 109.535
+  },
+  {
+   "word": "lazy",
+   "start": 109.535,
+   "end": 109.95
+  },
+  {
+   "word": "A",
+   "start": 110.95,
+   "end": 111.19
+  },
+  {
+   "word": "write",
+   "start": 111.19,
+   "end": 111.585
+  },
+  {
+   "word": "a",
+   "start": 111.815,
+   "end": 111.99
+  },
+  {
+   "word": "count",
+   "start": 111.99,
+   "end": 112.325
+  },
+  {
+   "word": "a",
+   "start": 112.525,
+   "end": 112.71
+  },
+  {
+   "word": "show",
+   "start": 112.71,
+   "end": 113.085
+  },
+  {
+   "word": "these",
+   "start": 113.315,
+   "end": 113.67
+  },
+  {
+   "word": "are",
+   "start": 113.67,
+   "end": 113.99
+  },
+  {
+   "word": "actions",
+   "start": 113.99,
+   "end": 114.625
+  },
+  {
+   "word": "An",
+   "start": 114.955,
+   "end": 115.11
+  },
+  {
+   "word": "action",
+   "start": 115.11,
+   "end": 115.51
+  },
+  {
+   "word": "needs",
+   "start": 115.51,
+   "end": 115.75
+  },
+  {
+   "word": "an",
+   "start": 115.75,
+   "end": 115.99
+  },
+  {
+   "word": "answer",
+   "start": 115.99,
+   "end": 116.47
+  },
+  {
+   "word": "so",
+   "start": 116.47,
+   "end": 116.71
+  },
+  {
+   "word": "only",
+   "start": 116.71,
+   "end": 117.03
+  },
+  {
+   "word": "an",
+   "start": 117.03,
+   "end": 117.19
+  },
+  {
+   "word": "action",
+   "start": 117.19,
+   "end": 117.59
+  },
+  {
+   "word": "makes",
+   "start": 117.59,
+   "end": 117.83
+  },
+  {
+   "word": "Spark",
+   "start": 117.83,
+   "end": 118.39
+  },
+  {
+   "word": "run",
+   "start": 118.39,
+   "end": 118.575
+  },
+  {
+   "word": "When",
+   "start": 119.575,
+   "end": 119.815
+  },
+  {
+   "word": "the",
+   "start": 119.815,
+   "end": 119.975
+  },
+  {
+   "word": "write",
+   "start": 119.975,
+   "end": 120.295
+  },
+  {
+   "word": "arrives",
+   "start": 120.295,
+   "end": 120.855
+  },
+  {
+   "word": "Spark",
+   "start": 120.855,
+   "end": 121.335
+  },
+  {
+   "word": "reads",
+   "start": 121.335,
+   "end": 121.575
+  },
+  {
+   "word": "the",
+   "start": 121.575,
+   "end": 121.735
+  },
+  {
+   "word": "whole",
+   "start": 121.735,
+   "end": 122.055
+  },
+  {
+   "word": "plan",
+   "start": 122.055,
+   "end": 122.45
+  },
+  {
+   "word": "top",
+   "start": 122.67,
+   "end": 122.96
+  },
+  {
+   "word": "to",
+   "start": 122.96,
+   "end": 123.12
+  },
+  {
+   "word": "bottom",
+   "start": 123.12,
+   "end": 123.6
+  },
+  {
+   "word": "before",
+   "start": 123.6,
+   "end": 123.92
+  },
+  {
+   "word": "anything",
+   "start": 123.92,
+   "end": 124.4
+  },
+  {
+   "word": "moves",
+   "start": 124.4,
+   "end": 124.87
+  },
+  {
+   "word": "You",
+   "start": 125.47,
+   "end": 125.63
+  },
+  {
+   "word": "wrote",
+   "start": 125.63,
+   "end": 125.95
+  },
+  {
+   "word": "read",
+   "start": 126.2,
+   "end": 126.43
+  },
+  {
+   "word": "the",
+   "start": 126.43,
+   "end": 126.59
+  },
+  {
+   "word": "receipts",
+   "start": 126.59,
+   "end": 127.23
+  },
+  {
+   "word": "then",
+   "start": 127.23,
+   "end": 127.55
+  },
+  {
+   "word": "keep",
+   "start": 127.55,
+   "end": 127.87
+  },
+  {
+   "word": "2025",
+   "start": 127.87,
+   "end": 128.71
+  },
+  {
+   "word": "Spark",
+   "start": 129.25,
+   "end": 129.71
+  },
+  {
+   "word": "moves",
+   "start": 129.71,
+   "end": 129.95
+  },
+  {
+   "word": "that",
+   "start": 129.95,
+   "end": 130.11
+  },
+  {
+   "word": "filter",
+   "start": 130.11,
+   "end": 130.59
+  },
+  {
+   "word": "down",
+   "start": 130.59,
+   "end": 130.83
+  },
+  {
+   "word": "into",
+   "start": 130.83,
+   "end": 131.07
+  },
+  {
+   "word": "the",
+   "start": 131.07,
+   "end": 131.23
+  },
+  {
+   "word": "read",
+   "start": 131.23,
+   "end": 131.55
+  },
+  {
+   "word": "itself",
+   "start": 131.55,
+   "end": 131.9
+  },
+  {
+   "word": "so",
+   "start": 132.13,
+   "end": 132.27
+  },
+  {
+   "word": "the",
+   "start": 132.27,
+   "end": 132.43
+  },
+  {
+   "word": "plan",
+   "start": 132.43,
+   "end": 132.83
+  },
+  {
+   "word": "opens",
+   "start": 132.83,
+   "end": 133.23
+  },
+  {
+   "word": "one",
+   "start": 133.23,
+   "end": 133.47
+  },
+  {
+   "word": "drawer",
+   "start": 133.47,
+   "end": 133.95
+  },
+  {
+   "word": "of",
+   "start": 133.95,
+   "end": 134.19
+  },
+  {
+   "word": "ten",
+   "start": 134.19,
+   "end": 134.47
+  },
+  {
+   "word": "The",
+   "start": 135.27,
+   "end": 135.51
+  },
+  {
+   "word": "write",
+   "start": 135.51,
+   "end": 135.99
+  },
+  {
+   "word": "needs",
+   "start": 135.99,
+   "end": 136.31
+  },
+  {
+   "word": "every",
+   "start": 136.31,
+   "end": 136.63
+  },
+  {
+   "word": "field",
+   "start": 136.63,
+   "end": 136.97
+  },
+  {
+   "word": "so",
+   "start": 137.19,
+   "end": 137.35
+  },
+  {
+   "word": "it",
+   "start": 137.35,
+   "end": 137.51
+  },
+  {
+   "word": "lifts",
+   "start": 137.51,
+   "end": 137.91
+  },
+  {
+   "word": "all",
+   "start": 137.91,
+   "end": 138.15
+  },
+  {
+   "word": "four",
+   "start": 138.15,
+   "end": 138.39
+  },
+  {
+   "word": "columns",
+   "start": 138.39,
+   "end": 138.87
+  },
+  {
+   "word": "in",
+   "start": 138.87,
+   "end": 138.95
+  },
+  {
+   "word": "the",
+   "start": 138.95,
+   "end": 139.11
+  },
+  {
+   "word": "drawer",
+   "start": 139.11,
+   "end": 139.41
+  },
+  {
+   "word": "id",
+   "start": 139.78,
+   "end": 140.55
+  },
+  {
+   "word": "store",
+   "start": 140.55,
+   "end": 141.19
+  },
+  {
+   "word": "amount",
+   "start": 141.19,
+   "end": 141.67
+  },
+  {
+   "word": "and",
+   "start": 141.67,
+   "end": 141.83
+  },
+  {
+   "word": "the",
+   "start": 141.83,
+   "end": 141.99
+  },
+  {
+   "word": "note",
+   "start": 141.99,
+   "end": 142.32
+  },
+  {
+   "word": "The",
+   "start": 142.72,
+   "end": 142.84
+  },
+  {
+   "word": "notes",
+   "start": 142.84,
+   "end": 143.24
+  },
+  {
+   "word": "alone",
+   "start": 143.24,
+   "end": 143.56
+  },
+  {
+   "word": "are",
+   "start": 143.56,
+   "end": 143.8
+  },
+  {
+   "word": "nearly",
+   "start": 143.8,
+   "end": 144.12
+  },
+  {
+   "word": "nine",
+   "start": 144.12,
+   "end": 144.52
+  },
+  {
+   "word": "tenths",
+   "start": 144.52,
+   "end": 144.84
+  },
+  {
+   "word": "of",
+   "start": 144.84,
+   "end": 144.92
+  },
+  {
+   "word": "the",
+   "start": 144.92,
+   "end": 145.08
+  },
+  {
+   "word": "bytes",
+   "start": 145.08,
+   "end": 145.45
+  },
+  {
+   "word": "That",
+   "start": 146.25,
+   "end": 146.48
+  },
+  {
+   "word": "year",
+   "start": 146.48,
+   "end": 146.8
+  },
+  {
+   "word": "is",
+   "start": 146.8,
+   "end": 146.96
+  },
+  {
+   "word": "read",
+   "start": 146.96,
+   "end": 147.28
+  },
+  {
+   "word": "in",
+   "start": 147.28,
+   "end": 147.44
+  },
+  {
+   "word": "four",
+   "start": 147.44,
+   "end": 147.76
+  },
+  {
+   "word": "pieces",
+   "start": 147.76,
+   "end": 148.32
+  },
+  {
+   "word": "called",
+   "start": 148.32,
+   "end": 148.56
+  },
+  {
+   "word": "partitions",
+   "start": 148.56,
+   "end": 149.44
+  },
+  {
+   "word": "one",
+   "start": 149.44,
+   "end": 149.68
+  },
+  {
+   "word": "for",
+   "start": 149.68,
+   "end": 149.84
+  },
+  {
+   "word": "each",
+   "start": 149.84,
+   "end": 150.16
+  },
+  {
+   "word": "core",
+   "start": 150.16,
+   "end": 150.47
+  },
+  {
+   "word": "Each",
+   "start": 150.88,
+   "end": 151.2
+  },
+  {
+   "word": "core",
+   "start": 151.2,
+   "end": 151.6
+  },
+  {
+   "word": "reads",
+   "start": 151.6,
+   "end": 151.92
+  },
+  {
+   "word": "its",
+   "start": 151.92,
+   "end": 152.08
+  },
+  {
+   "word": "notes",
+   "start": 152.08,
+   "end": 152.45
+  },
+  {
+   "word": "pulls",
+   "start": 152.68,
+   "end": 152.96
+  },
+  {
+   "word": "out",
+   "start": 152.96,
+   "end": 153.04
+  },
+  {
+   "word": "the",
+   "start": 153.04,
+   "end": 153.2
+  },
+  {
+   "word": "references",
+   "start": 153.2,
+   "end": 153.79
+  },
+  {
+   "word": "and",
+   "start": 153.97,
+   "end": 154.08
+  },
+  {
+   "word": "writes",
+   "start": 154.08,
+   "end": 154.48
+  },
+  {
+   "word": "its",
+   "start": 154.48,
+   "end": 154.72
+  },
+  {
+   "word": "part",
+   "start": 154.72,
+   "end": 154.88
+  },
+  {
+   "word": "of",
+   "start": 154.88,
+   "end": 155.04
+  },
+  {
+   "word": "the",
+   "start": 155.04,
+   "end": 155.2
+  },
+  {
+   "word": "new",
+   "start": 155.2,
+   "end": 155.44
+  },
+  {
+   "word": "files",
+   "start": 155.44,
+   "end": 155.85
+  },
+  {
+   "word": "So",
+   "start": 156.85,
+   "end": 157.01
+  },
+  {
+   "word": "the",
+   "start": 157.01,
+   "end": 157.17
+  },
+  {
+   "word": "last",
+   "start": 157.17,
+   "end": 157.41
+  },
+  {
+   "word": "cell",
+   "start": 157.41,
+   "end": 157.81
+  },
+  {
+   "word": "was",
+   "start": 157.81,
+   "end": 157.97
+  },
+  {
+   "word": "not",
+   "start": 157.97,
+   "end": 158.21
+  },
+  {
+   "word": "slow",
+   "start": 158.21,
+   "end": 158.61
+  },
+  {
+   "word": "because",
+   "start": 158.61,
+   "end": 158.85
+  },
+  {
+   "word": "writing",
+   "start": 158.85,
+   "end": 159.25
+  },
+  {
+   "word": "is",
+   "start": 159.25,
+   "end": 159.49
+  },
+  {
+   "word": "slow",
+   "start": 159.49,
+   "end": 159.82
+  },
+  {
+   "word": "It",
+   "start": 160.1,
+   "end": 160.21
+  },
+  {
+   "word": "was",
+   "start": 160.21,
+   "end": 160.37
+  },
+  {
+   "word": "slow",
+   "start": 160.37,
+   "end": 160.77
+  },
+  {
+   "word": "because",
+   "start": 160.77,
+   "end": 161.01
+  },
+  {
+   "word": "it",
+   "start": 161.01,
+   "end": 161.09
+  },
+  {
+   "word": "was",
+   "start": 161.09,
+   "end": 161.25
+  },
+  {
+   "word": "the",
+   "start": 161.25,
+   "end": 161.41
+  },
+  {
+   "word": "first",
+   "start": 161.41,
+   "end": 161.73
+  },
+  {
+   "word": "cell",
+   "start": 161.73,
+   "end": 162.13
+  },
+  {
+   "word": "to",
+   "start": 162.13,
+   "end": 162.29
+  },
+  {
+   "word": "do",
+   "start": 162.29,
+   "end": 162.45
+  },
+  {
+   "word": "any",
+   "start": 162.45,
+   "end": 162.69
+  },
+  {
+   "word": "work",
+   "start": 162.69,
+   "end": 163.1
+  },
+  {
+   "word": "It",
+   "start": 163.41,
+   "end": 163.575
+  },
+  {
+   "word": "did",
+   "start": 163.575,
+   "end": 163.735
+  },
+  {
+   "word": "the",
+   "start": 163.735,
+   "end": 163.895
+  },
+  {
+   "word": "work",
+   "start": 163.895,
+   "end": 164.135
+  },
+  {
+   "word": "of",
+   "start": 164.135,
+   "end": 164.455
+  },
+  {
+   "word": "all",
+   "start": 164.455,
+   "end": 164.695
+  },
+  {
+   "word": "four",
+   "start": 164.695,
+   "end": 165.08
+  },
+  {
+   "word": "Now",
+   "start": 166.68,
+   "end": 167.0
+  },
+  {
+   "word": "add",
+   "start": 167.0,
+   "end": 167.24
+  },
+  {
+   "word": "one",
+   "start": 167.24,
+   "end": 167.48
+  },
+  {
+   "word": "more",
+   "start": 167.48,
+   "end": 167.72
+  },
+  {
+   "word": "cell",
+   "start": 167.72,
+   "end": 168.105
+  },
+  {
+   "word": "the",
+   "start": 168.325,
+   "end": 168.52
+  },
+  {
+   "word": "kind",
+   "start": 168.52,
+   "end": 168.76
+  },
+  {
+   "word": "everyone",
+   "start": 168.76,
+   "end": 169.16
+  },
+  {
+   "word": "adds",
+   "start": 169.16,
+   "end": 169.48
+  },
+  {
+   "word": "to",
+   "start": 169.48,
+   "end": 169.56
+  },
+  {
+   "word": "check",
+   "start": 169.56,
+   "end": 169.88
+  },
+  {
+   "word": "their",
+   "start": 169.88,
+   "end": 170.04
+  },
+  {
+   "word": "work",
+   "start": 170.04,
+   "end": 170.195
+  },
+  {
+   "word": "count",
+   "start": 170.52,
+   "end": 170.84
+  },
+  {
+   "word": "the",
+   "start": 170.84,
+   "end": 171.0
+  },
+  {
+   "word": "rows",
+   "start": 171.0,
+   "end": 171.405
+  },
+  {
+   "word": "before",
+   "start": 171.585,
+   "end": 171.88
+  },
+  {
+   "word": "the",
+   "start": 171.88,
+   "end": 172.04
+  },
+  {
+   "word": "write",
+   "start": 172.04,
+   "end": 172.415
+  },
+  {
+   "word": "It",
+   "start": 173.815,
+   "end": 173.95
+  },
+  {
+   "word": "is",
+   "start": 173.95,
+   "end": 174.11
+  },
+  {
+   "word": "natural",
+   "start": 174.11,
+   "end": 174.51
+  },
+  {
+   "word": "to",
+   "start": 174.51,
+   "end": 174.67
+  },
+  {
+   "word": "think",
+   "start": 174.67,
+   "end": 174.91
+  },
+  {
+   "word": "the",
+   "start": 174.91,
+   "end": 175.15
+  },
+  {
+   "word": "count",
+   "start": 175.15,
+   "end": 175.55
+  },
+  {
+   "word": "does",
+   "start": 175.55,
+   "end": 175.71
+  },
+  {
+   "word": "the",
+   "start": 175.71,
+   "end": 175.87
+  },
+  {
+   "word": "work",
+   "start": 175.87,
+   "end": 176.19
+  },
+  {
+   "word": "and",
+   "start": 176.19,
+   "end": 176.35
+  },
+  {
+   "word": "the",
+   "start": 176.35,
+   "end": 176.51
+  },
+  {
+   "word": "write",
+   "start": 176.51,
+   "end": 176.83
+  },
+  {
+   "word": "reuses",
+   "start": 176.83,
+   "end": 177.47
+  },
+  {
+   "word": "it",
+   "start": 177.47,
+   "end": 177.95
+  },
+  {
+   "word": "It",
+   "start": 177.95,
+   "end": 178.11
+  },
+  {
+   "word": "does",
+   "start": 178.11,
+   "end": 178.35
+  },
+  {
+   "word": "not",
+   "start": 178.35,
+   "end": 178.625
+  },
+  {
+   "word": "Spark",
+   "start": 179.075,
+   "end": 179.63
+  },
+  {
+   "word": "keeps",
+   "start": 179.63,
+   "end": 179.87
+  },
+  {
+   "word": "the",
+   "start": 179.87,
+   "end": 180.11
+  },
+  {
+   "word": "plan",
+   "start": 180.11,
+   "end": 180.515
+  },
+  {
+   "word": "not",
+   "start": 180.83,
+   "end": 181.07
+  },
+  {
+   "word": "the",
+   "start": 181.07,
+   "end": 181.23
+  },
+  {
+   "word": "results",
+   "start": 181.23,
+   "end": 181.735
+  },
+  {
+   "word": "Each",
+   "start": 182.735,
+   "end": 183.055
+  },
+  {
+   "word": "action",
+   "start": 183.055,
+   "end": 183.455
+  },
+  {
+   "word": "gets",
+   "start": 183.455,
+   "end": 183.775
+  },
+  {
+   "word": "its",
+   "start": 183.775,
+   "end": 183.935
+  },
+  {
+   "word": "own",
+   "start": 183.935,
+   "end": 184.175
+  },
+  {
+   "word": "plan",
+   "start": 184.175,
+   "end": 184.63
+  },
+  {
+   "word": "cut",
+   "start": 184.87,
+   "end": 185.15
+  },
+  {
+   "word": "down",
+   "start": 185.15,
+   "end": 185.39
+  },
+  {
+   "word": "to",
+   "start": 185.39,
+   "end": 185.55
+  },
+  {
+   "word": "what",
+   "start": 185.55,
+   "end": 185.71
+  },
+  {
+   "word": "that",
+   "start": 185.71,
+   "end": 185.95
+  },
+  {
+   "word": "action",
+   "start": 185.95,
+   "end": 186.43
+  },
+  {
+   "word": "needs",
+   "start": 186.43,
+   "end": 186.78
+  },
+  {
+   "word": "The",
+   "start": 187.38,
+   "end": 187.44
+  },
+  {
+   "word": "count",
+   "start": 187.44,
+   "end": 187.84
+  },
+  {
+   "word": "needs",
+   "start": 187.84,
+   "end": 188.08
+  },
+  {
+   "word": "to",
+   "start": 188.08,
+   "end": 188.24
+  },
+  {
+   "word": "know",
+   "start": 188.24,
+   "end": 188.48
+  },
+  {
+   "word": "how",
+   "start": 188.48,
+   "end": 188.64
+  },
+  {
+   "word": "many",
+   "start": 188.64,
+   "end": 188.88
+  },
+  {
+   "word": "rows",
+   "start": 188.88,
+   "end": 189.44
+  },
+  {
+   "word": "and",
+   "start": 189.44,
+   "end": 189.68
+  },
+  {
+   "word": "nothing",
+   "start": 189.68,
+   "end": 190.08
+  },
+  {
+   "word": "else",
+   "start": 190.08,
+   "end": 190.42
+  },
+  {
+   "word": "Parquet",
+   "start": 190.8,
+   "end": 191.52
+  },
+  {
+   "word": "stores",
+   "start": 191.52,
+   "end": 191.92
+  },
+  {
+   "word": "each",
+   "start": 191.92,
+   "end": 192.16
+  },
+  {
+   "word": "column",
+   "start": 192.16,
+   "end": 192.56
+  },
+  {
+   "word": "on",
+   "start": 192.56,
+   "end": 192.8
+  },
+  {
+   "word": "its",
+   "start": 192.8,
+   "end": 192.96
+  },
+  {
+   "word": "own",
+   "start": 192.96,
+   "end": 193.18
+  },
+  {
+   "word": "so",
+   "start": 193.57,
+   "end": 193.6
+  },
+  {
+   "word": "the",
+   "start": 193.6,
+   "end": 193.76
+  },
+  {
+   "word": "count's",
+   "start": 193.76,
+   "end": 194.24
+  },
+  {
+   "word": "plan",
+   "start": 194.24,
+   "end": 194.64
+  },
+  {
+   "word": "opens",
+   "start": 194.64,
+   "end": 194.96
+  },
+  {
+   "word": "the",
+   "start": 194.96,
+   "end": 195.12
+  },
+  {
+   "word": "same",
+   "start": 195.12,
+   "end": 195.36
+  },
+  {
+   "word": "drawer",
+   "start": 195.36,
+   "end": 195.78
+  },
+  {
+   "word": "lifts",
+   "start": 196.0,
+   "end": 196.48
+  },
+  {
+   "word": "no",
+   "start": 196.48,
+   "end": 196.72
+  },
+  {
+   "word": "column",
+   "start": 196.72,
+   "end": 197.12
+  },
+  {
+   "word": "at",
+   "start": 197.12,
+   "end": 197.28
+  },
+  {
+   "word": "all",
+   "start": 197.28,
+   "end": 197.4
+  },
+  {
+   "word": "and",
+   "start": 197.63,
+   "end": 197.76
+  },
+  {
+   "word": "counts",
+   "start": 197.76,
+   "end": 198.21
+  },
+  {
+   "word": "It",
+   "start": 198.62,
+   "end": 198.8
+  },
+  {
+   "word": "never",
+   "start": 198.8,
+   "end": 199.12
+  },
+  {
+   "word": "reads",
+   "start": 199.12,
+   "end": 199.44
+  },
+  {
+   "word": "a",
+   "start": 199.44,
+   "end": 199.6
+  },
+  {
+   "word": "note",
+   "start": 199.6,
+   "end": 199.86
+  },
+  {
+   "word": "Then",
+   "start": 200.66,
+   "end": 200.98
+  },
+  {
+   "word": "the",
+   "start": 200.98,
+   "end": 201.14
+  },
+  {
+   "word": "write",
+   "start": 201.14,
+   "end": 201.48
+  },
+  {
+   "word": "A",
+   "start": 201.86,
+   "end": 202.02
+  },
+  {
+   "word": "new",
+   "start": 202.02,
+   "end": 202.26
+  },
+  {
+   "word": "plan",
+   "start": 202.26,
+   "end": 202.53
+  },
+  {
+   "word": "from",
+   "start": 202.76,
+   "end": 202.9
+  },
+  {
+   "word": "the",
+   "start": 202.9,
+   "end": 203.06
+  },
+  {
+   "word": "top",
+   "start": 203.06,
+   "end": 203.4
+  },
+  {
+   "word": "the",
+   "start": 203.75,
+   "end": 203.975
+  },
+  {
+   "word": "same",
+   "start": 203.975,
+   "end": 204.215
+  },
+  {
+   "word": "drawer",
+   "start": 204.215,
+   "end": 204.62
+  },
+  {
+   "word": "all",
+   "start": 204.855,
+   "end": 205.095
+  },
+  {
+   "word": "four",
+   "start": 205.095,
+   "end": 205.415
+  },
+  {
+   "word": "columns",
+   "start": 205.415,
+   "end": 205.87
+  },
+  {
+   "word": "every",
+   "start": 206.1,
+   "end": 206.455
+  },
+  {
+   "word": "note",
+   "start": 206.455,
+   "end": 206.76
+  },
+  {
+   "word": "Two",
+   "start": 207.56,
+   "end": 207.88
+  },
+  {
+   "word": "actions",
+   "start": 207.88,
+   "end": 208.415
+  },
+  {
+   "word": "two",
+   "start": 208.665,
+   "end": 208.84
+  },
+  {
+   "word": "trips",
+   "start": 208.84,
+   "end": 209.24
+  },
+  {
+   "word": "back",
+   "start": 209.24,
+   "end": 209.4
+  },
+  {
+   "word": "to",
+   "start": 209.4,
+   "end": 209.56
+  },
+  {
+   "word": "the",
+   "start": 209.56,
+   "end": 209.72
+  },
+  {
+   "word": "files",
+   "start": 209.72,
+   "end": 210.075
+  },
+  {
+   "word": "Each",
+   "start": 210.505,
+   "end": 210.84
+  },
+  {
+   "word": "read",
+   "start": 210.84,
+   "end": 211.16
+  },
+  {
+   "word": "only",
+   "start": 211.16,
+   "end": 211.48
+  },
+  {
+   "word": "what",
+   "start": 211.48,
+   "end": 211.72
+  },
+  {
+   "word": "it",
+   "start": 211.72,
+   "end": 211.88
+  },
+  {
+   "word": "needed",
+   "start": 211.88,
+   "end": 212.175
+  },
+  {
+   "word": "But",
+   "start": 212.585,
+   "end": 212.76
+  },
+  {
+   "word": "neither",
+   "start": 212.76,
+   "end": 213.16
+  },
+  {
+   "word": "could",
+   "start": 213.16,
+   "end": 213.4
+  },
+  {
+   "word": "use",
+   "start": 213.4,
+   "end": 213.64
+  },
+  {
+   "word": "what",
+   "start": 213.64,
+   "end": 213.8
+  },
+  {
+   "word": "the",
+   "start": 213.8,
+   "end": 213.96
+  },
+  {
+   "word": "other",
+   "start": 213.96,
+   "end": 214.2
+  },
+  {
+   "word": "had",
+   "start": 214.2,
+   "end": 214.44
+  },
+  {
+   "word": "read",
+   "start": 214.44,
+   "end": 214.695
+  },
+  {
+   "word": "You",
+   "start": 216.295,
+   "end": 216.455
+  },
+  {
+   "word": "can",
+   "start": 216.455,
+   "end": 216.615
+  },
+  {
+   "word": "check",
+   "start": 216.615,
+   "end": 216.935
+  },
+  {
+   "word": "all",
+   "start": 216.935,
+   "end": 217.095
+  },
+  {
+   "word": "of",
+   "start": 217.095,
+   "end": 217.175
+  },
+  {
+   "word": "this",
+   "start": 217.175,
+   "end": 217.335
+  },
+  {
+   "word": "in",
+   "start": 217.335,
+   "end": 217.495
+  },
+  {
+   "word": "the",
+   "start": 217.495,
+   "end": 217.655
+  },
+  {
+   "word": "Spark",
+   "start": 217.655,
+   "end": 218.135
+  },
+  {
+   "word": "UI",
+   "start": 218.135,
+   "end": 218.455
+  },
+  {
+   "word": "Its",
+   "start": 219.255,
+   "end": 219.495
+  },
+  {
+   "word": "SQL",
+   "start": 219.495,
+   "end": 220.215
+  },
+  {
+   "word": "tab",
+   "start": 220.215,
+   "end": 220.535
+  },
+  {
+   "word": "lists",
+   "start": 220.535,
+   "end": 220.935
+  },
+  {
+   "word": "one",
+   "start": 220.935,
+   "end": 221.175
+  },
+  {
+   "word": "entry",
+   "start": 221.175,
+   "end": 221.575
+  },
+  {
+   "word": "for",
+   "start": 221.575,
+   "end": 221.735
+  },
+  {
+   "word": "each",
+   "start": 221.735,
+   "end": 221.975
+  },
+  {
+   "word": "action",
+   "start": 221.975,
+   "end": 222.405
+  },
+  {
+   "word": "one",
+   "start": 222.735,
+   "end": 222.935
+  },
+  {
+   "word": "for",
+   "start": 222.935,
+   "end": 223.015
+  },
+  {
+   "word": "the",
+   "start": 223.015,
+   "end": 223.175
+  },
+  {
+   "word": "count",
+   "start": 223.175,
+   "end": 223.515
+  },
+  {
+   "word": "one",
+   "start": 223.735,
+   "end": 223.975
+  },
+  {
+   "word": "for",
+   "start": 223.975,
+   "end": 224.135
+  },
+  {
+   "word": "the",
+   "start": 224.135,
+   "end": 224.295
+  },
+  {
+   "word": "write",
+   "start": 224.295,
+   "end": 224.575
+  },
+  {
+   "word": "The",
+   "start": 224.935,
+   "end": 225.095
+  },
+  {
+   "word": "transformations",
+   "start": 225.095,
+   "end": 226.055
+  },
+  {
+   "word": "have",
+   "start": 226.055,
+   "end": 226.295
+  },
+  {
+   "word": "no",
+   "start": 226.295,
+   "end": 226.535
+  },
+  {
+   "word": "entry",
+   "start": 226.535,
+   "end": 226.935
+  },
+  {
+   "word": "at",
+   "start": 226.935,
+   "end": 227.175
+  },
+  {
+   "word": "all",
+   "start": 227.175,
+   "end": 228.735
+  },
+  {
+   "word": "Open",
+   "start": 228.735,
+   "end": 229.135
+  },
+  {
+   "word": "each",
+   "start": 229.135,
+   "end": 229.455
+  },
+  {
+   "word": "entry",
+   "start": 229.455,
+   "end": 229.855
+  },
+  {
+   "word": "and",
+   "start": 229.855,
+   "end": 230.095
+  },
+  {
+   "word": "find",
+   "start": 230.095,
+   "end": 230.335
+  },
+  {
+   "word": "the",
+   "start": 230.335,
+   "end": 230.575
+  },
+  {
+   "word": "scan",
+   "start": 230.575,
+   "end": 231.015
+  },
+  {
+   "word": "where",
+   "start": 231.285,
+   "end": 231.375
+  },
+  {
+   "word": "its",
+   "start": 231.375,
+   "end": 231.615
+  },
+  {
+   "word": "plan",
+   "start": 231.615,
+   "end": 232.095
+  },
+  {
+   "word": "reads",
+   "start": 232.095,
+   "end": 232.335
+  },
+  {
+   "word": "the",
+   "start": 232.335,
+   "end": 232.495
+  },
+  {
+   "word": "files",
+   "start": 232.495,
+   "end": 232.875
+  },
+  {
+   "word": "Both",
+   "start": 233.295,
+   "end": 233.695
+  },
+  {
+   "word": "read",
+   "start": 233.695,
+   "end": 234.015
+  },
+  {
+   "word": "four",
+   "start": 234.015,
+   "end": 234.217
+  },
+  {
+   "word": "hundred",
+   "start": 234.217,
+   "end": 234.571
+  },
+  {
+   "word": "thousand",
+   "start": 234.571,
+   "end": 235.055
+  },
+  {
+   "word": "rows",
+   "start": 235.055,
+   "end": 235.615
+  },
+  {
+   "word": "from",
+   "start": 235.615,
+   "end": 235.855
+  },
+  {
+   "word": "one",
+   "start": 235.855,
+   "end": 236.095
+  },
+  {
+   "word": "folder",
+   "start": 236.095,
+   "end": 236.495
+  },
+  {
+   "word": "of",
+   "start": 236.495,
+   "end": 236.655
+  },
+  {
+   "word": "ten",
+   "start": 236.655,
+   "end": 236.935
+  },
+  {
+   "word": "But",
+   "start": 237.535,
+   "end": 237.575
+  },
+  {
+   "word": "the",
+   "start": 237.575,
+   "end": 237.735
+  },
+  {
+   "word": "count's",
+   "start": 237.735,
+   "end": 238.135
+  },
+  {
+   "word": "read",
+   "start": 238.135,
+   "end": 238.455
+  },
+  {
+   "word": "schema",
+   "start": 238.455,
+   "end": 238.855
+  },
+  {
+   "word": "is",
+   "start": 238.855,
+   "end": 239.015
+  },
+  {
+   "word": "empty",
+   "start": 239.015,
+   "end": 239.355
+  },
+  {
+   "word": "No",
+   "start": 239.735,
+   "end": 239.975
+  },
+  {
+   "word": "columns",
+   "start": 239.975,
+   "end": 240.445
+  },
+  {
+   "word": "The",
+   "start": 240.855,
+   "end": 240.935
+  },
+  {
+   "word": "write's",
+   "start": 240.935,
+   "end": 241.575
+  },
+  {
+   "word": "has",
+   "start": 241.575,
+   "end": 241.815
+  },
+  {
+   "word": "four",
+   "start": 241.815,
+   "end": 242.075
+  },
+  {
+   "word": "The",
+   "start": 243.475,
+   "end": 243.635
+  },
+  {
+   "word": "count",
+   "start": 243.635,
+   "end": 244.035
+  },
+  {
+   "word": "took",
+   "start": 244.035,
+   "end": 244.275
+  },
+  {
+   "word": "about",
+   "start": 244.275,
+   "end": 244.435
+  },
+  {
+   "word": "a",
+   "start": 244.435,
+   "end": 244.595
+  },
+  {
+   "word": "tenth",
+   "start": 244.595,
+   "end": 244.915
+  },
+  {
+   "word": "of",
+   "start": 244.915,
+   "end": 245.075
+  },
+  {
+   "word": "a",
+   "start": 245.075,
+   "end": 245.155
+  },
+  {
+   "word": "second",
+   "start": 245.155,
+   "end": 245.375
+  },
+  {
+   "word": "The",
+   "start": 245.815,
+   "end": 245.875
+  },
+  {
+   "word": "write",
+   "start": 245.875,
+   "end": 246.355
+  },
+  {
+   "word": "took",
+   "start": 246.355,
+   "end": 246.595
+  },
+  {
+   "word": "most",
+   "start": 246.595,
+   "end": 246.835
+  },
+  {
+   "word": "of",
+   "start": 246.835,
+   "end": 246.995
+  },
+  {
+   "word": "a",
+   "start": 246.995,
+   "end": 247.155
+  },
+  {
+   "word": "second",
+   "start": 247.155,
+   "end": 247.395
+  },
+  {
+   "word": "Only",
+   "start": 247.875,
+   "end": 248.195
+  },
+  {
+   "word": "the",
+   "start": 248.195,
+   "end": 248.435
+  },
+  {
+   "word": "write",
+   "start": 248.435,
+   "end": 248.835
+  },
+  {
+   "word": "reads",
+   "start": 248.835,
+   "end": 249.075
+  },
+  {
+   "word": "the",
+   "start": 249.075,
+   "end": 249.235
+  },
+  {
+   "word": "notes",
+   "start": 249.235,
+   "end": 249.715
+  },
+  {
+   "word": "which",
+   "start": 249.715,
+   "end": 249.955
+  },
+  {
+   "word": "are",
+   "start": 249.955,
+   "end": 250.115
+  },
+  {
+   "word": "most",
+   "start": 250.115,
+   "end": 250.275
+  },
+  {
+   "word": "of",
+   "start": 250.275,
+   "end": 250.435
+  },
+  {
+   "word": "the",
+   "start": 250.435,
+   "end": 250.595
+  },
+  {
+   "word": "bytes",
+   "start": 250.595,
+   "end": 250.945
+  },
+  {
+   "word": "and",
+   "start": 251.215,
+   "end": 251.395
+  },
+  {
+   "word": "only",
+   "start": 251.395,
+   "end": 251.715
+  },
+  {
+   "word": "the",
+   "start": 251.715,
+   "end": 251.875
+  },
+  {
+   "word": "write",
+   "start": 251.875,
+   "end": 252.275
+  },
+  {
+   "word": "makes",
+   "start": 252.275,
+   "end": 252.515
+  },
+  {
+   "word": "new",
+   "start": 252.515,
+   "end": 252.755
+  },
+  {
+   "word": "files",
+   "start": 252.755,
+   "end": 253.175
+  },
+  {
+   "word": "One",
+   "start": 253.975,
+   "end": 254.295
+  },
+  {
+   "word": "figure",
+   "start": 254.295,
+   "end": 254.695
+  },
+  {
+   "word": "there",
+   "start": 254.695,
+   "end": 254.935
+  },
+  {
+   "word": "can",
+   "start": 254.935,
+   "end": 255.095
+  },
+  {
+   "word": "fool",
+   "start": 255.095,
+   "end": 255.495
+  },
+  {
+   "word": "you",
+   "start": 255.495,
+   "end": 255.545
+  },
+  {
+   "word": "Size",
+   "start": 255.975,
+   "end": 256.375
+  },
+  {
+   "word": "of",
+   "start": 256.375,
+   "end": 256.535
+  },
+  {
+   "word": "files",
+   "start": 256.535,
+   "end": 257.015
+  },
+  {
+   "word": "read",
+   "start": 257.015,
+   "end": 257.415
+  },
+  {
+   "word": "is",
+   "start": 257.415,
+   "end": 257.655
+  },
+  {
+   "word": "the",
+   "start": 257.655,
+   "end": 257.815
+  },
+  {
+   "word": "same",
+   "start": 257.815,
+   "end": 257.975
+  },
+  {
+   "word": "for",
+   "start": 257.975,
+   "end": 258.135
+  },
+  {
+   "word": "both",
+   "start": 258.135,
+   "end": 258.495
+  },
+  {
+   "word": "It",
+   "start": 258.965,
+   "end": 259.13
+  },
+  {
+   "word": "adds",
+   "start": 259.13,
+   "end": 259.37
+  },
+  {
+   "word": "up",
+   "start": 259.37,
+   "end": 259.53
+  },
+  {
+   "word": "the",
+   "start": 259.53,
+   "end": 259.69
+  },
+  {
+   "word": "files",
+   "start": 259.69,
+   "end": 260.09
+  },
+  {
+   "word": "Spark",
+   "start": 260.09,
+   "end": 260.65
+  },
+  {
+   "word": "chose",
+   "start": 260.65,
+   "end": 261.21
+  },
+  {
+   "word": "not",
+   "start": 261.21,
+   "end": 261.45
+  },
+  {
+   "word": "the",
+   "start": 261.45,
+   "end": 261.61
+  },
+  {
+   "word": "bytes",
+   "start": 261.61,
+   "end": 262.01
+  },
+  {
+   "word": "it",
+   "start": 262.01,
+   "end": 262.17
+  },
+  {
+   "word": "read",
+   "start": 262.17,
+   "end": 262.385
+  },
+  {
+   "word": "On",
+   "start": 263.385,
+   "end": 263.625
+  },
+  {
+   "word": "Databricks",
+   "start": 263.625,
+   "end": 264.505
+  },
+  {
+   "word": "this",
+   "start": 264.505,
+   "end": 264.665
+  },
+  {
+   "word": "tab",
+   "start": 264.665,
+   "end": 264.905
+  },
+  {
+   "word": "is",
+   "start": 264.905,
+   "end": 265.065
+  },
+  {
+   "word": "in",
+   "start": 265.065,
+   "end": 265.145
+  },
+  {
+   "word": "the",
+   "start": 265.145,
+   "end": 265.305
+  },
+  {
+   "word": "cluster's",
+   "start": 265.305,
+   "end": 265.785
+  },
+  {
+   "word": "Spark",
+   "start": 265.785,
+   "end": 266.345
+  },
+  {
+   "word": "UI",
+   "start": 266.345,
+   "end": 266.63
+  },
+  {
+   "word": "With",
+   "start": 266.985,
+   "end": 267.225
+  },
+  {
+   "word": "Photon",
+   "start": 267.225,
+   "end": 267.865
+  },
+  {
+   "word": "the",
+   "start": 267.865,
+   "end": 268.025
+  },
+  {
+   "word": "steps",
+   "start": 268.025,
+   "end": 268.425
+  },
+  {
+   "word": "have",
+   "start": 268.425,
+   "end": 268.585
+  },
+  {
+   "word": "other",
+   "start": 268.585,
+   "end": 268.825
+  },
+  {
+   "word": "names",
+   "start": 268.825,
+   "end": 269.21
+  },
+  {
+   "word": "and",
+   "start": 269.41,
+   "end": 269.465
+  },
+  {
+   "word": "a",
+   "start": 269.465,
+   "end": 269.625
+  },
+  {
+   "word": "disk",
+   "start": 269.625,
+   "end": 269.945
+  },
+  {
+   "word": "cache",
+   "start": 269.945,
+   "end": 270.345
+  },
+  {
+   "word": "can",
+   "start": 270.345,
+   "end": 270.425
+  },
+  {
+   "word": "make",
+   "start": 270.425,
+   "end": 270.585
+  },
+  {
+   "word": "a",
+   "start": 270.585,
+   "end": 270.745
+  },
+  {
+   "word": "second",
+   "start": 270.745,
+   "end": 270.985
+  },
+  {
+   "word": "trip",
+   "start": 270.985,
+   "end": 271.385
+  },
+  {
+   "word": "cheaper",
+   "start": 271.385,
+   "end": 271.67
+  },
+  {
+   "word": "It",
+   "start": 272.025,
+   "end": 272.185
+  },
+  {
+   "word": "is",
+   "start": 272.185,
+   "end": 272.425
+  },
+  {
+   "word": "still",
+   "start": 272.425,
+   "end": 272.745
+  },
+  {
+   "word": "a",
+   "start": 272.745,
+   "end": 272.905
+  },
+  {
+   "word": "second",
+   "start": 272.905,
+   "end": 273.305
+  },
+  {
+   "word": "trip",
+   "start": 273.305,
+   "end": 273.63
+  },
+  {
+   "word": "So",
+   "start": 275.23,
+   "end": 275.47
+  },
+  {
+   "word": "the",
+   "start": 275.47,
+   "end": 275.55
+  },
+  {
+   "word": "fix",
+   "start": 275.55,
+   "end": 275.95
+  },
+  {
+   "word": "is",
+   "start": 275.95,
+   "end": 276.11
+  },
+  {
+   "word": "simple",
+   "start": 276.11,
+   "end": 276.46
+  },
+  {
+   "word": "Every",
+   "start": 276.92,
+   "end": 277.23
+  },
+  {
+   "word": "count",
+   "start": 277.23,
+   "end": 277.55
+  },
+  {
+   "word": "or",
+   "start": 277.55,
+   "end": 277.79
+  },
+  {
+   "word": "show",
+   "start": 277.79,
+   "end": 278.11
+  },
+  {
+   "word": "you",
+   "start": 278.11,
+   "end": 278.27
+  },
+  {
+   "word": "leave",
+   "start": 278.27,
+   "end": 278.59
+  },
+  {
+   "word": "in",
+   "start": 278.59,
+   "end": 278.75
+  },
+  {
+   "word": "to",
+   "start": 278.75,
+   "end": 278.83
+  },
+  {
+   "word": "check",
+   "start": 278.83,
+   "end": 279.15
+  },
+  {
+   "word": "your",
+   "start": 279.15,
+   "end": 279.31
+  },
+  {
+   "word": "work",
+   "start": 279.31,
+   "end": 279.63
+  },
+  {
+   "word": "is",
+   "start": 279.63,
+   "end": 279.87
+  },
+  {
+   "word": "one",
+   "start": 279.87,
+   "end": 280.11
+  },
+  {
+   "word": "more",
+   "start": 280.11,
+   "end": 280.35
+  },
+  {
+   "word": "trip",
+   "start": 280.35,
+   "end": 280.75
+  },
+  {
+   "word": "back",
+   "start": 280.75,
+   "end": 280.91
+  },
+  {
+   "word": "to",
+   "start": 280.91,
+   "end": 281.07
+  },
+  {
+   "word": "the",
+   "start": 281.07,
+   "end": 281.23
+  },
+  {
+   "word": "files",
+   "start": 281.23,
+   "end": 281.6
+  },
+  {
+   "word": "Take",
+   "start": 282.06,
+   "end": 282.27
+  },
+  {
+   "word": "them",
+   "start": 282.27,
+   "end": 282.51
+  },
+  {
+   "word": "out",
+   "start": 282.51,
+   "end": 282.75
+  },
+  {
+   "word": "before",
+   "start": 282.75,
+   "end": 283.07
+  },
+  {
+   "word": "the",
+   "start": 283.07,
+   "end": 283.23
+  },
+  {
+   "word": "notebook",
+   "start": 283.23,
+   "end": 283.79
+  },
+  {
+   "word": "runs",
+   "start": 283.79,
+   "end": 284.03
+  },
+  {
+   "word": "for",
+   "start": 284.03,
+   "end": 284.19
+  },
+  {
+   "word": "real",
+   "start": 284.19,
+   "end": 284.41
+  },
+  {
+   "word": "If",
+   "start": 284.96,
+   "end": 284.99
+  },
+  {
+   "word": "you",
+   "start": 284.99,
+   "end": 285.15
+  },
+  {
+   "word": "want",
+   "start": 285.15,
+   "end": 285.31
+  },
+  {
+   "word": "the",
+   "start": 285.31,
+   "end": 285.47
+  },
+  {
+   "word": "number",
+   "start": 285.47,
+   "end": 285.87
+  },
+  {
+   "word": "the",
+   "start": 285.87,
+   "end": 286.03
+  },
+  {
+   "word": "write's",
+   "start": 286.03,
+   "end": 286.59
+  },
+  {
+   "word": "own",
+   "start": 286.59,
+   "end": 286.83
+  },
+  {
+   "word": "entry",
+   "start": 286.83,
+   "end": 287.23
+  },
+  {
+   "word": "already",
+   "start": 287.23,
+   "end": 287.55
+  },
+  {
+   "word": "has",
+   "start": 287.55,
+   "end": 287.79
+  },
+  {
+   "word": "it",
+   "start": 287.79,
+   "end": 287.85
+  },
+  {
+   "word": "four",
+   "start": 288.19,
+   "end": 288.409
+  },
+  {
+   "word": "hundred",
+   "start": 288.409,
+   "end": 288.792
+  },
+  {
+   "word": "thousand",
+   "start": 288.792,
+   "end": 289.23
+  },
+  {
+   "word": "rows",
+   "start": 289.23,
+   "end": 289.63
+  },
+  {
+   "word": "written",
+   "start": 289.63,
+   "end": 289.92
+  },
+  {
+   "word": "Two",
+   "start": 291.12,
+   "end": 291.44
+  },
+  {
+   "word": "cautions",
+   "start": 291.44,
+   "end": 291.96
+  },
+  {
+   "word": "You",
+   "start": 292.56,
+   "end": 292.72
+  },
+  {
+   "word": "might",
+   "start": 292.72,
+   "end": 292.96
+  },
+  {
+   "word": "keep",
+   "start": 292.96,
+   "end": 293.2
+  },
+  {
+   "word": "data",
+   "start": 293.2,
+   "end": 293.52
+  },
+  {
+   "word": "in",
+   "start": 293.52,
+   "end": 293.68
+  },
+  {
+   "word": "memory",
+   "start": 293.68,
+   "end": 294.16
+  },
+  {
+   "word": "between",
+   "start": 294.16,
+   "end": 294.56
+  },
+  {
+   "word": "actions",
+   "start": 294.56,
+   "end": 295.04
+  },
+  {
+   "word": "with",
+   "start": 295.04,
+   "end": 295.28
+  },
+  {
+   "word": "cache",
+   "start": 295.28,
+   "end": 295.74
+  },
+  {
+   "word": "Sometimes",
+   "start": 296.04,
+   "end": 296.53
+  },
+  {
+   "word": "that",
+   "start": 296.53,
+   "end": 296.77
+  },
+  {
+   "word": "pays",
+   "start": 296.77,
+   "end": 297.33
+  },
+  {
+   "word": "but",
+   "start": 297.33,
+   "end": 297.57
+  },
+  {
+   "word": "not",
+   "start": 297.57,
+   "end": 297.89
+  },
+  {
+   "word": "always",
+   "start": 297.89,
+   "end": 298.2
+  },
+  {
+   "word": "In",
+   "start": 298.67,
+   "end": 298.69
+  },
+  {
+   "word": "a",
+   "start": 298.69,
+   "end": 298.85
+  },
+  {
+   "word": "test",
+   "start": 298.85,
+   "end": 299.09
+  },
+  {
+   "word": "on",
+   "start": 299.09,
+   "end": 299.25
+  },
+  {
+   "word": "our",
+   "start": 299.25,
+   "end": 299.41
+  },
+  {
+   "word": "archive",
+   "start": 299.41,
+   "end": 299.97
+  },
+  {
+   "word": "at",
+   "start": 299.97,
+   "end": 300.13
+  },
+  {
+   "word": "Spark's",
+   "start": 300.13,
+   "end": 300.69
+  },
+  {
+   "word": "default",
+   "start": 300.69,
+   "end": 301.17
+  },
+  {
+   "word": "settings",
+   "start": 301.17,
+   "end": 301.5
+  },
+  {
+   "word": "we",
+   "start": 301.73,
+   "end": 301.89
+  },
+  {
+   "word": "cached",
+   "start": 301.89,
+   "end": 302.29
+  },
+  {
+   "word": "a",
+   "start": 302.29,
+   "end": 302.45
+  },
+  {
+   "word": "table",
+   "start": 302.45,
+   "end": 302.69
+  },
+  {
+   "word": "of",
+   "start": 302.69,
+   "end": 302.85
+  },
+  {
+   "word": "totals",
+   "start": 302.85,
+   "end": 303.25
+  },
+  {
+   "word": "by",
+   "start": 303.25,
+   "end": 303.49
+  },
+  {
+   "word": "store",
+   "start": 303.49,
+   "end": 303.97
+  },
+  {
+   "word": "that",
+   "start": 303.97,
+   "end": 304.21
+  },
+  {
+   "word": "two",
+   "start": 304.21,
+   "end": 304.45
+  },
+  {
+   "word": "later",
+   "start": 304.45,
+   "end": 304.77
+  },
+  {
+   "word": "cells",
+   "start": 304.77,
+   "end": 305.25
+  },
+  {
+   "word": "used",
+   "start": 305.25,
+   "end": 305.54
+  },
+  {
+   "word": "It",
+   "start": 305.95,
+   "end": 306.05
+  },
+  {
+   "word": "made",
+   "start": 306.05,
+   "end": 306.29
+  },
+  {
+   "word": "those",
+   "start": 306.29,
+   "end": 306.53
+  },
+  {
+   "word": "cells",
+   "start": 306.53,
+   "end": 307.01
+  },
+  {
+   "word": "more",
+   "start": 307.01,
+   "end": 307.17
+  },
+  {
+   "word": "than",
+   "start": 307.17,
+   "end": 307.33
+  },
+  {
+   "word": "twice",
+   "start": 307.33,
+   "end": 307.73
+  },
+  {
+   "word": "as",
+   "start": 307.73,
+   "end": 307.97
+  },
+  {
+   "word": "slow",
+   "start": 307.97,
+   "end": 308.3
+  },
+  {
+   "word": "When",
+   "start": 308.77,
+   "end": 309.09
+  },
+  {
+   "word": "caching",
+   "start": 309.09,
+   "end": 309.57
+  },
+  {
+   "word": "pays",
+   "start": 309.57,
+   "end": 309.97
+  },
+  {
+   "word": "is",
+   "start": 309.97,
+   "end": 310.21
+  },
+  {
+   "word": "episode",
+   "start": 310.21,
+   "end": 310.61
+  },
+  {
+   "word": "eight",
+   "start": 310.61,
+   "end": 310.88
+  },
+  {
+   "word": "And",
+   "start": 311.88,
+   "end": 312.04
+  },
+  {
+   "word": "one",
+   "start": 312.04,
+   "end": 312.28
+  },
+  {
+   "word": "kind",
+   "start": 312.28,
+   "end": 312.44
+  },
+  {
+   "word": "of",
+   "start": 312.44,
+   "end": 312.6
+  },
+  {
+   "word": "cell",
+   "start": 312.6,
+   "end": 313.0
+  },
+  {
+   "word": "works",
+   "start": 313.0,
+   "end": 313.32
+  },
+  {
+   "word": "early",
+   "start": 313.32,
+   "end": 313.66
+  },
+  {
+   "word": "Read",
+   "start": 314.04,
+   "end": 314.36
+  },
+  {
+   "word": "a",
+   "start": 314.36,
+   "end": 314.52
+  },
+  {
+   "word": "CSV",
+   "start": 314.52,
+   "end": 315.16
+  },
+  {
+   "word": "and",
+   "start": 315.16,
+   "end": 315.32
+  },
+  {
+   "word": "ask",
+   "start": 315.32,
+   "end": 315.64
+  },
+  {
+   "word": "Spark",
+   "start": 315.64,
+   "end": 316.04
+  },
+  {
+   "word": "to",
+   "start": 316.04,
+   "end": 316.2
+  },
+  {
+   "word": "infer",
+   "start": 316.2,
+   "end": 316.52
+  },
+  {
+   "word": "its",
+   "start": 316.52,
+   "end": 316.76
+  },
+  {
+   "word": "schema",
+   "start": 316.76,
+   "end": 317.19
+  },
+  {
+   "word": "and",
+   "start": 317.44,
+   "end": 317.555
+  },
+  {
+   "word": "that",
+   "start": 317.555,
+   "end": 317.715
+  },
+  {
+   "word": "cell",
+   "start": 317.715,
+   "end": 318.115
+  },
+  {
+   "word": "reads",
+   "start": 318.115,
+   "end": 318.435
+  },
+  {
+   "word": "the",
+   "start": 318.435,
+   "end": 318.595
+  },
+  {
+   "word": "whole",
+   "start": 318.595,
+   "end": 318.915
+  },
+  {
+   "word": "file",
+   "start": 318.915,
+   "end": 319.395
+  },
+  {
+   "word": "before",
+   "start": 319.395,
+   "end": 319.635
+  },
+  {
+   "word": "any",
+   "start": 319.635,
+   "end": 319.955
+  },
+  {
+   "word": "action",
+   "start": 319.955,
+   "end": 320.37
+  },
+  {
+   "word": "just",
+   "start": 320.65,
+   "end": 320.835
+  },
+  {
+   "word": "to",
+   "start": 320.835,
+   "end": 320.995
+  },
+  {
+   "word": "guess",
+   "start": 320.995,
+   "end": 321.315
+  },
+  {
+   "word": "the",
+   "start": 321.315,
+   "end": 321.475
+  },
+  {
+   "word": "types",
+   "start": 321.475,
+   "end": 321.88
+  },
+  {
+   "word": "So",
+   "start": 323.48,
+   "end": 323.72
+  },
+  {
+   "word": "why",
+   "start": 323.72,
+   "end": 323.96
+  },
+  {
+   "word": "is",
+   "start": 323.96,
+   "end": 324.04
+  },
+  {
+   "word": "a",
+   "start": 324.04,
+   "end": 324.2
+  },
+  {
+   "word": "notebook",
+   "start": 324.2,
+   "end": 324.76
+  },
+  {
+   "word": "fast",
+   "start": 324.76,
+   "end": 325.16
+  },
+  {
+   "word": "until",
+   "start": 325.16,
+   "end": 325.48
+  },
+  {
+   "word": "the",
+   "start": 325.48,
+   "end": 325.64
+  },
+  {
+   "word": "last",
+   "start": 325.64,
+   "end": 325.88
+  },
+  {
+   "word": "cell",
+   "start": 325.88,
+   "end": 326.24
+  },
+  {
+   "word": "A",
+   "start": 327.24,
+   "end": 327.48
+  },
+  {
+   "word": "transformation",
+   "start": 327.48,
+   "end": 328.28
+  },
+  {
+   "word": "adds",
+   "start": 328.28,
+   "end": 328.6
+  },
+  {
+   "word": "a",
+   "start": 328.6,
+   "end": 328.76
+  },
+  {
+   "word": "step",
+   "start": 328.76,
+   "end": 329.0
+  },
+  {
+   "word": "to",
+   "start": 329.0,
+   "end": 329.16
+  },
+  {
+   "word": "the",
+   "start": 329.16,
+   "end": 329.32
+  },
+  {
+   "word": "plan",
+   "start": 329.32,
+   "end": 329.6
+  },
+  {
+   "word": "An",
+   "start": 330.2,
+   "end": 330.38
+  },
+  {
+   "word": "action",
+   "start": 330.38,
+   "end": 330.86
+  },
+  {
+   "word": "runs",
+   "start": 330.86,
+   "end": 331.18
+  },
+  {
+   "word": "the",
+   "start": 331.18,
+   "end": 331.34
+  },
+  {
+   "word": "plan",
+   "start": 331.34,
+   "end": 331.61
+  },
+  {
+   "word": "And",
+   "start": 332.21,
+   "end": 332.35
+  },
+  {
+   "word": "every",
+   "start": 332.35,
+   "end": 332.75
+  },
+  {
+   "word": "action",
+   "start": 332.75,
+   "end": 333.15
+  },
+  {
+   "word": "runs",
+   "start": 333.15,
+   "end": 333.47
+  },
+  {
+   "word": "it",
+   "start": 333.47,
+   "end": 333.63
+  },
+  {
+   "word": "again",
+   "start": 333.63,
+   "end": 333.97
+  },
+  {
+   "word": "from",
+   "start": 334.19,
+   "end": 334.35
+  },
+  {
+   "word": "the",
+   "start": 334.35,
+   "end": 334.51
+  },
+  {
+   "word": "files",
+   "start": 334.51,
+   "end": 335.15
+  },
+  {
+   "word": "reading",
+   "start": 335.15,
+   "end": 335.55
+  },
+  {
+   "word": "only",
+   "start": 335.55,
+   "end": 335.87
+  },
+  {
+   "word": "what",
+   "start": 335.87,
+   "end": 336.11
+  },
+  {
+   "word": "it",
+   "start": 336.11,
+   "end": 336.27
+  },
+  {
+   "word": "needs",
+   "start": 336.27,
+   "end": 336.63
+  },
+  {
+   "word": "One",
+   "start": 338.23,
+   "end": 338.55
+  },
+  {
+   "word": "more",
+   "start": 338.55,
+   "end": 338.71
+  },
+  {
+   "word": "thing",
+   "start": 338.71,
+   "end": 338.95
+  },
+  {
+   "word": "in",
+   "start": 338.95,
+   "end": 339.03
+  },
+  {
+   "word": "the",
+   "start": 339.03,
+   "end": 339.19
+  },
+  {
+   "word": "UI",
+   "start": 339.19,
+   "end": 339.6
+  },
+  {
+   "word": "In",
+   "start": 339.91,
+   "end": 340.07
+  },
+  {
+   "word": "its",
+   "start": 340.07,
+   "end": 340.31
+  },
+  {
+   "word": "Jobs",
+   "start": 340.31,
+   "end": 340.79
+  },
+  {
+   "word": "tab",
+   "start": 340.79,
+   "end": 341.19
+  },
+  {
+   "word": "our",
+   "start": 341.19,
+   "end": 341.43
+  },
+  {
+   "word": "one",
+   "start": 341.43,
+   "end": 341.75
+  },
+  {
+   "word": "count",
+   "start": 341.75,
+   "end": 342.15
+  },
+  {
+   "word": "shows",
+   "start": 342.15,
+   "end": 342.39
+  },
+  {
+   "word": "up",
+   "start": 342.39,
+   "end": 342.55
+  },
+  {
+   "word": "as",
+   "start": 342.55,
+   "end": 342.79
+  },
+  {
+   "word": "two",
+   "start": 342.79,
+   "end": 343.11
+  },
+  {
+   "word": "jobs",
+   "start": 343.11,
+   "end": 343.6
+  },
+  {
+   "word": "Why",
+   "start": 344.6,
+   "end": 344.88
+  },
+  {
+   "word": "does",
+   "start": 344.88,
+   "end": 345.12
+  },
+  {
+   "word": "one",
+   "start": 345.12,
+   "end": 345.44
+  },
+  {
+   "word": "action",
+   "start": 345.44,
+   "end": 345.92
+  },
+  {
+   "word": "become",
+   "start": 345.92,
+   "end": 346.32
+  },
+  {
+   "word": "two",
+   "start": 346.32,
+   "end": 346.64
+  },
+  {
+   "word": "jobs",
+   "start": 346.64,
+   "end": 347.21
+  },
+  {
+   "word": "And",
+   "start": 347.6,
+   "end": 347.84
+  },
+  {
+   "word": "who",
+   "start": 347.84,
+   "end": 348.32
+  },
+  {
+   "word": "inside",
+   "start": 348.32,
+   "end": 348.72
+  },
+  {
+   "word": "Spark",
+   "start": 348.72,
+   "end": 349.44
+  },
+  {
+   "word": "does",
+   "start": 349.44,
+   "end": 349.68
+  },
+  {
+   "word": "the",
+   "start": 349.68,
+   "end": 350.0
+  },
+  {
+   "word": "work",
+   "start": 350.0,
+   "end": 350.07
+  },
+  {
+   "word": "That",
+   "start": 350.64,
+   "end": 350.88
+  },
+  {
+   "word": "is",
+   "start": 350.88,
+   "end": 351.2
+  },
+  {
+   "word": "the",
+   "start": 351.2,
+   "end": 351.36
+  },
+  {
+   "word": "next",
+   "start": 351.36,
+   "end": 351.6
+  },
+  {
+   "word": "episode",
+   "start": 351.6,
+   "end": 352.17
+  }
+ ]
+}
