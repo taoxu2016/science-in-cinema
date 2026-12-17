@@ -1,0 +1,1657 @@
+{
+ "made": "2026-12-17",
+ "pyspark": "4.3.0",
+ "local": {
+  "true": [
+   {
+    "code": "receipts = spark.read.parquet(\"receipts\")",
+    "seconds": 0.103,
+    "value": null,
+    "jobs": [
+     {
+      "id": 8,
+      "stages": [
+       {
+        "id": 10,
+        "status": "COMPLETE",
+        "tasks": 1,
+        "shuffleWrite": 0,
+        "shuffleRead": 0,
+        "input": 0
+       }
+      ]
+     }
+    ],
+    "sql": []
+   },
+   {
+    "code": "y2025 = receipts.filter(col(\"year\") == 2025)",
+    "seconds": 0.021,
+    "value": null,
+    "jobs": [],
+    "sql": []
+   },
+   {
+    "code": "clean = y2025.withColumn(\n    \"ref\", regexp_extract(\n        \"note\", r\"ref:(\\w{12})\", 1))",
+    "seconds": 0.016,
+    "value": null,
+    "jobs": [],
+    "sql": []
+   },
+   {
+    "code": "clean.count()",
+    "seconds": 0.142,
+    "value": 400000,
+    "jobs": [
+     {
+      "id": 9,
+      "stages": [
+       {
+        "id": 11,
+        "status": "COMPLETE",
+        "tasks": 4,
+        "shuffleWrite": 4,
+        "shuffleRead": 0,
+        "input": 400000
+       }
+      ]
+     },
+     {
+      "id": 10,
+      "stages": [
+       {
+        "id": 12,
+        "status": "SKIPPED",
+        "tasks": 4,
+        "shuffleWrite": 0,
+        "shuffleRead": 0,
+        "input": 0
+       },
+       {
+        "id": 13,
+        "status": "COMPLETE",
+        "tasks": 1,
+        "shuffleWrite": 0,
+        "shuffleRead": 4,
+        "input": 0
+       }
+      ]
+     }
+    ],
+    "sql": [
+     {
+      "id": 4,
+      "description": "count at DirectMethodHandleAccessor.java:103",
+      "durationMs": 127,
+      "nodes": [
+       "Scan parquet",
+       "ColumnarToRow",
+       "Project",
+       "HashAggregate",
+       "WholeStageCodegen (1)",
+       "Exchange",
+       "HashAggregate",
+       "WholeStageCodegen (2)",
+       "AdaptiveSparkPlan"
+      ]
+     }
+    ]
+   },
+   {
+    "code": "clean.write.parquet(\"receipts_2025\")",
+    "seconds": 0.977,
+    "value": null,
+    "jobs": [
+     {
+      "id": 11,
+      "stages": [
+       {
+        "id": 14,
+        "status": "COMPLETE",
+        "tasks": 4,
+        "shuffleWrite": 0,
+        "shuffleRead": 0,
+        "input": 400000
+       }
+      ]
+     }
+    ],
+    "sql": [
+     {
+      "id": 5,
+      "description": "parquet at DirectMethodHandleAccessor.java:103",
+      "durationMs": 966,
+      "nodes": [
+       "Scan parquet",
+       "ColumnarToRow",
+       "Project",
+       "WholeStageCodegen (1)",
+       "WriteFiles",
+       "Execute InsertIntoHadoopFsRelationCommand"
+      ]
+     }
+    ]
+   }
+  ],
+  "false": [
+   {
+    "code": "receipts = spark.read.parquet(\"receipts\")",
+    "seconds": 0.111,
+    "value": null,
+    "jobs": [
+     {
+      "id": 20,
+      "stages": [
+       {
+        "id": 26,
+        "status": "COMPLETE",
+        "tasks": 1,
+        "shuffleWrite": 0,
+        "shuffleRead": 0,
+        "input": 0
+       }
+      ]
+     }
+    ],
+    "sql": []
+   },
+   {
+    "code": "y2025 = receipts.filter(col(\"year\") == 2025)",
+    "seconds": 0.013,
+    "value": null,
+    "jobs": [],
+    "sql": []
+   },
+   {
+    "code": "clean = y2025.withColumn(\n    \"ref\", regexp_extract(\n        \"note\", r\"ref:(\\w{12})\", 1))",
+    "seconds": 0.011,
+    "value": null,
+    "jobs": [],
+    "sql": []
+   },
+   {
+    "code": "clean.count()",
+    "seconds": 0.09,
+    "value": 400000,
+    "jobs": [
+     {
+      "id": 21,
+      "stages": [
+       {
+        "id": 27,
+        "status": "COMPLETE",
+        "tasks": 4,
+        "shuffleWrite": 4,
+        "shuffleRead": 0,
+        "input": 400000
+       },
+       {
+        "id": 28,
+        "status": "COMPLETE",
+        "tasks": 1,
+        "shuffleWrite": 0,
+        "shuffleRead": 4,
+        "input": 0
+       }
+      ]
+     }
+    ],
+    "sql": [
+     {
+      "id": 11,
+      "description": "count at DirectMethodHandleAccessor.java:103",
+      "durationMs": 80,
+      "nodes": [
+       "Scan parquet",
+       "ColumnarToRow",
+       "Project",
+       "HashAggregate",
+       "WholeStageCodegen (1)",
+       "Exchange",
+       "HashAggregate",
+       "WholeStageCodegen (2)"
+      ]
+     }
+    ]
+   },
+   {
+    "code": "clean.write.parquet(\"receipts_2025\")",
+    "seconds": 0.77,
+    "value": null,
+    "jobs": [
+     {
+      "id": 22,
+      "stages": [
+       {
+        "id": 29,
+        "status": "COMPLETE",
+        "tasks": 4,
+        "shuffleWrite": 0,
+        "shuffleRead": 0,
+        "input": 400000
+       }
+      ]
+     }
+    ],
+    "sql": [
+     {
+      "id": 12,
+      "description": "parquet at DirectMethodHandleAccessor.java:103",
+      "durationMs": 760,
+      "nodes": [
+       "Scan parquet",
+       "ColumnarToRow",
+       "Project",
+       "WholeStageCodegen (1)",
+       "WriteFiles",
+       "Execute InsertIntoHadoopFsRelationCommand"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "countPlan": "AdaptiveSparkPlan isFinalPlan=true\n+- == Final Plan ==\n   ResultQueryStage 1\n   +- *(2) HashAggregate(keys=[], functions=[count(1)], output=[count#51L])\n      +- ShuffleQueryStage 0\n         +- Exchange SinglePartition, ENSURE_REQUIREMENTS, [plan_id=230]\n            +- *(1) HashAggregate(keys=[], functions=[partial_count(1)], output=[count#60L])\n               +- *(1) Project\n                  +- *(1) ColumnarToRow\n                     +- FileScan parquet [year#38] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/science-in-cinema/out/demo-data/receipts_by_year], PartitionFilters: [isnotnull(year#38), (year#38 = 2025)], PushedFilters: [], ReadSchema: struct<>\n+- == Initial Plan ==\n   HashAggregate(keys=[], functions=[count(1)], output=[count#51L])\n   +- Exchange SinglePartition, ENSURE_REQUIREMENTS, [plan_id=214]\n      +- HashAggregate(keys=[], functions=[partial_count(1)], output=[count#60L])\n         +- Project\n            +- FileScan parquet [year#38] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/science-in-cinema/out/demo-data/receipts_by_year], PartitionFilters: [isnotnull(year#38), (year#38 = 2025)], PushedFilters: [], ReadSchema: struct<>\n",
+ "groupBy": {
+  "true": {
+   "code": "clean.groupBy(\"store\").agg(sum_(\"amount\")).collect()",
+   "seconds": 0.51,
+   "value": null,
+   "jobs": [
+    {
+     "id": 23,
+     "stages": [
+      {
+       "id": 30,
+       "status": "COMPLETE",
+       "tasks": 4,
+       "shuffleWrite": 800,
+       "shuffleRead": 0,
+       "input": 400000
+      }
+     ]
+    },
+    {
+     "id": 24,
+     "stages": [
+      {
+       "id": 31,
+       "status": "SKIPPED",
+       "tasks": 4,
+       "shuffleWrite": 0,
+       "shuffleRead": 0,
+       "input": 0
+      },
+      {
+       "id": 32,
+       "status": "COMPLETE",
+       "tasks": 1,
+       "shuffleWrite": 0,
+       "shuffleRead": 800,
+       "input": 0
+      }
+     ]
+    }
+   ],
+   "sql": [
+    {
+     "id": 13,
+     "description": "collect at <string>:1",
+     "durationMs": 471,
+     "nodes": [
+      "Scan parquet",
+      "ColumnarToRow",
+      "Project",
+      "HashAggregate",
+      "WholeStageCodegen (1)",
+      "Exchange",
+      "AQEShuffleRead",
+      "HashAggregate",
+      "WholeStageCodegen (2)",
+      "AdaptiveSparkPlan"
+     ]
+    }
+   ]
+  },
+  "false": {
+   "code": "clean.groupBy(\"store\").agg(sum_(\"amount\")).collect()",
+   "seconds": 1.052,
+   "value": null,
+   "jobs": [
+    {
+     "id": 25,
+     "stages": [
+      {
+       "id": 33,
+       "status": "COMPLETE",
+       "tasks": 4,
+       "shuffleWrite": 800,
+       "shuffleRead": 0,
+       "input": 400000
+      },
+      {
+       "id": 34,
+       "status": "COMPLETE",
+       "tasks": 200,
+       "shuffleWrite": 0,
+       "shuffleRead": 800,
+       "input": 0
+      }
+     ]
+    }
+   ],
+   "sql": [
+    {
+     "id": 14,
+     "description": "collect at <string>:1",
+     "durationMs": 1011,
+     "nodes": [
+      "Scan parquet",
+      "ColumnarToRow",
+      "Project",
+      "HashAggregate",
+      "WholeStageCodegen (1)",
+      "Exchange",
+      "HashAggregate",
+      "WholeStageCodegen (2)"
+     ]
+    }
+   ]
+  }
+ },
+ "localUdf": {
+  "same": true,
+  "true": {
+   "step": "ArrowEvalPython",
+   "times": {
+    "native": [
+     0.823,
+     0.782,
+     0.703,
+     0.685,
+     0.771
+    ],
+    "udf": [
+     1.409,
+     1.072,
+     1.013,
+     1.241,
+     0.899
+    ]
+   },
+   "median": {
+    "native": 0.737,
+    "udf": 1.0425
+   },
+   "ratio": 1.41
+  },
+  "false": {
+   "step": "BatchEvalPython",
+   "times": {
+    "native": [
+     0.672,
+     0.642,
+     0.712,
+     0.587,
+     0.704
+    ],
+    "udf": [
+     1.333,
+     1.094,
+     1.041,
+     1.089,
+     1.038
+    ]
+   },
+   "median": {
+    "native": 0.673,
+    "udf": 1.065
+   },
+   "ratio": 1.58
+  }
+ },
+ "session": {
+  "cells": [
+   {
+    "code": "receipts = spark.read.parquet(\"receipts\")",
+    "seconds": 0.079
+   },
+   {
+    "code": "y2025 = receipts.filter(col(\"year\") == 2025)",
+    "seconds": 0.01
+   },
+   {
+    "code": "clean = y2025.withColumn(\n    \"ref\", regexp_extract(\n        \"note\", r\"ref:(\\w{12})\", 1))",
+    "seconds": 0.019
+   },
+   {
+    "code": "clean.count()",
+    "seconds": 0.256,
+    "value": 400000
+   },
+   {
+    "code": "clean.write.parquet(\"receipts_2025\")",
+    "seconds": 0.861
+   }
+  ],
+  "jobs": [
+   {
+    "id": 28,
+    "description": "parquet at DirectMethodHandleAccessor.java:103",
+    "stageIds": [
+     35
+    ],
+    "durationMs": 38,
+    "duration": "38 ms",
+    "stages": 1,
+    "stagesSkipped": 0,
+    "tasks": 1,
+    "tasksSkipped": 0
+   },
+   {
+    "id": 29,
+    "description": "$anonfun$withThreadLocalCaptured$1 at CompletableFuture.java:1768",
+    "stageIds": [
+     36
+    ],
+    "durationMs": 145,
+    "duration": "0.1 s",
+    "stages": 1,
+    "stagesSkipped": 0,
+    "tasks": 4,
+    "tasksSkipped": 0
+   },
+   {
+    "id": 30,
+    "description": "$anonfun$withThreadLocalCaptured$1 at CompletableFuture.java:1768",
+    "stageIds": [
+     37,
+     38
+    ],
+    "durationMs": 49,
+    "duration": "49 ms",
+    "stages": 1,
+    "stagesSkipped": 1,
+    "tasks": 1,
+    "tasksSkipped": 4
+   },
+   {
+    "id": 31,
+    "description": "parquet at DirectMethodHandleAccessor.java:103",
+    "stageIds": [
+     39
+    ],
+    "durationMs": 801,
+    "duration": "0.8 s",
+    "stages": 1,
+    "stagesSkipped": 0,
+    "tasks": 4,
+    "tasksSkipped": 0
+   }
+  ],
+  "stages": [
+   {
+    "id": 35,
+    "attempt": 0,
+    "status": "COMPLETE",
+    "description": "parquet at DirectMethodHandleAccessor.java:103",
+    "tasks": 1,
+    "complete": 1,
+    "durationMs": 37,
+    "duration": "37 ms",
+    "inputBytes": 0,
+    "inputRecords": 0,
+    "outputBytes": 0,
+    "outputRecords": 0,
+    "shuffleReadBytes": 0,
+    "shuffleReadRecords": 0,
+    "shuffleWriteBytes": 0,
+    "shuffleWriteRecords": 0
+   },
+   {
+    "id": 36,
+    "attempt": 0,
+    "status": "COMPLETE",
+    "description": "$anonfun$withThreadLocalCaptured$1 at CompletableFuture.java:1768",
+    "tasks": 4,
+    "complete": 4,
+    "durationMs": 144,
+    "duration": "0.1 s",
+    "inputBytes": 45748,
+    "inputRecords": 400000,
+    "outputBytes": 0,
+    "outputRecords": 0,
+    "shuffleReadBytes": 0,
+    "shuffleReadRecords": 0,
+    "shuffleWriteBytes": 236,
+    "shuffleWriteRecords": 4
+   },
+   {
+    "id": 37,
+    "attempt": 0,
+    "status": "SKIPPED",
+    "description": "$anonfun$withThreadLocalCaptured$1 at CompletableFuture.java:1768",
+    "tasks": 4,
+    "complete": 0,
+    "durationMs": null,
+    "duration": null,
+    "inputBytes": 0,
+    "inputRecords": 0,
+    "outputBytes": 0,
+    "outputRecords": 0,
+    "shuffleReadBytes": 0,
+    "shuffleReadRecords": 0,
+    "shuffleWriteBytes": 0,
+    "shuffleWriteRecords": 0
+   },
+   {
+    "id": 38,
+    "attempt": 0,
+    "status": "COMPLETE",
+    "description": "$anonfun$withThreadLocalCaptured$1 at CompletableFuture.java:1768",
+    "tasks": 1,
+    "complete": 1,
+    "durationMs": 48,
+    "duration": "48 ms",
+    "inputBytes": 0,
+    "inputRecords": 0,
+    "outputBytes": 0,
+    "outputRecords": 0,
+    "shuffleReadBytes": 236,
+    "shuffleReadRecords": 4,
+    "shuffleWriteBytes": 0,
+    "shuffleWriteRecords": 0
+   },
+   {
+    "id": 39,
+    "attempt": 0,
+    "status": "COMPLETE",
+    "description": "parquet at DirectMethodHandleAccessor.java:103",
+    "tasks": 4,
+    "complete": 4,
+    "durationMs": 801,
+    "duration": "0.8 s",
+    "inputBytes": 45748,
+    "inputRecords": 400000,
+    "outputBytes": 36876011,
+    "outputRecords": 400000,
+    "shuffleReadBytes": 0,
+    "shuffleReadRecords": 0,
+    "shuffleWriteBytes": 0,
+    "shuffleWriteRecords": 0
+   }
+  ],
+  "tasks": {
+   "35": [
+    {
+     "task": 70,
+     "index": 0,
+     "executor": "1",
+     "launch": "2026-12-17T14:17:57.160GMT",
+     "ms": 26
+    }
+   ],
+   "36": [
+    {
+     "task": 71,
+     "index": 0,
+     "executor": "1",
+     "launch": "2026-12-17T14:18:01.856GMT",
+     "ms": 136
+    },
+    {
+     "task": 72,
+     "index": 1,
+     "executor": "0",
+     "launch": "2026-12-17T14:18:01.857GMT",
+     "ms": 137
+    },
+    {
+     "task": 73,
+     "index": 2,
+     "executor": "1",
+     "launch": "2026-12-17T14:18:01.857GMT",
+     "ms": 137
+    },
+    {
+     "task": 74,
+     "index": 3,
+     "executor": "0",
+     "launch": "2026-12-17T14:18:01.857GMT",
+     "ms": 140
+    }
+   ],
+   "38": [
+    {
+     "task": 75,
+     "index": 0,
+     "executor": "1",
+     "launch": "2026-12-17T14:18:02.018GMT",
+     "ms": 41
+    }
+   ],
+   "39": [
+    {
+     "task": 76,
+     "index": 0,
+     "executor": "1",
+     "launch": "2026-12-17T14:18:03.658GMT",
+     "ms": 750
+    },
+    {
+     "task": 77,
+     "index": 1,
+     "executor": "0",
+     "launch": "2026-12-17T14:18:03.658GMT",
+     "ms": 720
+    },
+    {
+     "task": 78,
+     "index": 2,
+     "executor": "1",
+     "launch": "2026-12-17T14:18:03.659GMT",
+     "ms": 784
+    },
+    {
+     "task": 79,
+     "index": 3,
+     "executor": "0",
+     "launch": "2026-12-17T14:18:03.659GMT",
+     "ms": 743
+    }
+   ]
+  },
+  "sql": [
+   {
+    "id": 51,
+    "description": "count at DirectMethodHandleAccessor.java:103",
+    "durationMs": 249,
+    "duration": "0.2 s",
+    "jobs": [
+     29,
+     30
+    ],
+    "nodes": [
+     {
+      "id": 8,
+      "name": "Scan parquet",
+      "metrics": {
+       "number of files read": "8",
+       "scan time": "total (min, med, max (stageId: taskId))\n299 ms (62 ms, 82 ms, 85 ms (stage 36.0: task 72))",
+       "dynamic partition pruning time": "0 ms",
+       "metadata time": "0 ms",
+       "size of files read": "30.3 MiB",
+       "number of output rows": "400,000",
+       "number of partitions read": "1"
+      },
+      "desc": "FileScan parquet [year#469] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/science-in-cinema/out/demo-data/receipts_by_year], PartitionFilters: [isnotnull(year#469), (year#469 = 2025)], PushedFilters: [], ReadSchema: struct<>"
+     },
+     {
+      "id": 7,
+      "name": "ColumnarToRow",
+      "metrics": {
+       "number of output rows": "400,000",
+       "number of input batches": "104"
+      },
+      "desc": "ColumnarToRow"
+     },
+     {
+      "id": 6,
+      "name": "Project",
+      "metrics": {},
+      "desc": "Project"
+     },
+     {
+      "id": 5,
+      "name": "HashAggregate",
+      "metrics": {
+       "time in aggregation build": "total (min, med, max (stageId: taskId))\n303 ms (63 ms, 83 ms, 86 ms (stage 36.0: task 72))",
+       "number of output rows": "4"
+      },
+      "desc": "HashAggregate(keys=[], functions=[partial_count(1)])"
+     },
+     {
+      "id": 4,
+      "name": "WholeStageCodegen (1)",
+      "metrics": {
+       "duration": "total (min, med, max (stageId: taskId))\n304 ms (63 ms, 83 ms, 87 ms (stage 36.0: task 72))"
+      },
+      "desc": "WholeStageCodegen (1)"
+     },
+     {
+      "id": 3,
+      "name": "Exchange",
+      "metrics": {
+       "shuffle records written": "4",
+       "remote merged reqs duration": "0 ms",
+       "remote merged blocks fetched": "0",
+       "records read": "4",
+       "local bytes read": "236.0 B",
+       "merged fetch fallback count": "0",
+       "local blocks read": "4",
+       "remote merged chunks fetched": "0",
+       "remote blocks read": "0",
+       "data size": "total (min, med, max (stageId: taskId))\n64.0 B (16.0 B, 16.0 B, 16.0 B (stage 36.0: task 71))",
+       "local merged bytes read": "0.0 B",
+       "local merged chunks fetched": "0",
+       "shuffle write time": "total (min, med, max (stageId: taskId))\n1 ms (0 ms, 0 ms, 0 ms (stage 36.0: task 72))",
+       "remote merged bytes read": "0.0 B",
+       "local merged blocks fetched": "0",
+       "corrupt merged block chunks": "0",
+       "fetch wait time": "0 ms",
+       "remote bytes read": "0.0 B",
+       "number of partitions": "1",
+       "remote reqs duration": "0 ms",
+       "remote bytes read to disk": "0.0 B",
+       "shuffle bytes written": "total (min, med, max (stageId: taskId))\n236.0 B (59.0 B, 59.0 B, 59.0 B (stage 36.0: task 71))"
+      },
+      "desc": "Exchange SinglePartition, ENSURE_REQUIREMENTS, [plan_id=1971]"
+     },
+     {
+      "id": 2,
+      "name": "HashAggregate",
+      "metrics": {
+       "time in aggregation build": "0 ms",
+       "number of output rows": "1"
+      },
+      "desc": "HashAggregate(keys=[], functions=[count(1)])"
+     },
+     {
+      "id": 1,
+      "name": "WholeStageCodegen (2)",
+      "metrics": {
+       "duration": "0 ms"
+      },
+      "desc": "WholeStageCodegen (2)"
+     },
+     {
+      "id": 0,
+      "name": "AdaptiveSparkPlan",
+      "metrics": {},
+      "desc": "AdaptiveSparkPlan isFinalPlan=true"
+     }
+    ],
+    "edges": [
+     [
+      2,
+      0
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      5
+     ],
+     [
+      7,
+      6
+     ],
+     [
+      8,
+      7
+     ]
+    ],
+    "plan": "== Physical Plan ==\nAdaptiveSparkPlan (13)\n+- == Final Plan ==\n   ResultQueryStage (8), Statistics(sizeInBytes=8.0 EiB)\n   +- * HashAggregate (7)\n      +- ShuffleQueryStage (6), Statistics(sizeInBytes=64.0 B, rowCount=4)\n         +- Exchange (5)\n            +- * HashAggregate (4)\n               +- * Project (3)\n                  +- * ColumnarToRow (2)\n                     +- Scan parquet  (1)\n+- == Initial Plan ==\n   HashAggregate (12)\n   +- Exchange (11)\n      +- HashAggregate (10)\n         +- Project (9)\n            +- Scan parquet  (1)\n\n\n(1) Scan parquet \nOutput [1]: [year#469]\nBatched: true\nLocation: InMemoryFileIndex [file:/home/claude/science-in-cinema/out/demo-data/receipts_by_year]\nPartitionFilters: [isnotnull(year#469), (year#469 = 2025)]\nReadSchema: struct<>\n\n(2) ColumnarToRow [codegen id : 1]\nInput [1]: [year#469]\n\n(3) Project [codegen id : 1]\nOutput: []\nInput [1]: [year#469]\n\n(4) HashAggregate [codegen id : 1]\nInput: []\nKeys: []\nFunctions [1]: [partial_count(1)]\nAggregate Attributes [1]: [count#480L]\nResults [1]: [count#481L]\n\n(5) Exchange\nInput [1]: [count#481L]\nArguments: SinglePartition, ENSURE_REQUIREMENTS, [plan_id=1971]\n\n(6) ShuffleQueryStage\nOutput [1]: [count#481L]\nArguments: 0\n\n(7) HashAggregate [codegen id : 2]\nInput [1]: [count#481L]\nKeys: []\nFunctions [1]: [count(1)]\nAggregate Attributes [1]: [count(1)#479L]\nResults [1]: [count(1)#479L AS count#472L]\n\n(8) ResultQueryStage\nOutput [1]: [count#472L]\nArguments: 1\n\n(9) Project\nOutput: []\nInput [1]: [year#469]\n\n(10) HashAggregate\nInput: []\nKeys: []\nFunctions [1]: [partial_count(1)]\nAggregate Attributes [1]: [count#480L]\nResults [1]: [count#481L]\n\n(11) Exchange\nInput [1]: [count#481L]\nArguments: SinglePartition, ENSURE_REQUIREMENTS, [plan_id=1955]\n\n(12) HashAggregate\nInput [1]: [count#481L]\nKeys: []\nFunctions [1]: [count(1)]\nAggregate Attributes [1]: [count(1)#479L]\nResults [1]: [count(1)#479L AS count#472L]\n\n(13) AdaptiveSparkPlan\nOutput [1]: [count#472L]\nArguments: isFinalPlan=true\n\n"
+   },
+   {
+    "id": 52,
+    "description": "parquet at DirectMethodHandleAccessor.java:103",
+    "durationMs": 855,
+    "duration": "0.9 s",
+    "jobs": [
+     31
+    ],
+    "nodes": [
+     {
+      "id": 5,
+      "name": "Scan parquet",
+      "metrics": {
+       "number of files read": "8",
+       "scan time": "total (min, med, max (stageId: taskId))\n496 ms (92 ms, 140 ms, 165 ms (stage 39.0: task 79))",
+       "dynamic partition pruning time": "0 ms",
+       "metadata time": "0 ms",
+       "size of files read": "30.3 MiB",
+       "number of output rows": "400,000",
+       "number of partitions read": "1"
+      },
+      "desc": "FileScan parquet [id#465L,store#466,amount#467,note#468,year#469] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/science-in-cinema/out/demo-data/receipts_by_year], PartitionFilters: [isnotnull(year#469), (year#469 = 2025)], PushedFilters: [], ReadSchema: struct<id:bigint,store:string,amount:decimal(8,2),note:string>"
+     },
+     {
+      "id": 4,
+      "name": "ColumnarToRow",
+      "metrics": {
+       "number of output rows": "400,000",
+       "number of input batches": "104"
+      },
+      "desc": "ColumnarToRow"
+     },
+     {
+      "id": 3,
+      "name": "Project",
+      "metrics": {},
+      "desc": "Project [id#465L, store#466, amount#467, note#468, year#469, regexp_extract(note#468, ref:(\\w{12}), 1) AS ref#471]"
+     },
+     {
+      "id": 2,
+      "name": "WholeStageCodegen (1)",
+      "metrics": {
+       "duration": "total (min, med, max (stageId: taskId))\n2.5 s (600 ms, 651 ms, 665 ms (stage 39.0: task 78))"
+      },
+      "desc": "WholeStageCodegen (1)"
+     },
+     {
+      "id": 1,
+      "name": "WriteFiles",
+      "metrics": {},
+      "desc": "WriteFiles"
+     },
+     {
+      "id": 0,
+      "name": "Execute InsertIntoHadoopFsRelationCommand",
+      "metrics": {
+       "task commit time": "total (min, med, max (stageId: taskId))\n32 ms (5 ms, 7 ms, 13 ms (stage 39.0: task 77))",
+       "number of written files": "4",
+       "job commit time": "19 ms",
+       "number of output rows": "400,000",
+       "number of dynamic part": "0",
+       "written output": "35.2 MiB"
+      },
+      "desc": "Execute InsertIntoHadoopFsRelationCommand file:/home/claude/science-in-cinema/out/demo-data/receipts_2025, false, Parquet, [path=/home/claude/science-in-cinema/out/demo-data/receipts_2025], ErrorIfExists, [id, store, amount, note, year, ref]"
+     }
+    ],
+    "edges": [
+     [
+      1,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      4
+     ]
+    ],
+    "plan": "== Physical Plan ==\nExecute InsertIntoHadoopFsRelationCommand (5)\n+- WriteFiles (4)\n   +- * Project (3)\n      +- * ColumnarToRow (2)\n         +- Scan parquet  (1)\n\n\n(1) Scan parquet \nOutput [5]: [id#465L, store#466, amount#467, note#468, year#469]\nBatched: true\nLocation: InMemoryFileIndex [file:/home/claude/science-in-cinema/out/demo-data/receipts_by_year]\nPartitionFilters: [isnotnull(year#469), (year#469 = 2025)]\nReadSchema: struct<id:bigint,store:string,amount:decimal(8,2),note:string>\n\n(2) ColumnarToRow [codegen id : 1]\nInput [5]: [id#465L, store#466, amount#467, note#468, year#469]\n\n(3) Project [codegen id : 1]\nOutput [6]: [id#465L, store#466, amount#467, note#468, year#469, regexp_extract(note#468, ref:(\\w{12}), 1) AS ref#471]\nInput [5]: [id#465L, store#466, amount#467, note#468, year#469]\n\n(4) WriteFiles\nInput [6]: [id#465L, store#466, amount#467, note#468, year#469, ref#471]\n\n(5) Execute InsertIntoHadoopFsRelationCommand\nInput: []\nArguments: file:/home/claude/science-in-cinema/out/demo-data/receipts_2025, false, Parquet, [path=/home/claude/science-in-cinema/out/demo-data/receipts_2025], ErrorIfExists, [id, store, amount, note, year, ref]\n\n"
+   }
+  ],
+  "tries": [
+   {
+    "count": 177,
+    "write": 1052
+   },
+   {
+    "count": 249,
+    "write": 855
+   }
+  ],
+  "executors": [
+   {
+    "id": "0",
+    "hostPort": "192.0.2.2:38213",
+    "cores": 2
+   },
+   {
+    "id": "1",
+    "hostPort": "192.0.2.2:41095",
+    "cores": 2
+   },
+   {
+    "id": "driver",
+    "hostPort": "192.0.2.2:40263",
+    "cores": 0
+   }
+  ],
+  "master": "spark://127.0.0.1:7077",
+  "defaultParallelism": 4
+ },
+ "sessionAqeOff": {
+  "cells": [
+   {
+    "code": "receipts = spark.read.parquet(\"receipts\")",
+    "seconds": 0.078
+   },
+   {
+    "code": "y2025 = receipts.filter(col(\"year\") == 2025)",
+    "seconds": 0.009
+   },
+   {
+    "code": "clean = y2025.withColumn(\n    \"ref\", regexp_extract(\n        \"note\", r\"ref:(\\w{12})\", 1))",
+    "seconds": 0.007
+   },
+   {
+    "code": "clean.count()",
+    "seconds": 0.18,
+    "value": 400000
+   }
+  ],
+  "jobs": [
+   {
+    "id": 32,
+    "description": "parquet at DirectMethodHandleAccessor.java:103",
+    "stageIds": [
+     40
+    ],
+    "durationMs": 36,
+    "duration": "36 ms",
+    "stages": 1,
+    "stagesSkipped": 0,
+    "tasks": 1,
+    "tasksSkipped": 0
+   },
+   {
+    "id": 33,
+    "description": "count at DirectMethodHandleAccessor.java:103",
+    "stageIds": [
+     41,
+     42
+    ],
+    "durationMs": 142,
+    "duration": "0.1 s",
+    "stages": 2,
+    "stagesSkipped": 0,
+    "tasks": 5,
+    "tasksSkipped": 0
+   }
+  ],
+  "stages": [
+   {
+    "id": 40,
+    "attempt": 0,
+    "status": "COMPLETE",
+    "description": "parquet at DirectMethodHandleAccessor.java:103",
+    "tasks": 1,
+    "complete": 1,
+    "durationMs": 35,
+    "duration": "35 ms",
+    "inputBytes": 0,
+    "inputRecords": 0,
+    "outputBytes": 0,
+    "outputRecords": 0,
+    "shuffleReadBytes": 0,
+    "shuffleReadRecords": 0,
+    "shuffleWriteBytes": 0,
+    "shuffleWriteRecords": 0
+   },
+   {
+    "id": 41,
+    "attempt": 0,
+    "status": "COMPLETE",
+    "description": "count at DirectMethodHandleAccessor.java:103",
+    "tasks": 4,
+    "complete": 4,
+    "durationMs": 106,
+    "duration": "0.1 s",
+    "inputBytes": 45748,
+    "inputRecords": 400000,
+    "outputBytes": 0,
+    "outputRecords": 0,
+    "shuffleReadBytes": 0,
+    "shuffleReadRecords": 0,
+    "shuffleWriteBytes": 236,
+    "shuffleWriteRecords": 4
+   },
+   {
+    "id": 42,
+    "attempt": 0,
+    "status": "COMPLETE",
+    "description": "count at DirectMethodHandleAccessor.java:103",
+    "tasks": 1,
+    "complete": 1,
+    "durationMs": 34,
+    "duration": "34 ms",
+    "inputBytes": 0,
+    "inputRecords": 0,
+    "outputBytes": 0,
+    "outputRecords": 0,
+    "shuffleReadBytes": 236,
+    "shuffleReadRecords": 4,
+    "shuffleWriteBytes": 0,
+    "shuffleWriteRecords": 0
+   }
+  ],
+  "tasks": {
+   "40": [
+    {
+     "task": 80,
+     "index": 0,
+     "executor": "1",
+     "launch": "2026-12-17T14:18:06.138GMT",
+     "ms": 26
+    }
+   ],
+   "41": [
+    {
+     "task": 81,
+     "index": 0,
+     "executor": "1",
+     "launch": "2026-12-17T14:18:10.822GMT",
+     "ms": 96
+    },
+    {
+     "task": 82,
+     "index": 1,
+     "executor": "0",
+     "launch": "2026-12-17T14:18:10.822GMT",
+     "ms": 102
+    },
+    {
+     "task": 83,
+     "index": 2,
+     "executor": "1",
+     "launch": "2026-12-17T14:18:10.822GMT",
+     "ms": 96
+    },
+    {
+     "task": 84,
+     "index": 3,
+     "executor": "0",
+     "launch": "2026-12-17T14:18:10.822GMT",
+     "ms": 102
+    }
+   ],
+   "42": [
+    {
+     "task": 85,
+     "index": 0,
+     "executor": "1",
+     "launch": "2026-12-17T14:18:10.930GMT",
+     "ms": 28
+    }
+   ]
+  },
+  "sql": [
+   {
+    "id": 53,
+    "description": "count at DirectMethodHandleAccessor.java:103",
+    "durationMs": 172,
+    "duration": "0.2 s",
+    "jobs": [
+     33
+    ],
+    "nodes": [
+     {
+      "id": 7,
+      "name": "Scan parquet",
+      "metrics": {
+       "number of files read": "8",
+       "scan time": "total (min, med, max (stageId: taskId))\n181 ms (38 ms, 49 ms, 49 ms (stage 41.0: task 83))",
+       "dynamic partition pruning time": "0 ms",
+       "metadata time": "0 ms",
+       "size of files read": "30.3 MiB",
+       "number of output rows": "400,000",
+       "number of partitions read": "1"
+      },
+      "desc": "FileScan parquet [year#486] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/science-in-cinema/out/demo-data/receipts_by_year], PartitionFilters: [isnotnull(year#486), (year#486 = 2025)], PushedFilters: [], ReadSchema: struct<>"
+     },
+     {
+      "id": 6,
+      "name": "ColumnarToRow",
+      "metrics": {
+       "number of output rows": "400,000",
+       "number of input batches": "104"
+      },
+      "desc": "ColumnarToRow"
+     },
+     {
+      "id": 5,
+      "name": "Project",
+      "metrics": {},
+      "desc": "Project"
+     },
+     {
+      "id": 4,
+      "name": "HashAggregate",
+      "metrics": {
+       "time in aggregation build": "total (min, med, max (stageId: taskId))\n194 ms (45 ms, 50 ms, 50 ms (stage 41.0: task 81))",
+       "number of output rows": "4"
+      },
+      "desc": "HashAggregate(keys=[], functions=[partial_count(1)])"
+     },
+     {
+      "id": 3,
+      "name": "WholeStageCodegen (1)",
+      "metrics": {
+       "duration": "total (min, med, max (stageId: taskId))\n196 ms (46 ms, 50 ms, 50 ms (stage 41.0: task 83))"
+      },
+      "desc": "WholeStageCodegen (1)"
+     },
+     {
+      "id": 2,
+      "name": "Exchange",
+      "metrics": {
+       "shuffle records written": "4",
+       "remote merged reqs duration": "0 ms",
+       "remote merged blocks fetched": "0",
+       "records read": "4",
+       "local bytes read": "236.0 B",
+       "merged fetch fallback count": "0",
+       "local blocks read": "4",
+       "remote merged chunks fetched": "0",
+       "remote blocks read": "0",
+       "data size": "total (min, med, max (stageId: taskId))\n64.0 B (16.0 B, 16.0 B, 16.0 B (stage 41.0: task 83))",
+       "local merged bytes read": "0.0 B",
+       "local merged chunks fetched": "0",
+       "shuffle write time": "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 41.0: task 82))",
+       "remote merged bytes read": "0.0 B",
+       "local merged blocks fetched": "0",
+       "corrupt merged block chunks": "0",
+       "fetch wait time": "0 ms",
+       "remote bytes read": "0.0 B",
+       "number of partitions": "1",
+       "remote reqs duration": "0 ms",
+       "remote bytes read to disk": "0.0 B",
+       "shuffle bytes written": "total (min, med, max (stageId: taskId))\n236.0 B (59.0 B, 59.0 B, 59.0 B (stage 41.0: task 83))"
+      },
+      "desc": "Exchange SinglePartition, ENSURE_REQUIREMENTS, [plan_id=2033]"
+     },
+     {
+      "id": 1,
+      "name": "HashAggregate",
+      "metrics": {
+       "time in aggregation build": "0 ms",
+       "number of output rows": "1"
+      },
+      "desc": "HashAggregate(keys=[], functions=[count(1)])"
+     },
+     {
+      "id": 0,
+      "name": "WholeStageCodegen (2)",
+      "metrics": {
+       "duration": "0 ms"
+      },
+      "desc": "WholeStageCodegen (2)"
+     }
+    ],
+    "edges": [
+     [
+      2,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      5,
+      4
+     ],
+     [
+      6,
+      5
+     ],
+     [
+      7,
+      6
+     ]
+    ],
+    "plan": "== Physical Plan ==\n* HashAggregate (6)\n+- Exchange (5)\n   +- * HashAggregate (4)\n      +- * Project (3)\n         +- * ColumnarToRow (2)\n            +- Scan parquet  (1)\n\n\n(1) Scan parquet \nOutput [1]: [year#486]\nBatched: true\nLocation: InMemoryFileIndex [file:/home/claude/science-in-cinema/out/demo-data/receipts_by_year]\nPartitionFilters: [isnotnull(year#486), (year#486 = 2025)]\nReadSchema: struct<>\n\n(2) ColumnarToRow [codegen id : 1]\nInput [1]: [year#486]\n\n(3) Project [codegen id : 1]\nOutput: []\nInput [1]: [year#486]\n\n(4) HashAggregate [codegen id : 1]\nInput: []\nKeys: []\nFunctions [1]: [partial_count(1)]\nAggregate Attributes [1]: [count#497L]\nResults [1]: [count#498L]\n\n(5) Exchange\nInput [1]: [count#498L]\nArguments: SinglePartition, ENSURE_REQUIREMENTS, [plan_id=2033]\n\n(6) HashAggregate [codegen id : 2]\nInput [1]: [count#498L]\nKeys: []\nFunctions [1]: [count(1)]\nAggregate Attributes [1]: [count(1)#496L]\nResults [1]: [count(1)#496L AS count#489L]\n\n"
+   }
+  ]
+ },
+ "sessionUdf": {
+  "cells": [
+   {
+    "code": "receipts = spark.read.parquet(\"receipts\")",
+    "seconds": 0.082
+   },
+   {
+    "code": "y2025 = receipts.filter(col(\"year\") == 2025)",
+    "seconds": 0.008
+   },
+   {
+    "code": "@udf(\"string\")\ndef ref(note):\n    m = re.search(r\"ref:(\\w{12})\", note)\n    return m.group(1) if m else \"\"\n\nclean = y2025.withColumn(\"ref\", ref(\"note\"))",
+    "seconds": 0.018
+   },
+   {
+    "code": "clean.write.parquet(\"receipts_2025\")",
+    "seconds": 1.316
+   }
+  ],
+  "jobs": [
+   {
+    "id": 50,
+    "description": "parquet at DirectMethodHandleAccessor.java:103",
+    "stageIds": [
+     59
+    ],
+    "durationMs": 41,
+    "duration": "41 ms",
+    "stages": 1,
+    "stagesSkipped": 0,
+    "tasks": 1,
+    "tasksSkipped": 0
+   },
+   {
+    "id": 51,
+    "description": "parquet at DirectMethodHandleAccessor.java:103",
+    "stageIds": [
+     60
+    ],
+    "durationMs": 1242,
+    "duration": "1 s",
+    "stages": 1,
+    "stagesSkipped": 0,
+    "tasks": 4,
+    "tasksSkipped": 0
+   }
+  ],
+  "stages": [
+   {
+    "id": 59,
+    "attempt": 0,
+    "status": "COMPLETE",
+    "description": "parquet at DirectMethodHandleAccessor.java:103",
+    "tasks": 1,
+    "complete": 1,
+    "durationMs": 40,
+    "duration": "40 ms",
+    "inputBytes": 0,
+    "inputRecords": 0,
+    "outputBytes": 0,
+    "outputRecords": 0,
+    "shuffleReadBytes": 0,
+    "shuffleReadRecords": 0,
+    "shuffleWriteBytes": 0,
+    "shuffleWriteRecords": 0
+   },
+   {
+    "id": 60,
+    "attempt": 0,
+    "status": "COMPLETE",
+    "description": "parquet at DirectMethodHandleAccessor.java:103",
+    "tasks": 4,
+    "complete": 4,
+    "durationMs": 1239,
+    "duration": "1 s",
+    "inputBytes": 45748,
+    "inputRecords": 400000,
+    "outputBytes": 36876011,
+    "outputRecords": 400000,
+    "shuffleReadBytes": 0,
+    "shuffleReadRecords": 0,
+    "shuffleWriteBytes": 0,
+    "shuffleWriteRecords": 0
+   }
+  ],
+  "tasks": {
+   "59": [
+    {
+     "task": 126,
+     "index": 0,
+     "executor": "1",
+     "launch": "2026-12-17T14:19:14.020GMT",
+     "ms": 29
+    }
+   ],
+   "60": [
+    {
+     "task": 127,
+     "index": 0,
+     "executor": "0",
+     "launch": "2026-12-17T14:19:18.773GMT",
+     "ms": 1198
+    },
+    {
+     "task": 128,
+     "index": 1,
+     "executor": "1",
+     "launch": "2026-12-17T14:19:18.773GMT",
+     "ms": 1179
+    },
+    {
+     "task": 129,
+     "index": 2,
+     "executor": "0",
+     "launch": "2026-12-17T14:19:18.774GMT",
+     "ms": 1197
+    },
+    {
+     "task": 130,
+     "index": 3,
+     "executor": "1",
+     "launch": "2026-12-17T14:19:18.774GMT",
+     "ms": 1220
+    }
+   ]
+  },
+  "sql": [
+   {
+    "id": 62,
+    "description": "parquet at DirectMethodHandleAccessor.java:103",
+    "durationMs": 1310,
+    "duration": "1 s",
+    "jobs": [
+     51
+    ],
+    "nodes": [
+     {
+      "id": 5,
+      "name": "Scan parquet",
+      "metrics": {
+       "number of files read": "8",
+       "scan time": "total (min, med, max (stageId: taskId))\n724 ms (143 ms, 207 ms, 228 ms (stage 60.0: task 130))",
+       "dynamic partition pruning time": "0 ms",
+       "metadata time": "0 ms",
+       "size of files read": "30.3 MiB",
+       "number of output rows": "400,000",
+       "number of partitions read": "1"
+      },
+      "desc": "FileScan parquet [id#563L,store#564,amount#565,note#566,year#567] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/science-in-cinema/out/demo-data/receipts_by_year], PartitionFilters: [isnotnull(year#567), (year#567 = 2025)], PushedFilters: [], ReadSchema: struct<id:bigint,store:string,amount:decimal(8,2),note:string>"
+     },
+     {
+      "id": 4,
+      "name": "ArrowEvalPython",
+      "metrics": {
+       "time to run Python workers": "total (min, med, max (stageId: taskId))\n1.9 s (403 ms, 484 ms, 524 ms (stage 60.0: task 128))",
+       "data returned from Python workers": "total (min, med, max (stageId: taskId))\n6.1 MiB (1562.5 KiB, 1566.7 KiB, 1574.3 KiB (stage 60.0: task 127))",
+       "time to execute Python code": "total (min, med, max (stageId: taskId))\n1.7 s (373 ms, 435 ms, 489 ms (stage 60.0: task 128))",
+       "time to start Python workers": "0 ms",
+       "time to initialize Python workers": "total (min, med, max (stageId: taskId))\n27.9 s (6.9 s, 7.1 s, 7.1 s (stage 60.0: task 127))",
+       "data sent to Python workers": "total (min, med, max (stageId: taskId))\n32.8 MiB (8.2 MiB, 8.2 MiB, 8.2 MiB (stage 60.0: task 127))",
+       "number of output rows": "400,000"
+      },
+      "desc": "ArrowEvalPython [ref(note#566)#569], [pythonUDF0#571], 101"
+     },
+     {
+      "id": 3,
+      "name": "Project",
+      "metrics": {},
+      "desc": "Project [id#563L, store#564, amount#565, note#566, year#567, pythonUDF0#571 AS ref#570]"
+     },
+     {
+      "id": 2,
+      "name": "WholeStageCodegen (1)",
+      "metrics": {
+       "duration": "total (min, med, max (stageId: taskId))\n3.9 s (908 ms, 985 ms, 1.0 s (stage 60.0: task 130))"
+      },
+      "desc": "WholeStageCodegen (1)"
+     },
+     {
+      "id": 1,
+      "name": "WriteFiles",
+      "metrics": {},
+      "desc": "WriteFiles"
+     },
+     {
+      "id": 0,
+      "name": "Execute InsertIntoHadoopFsRelationCommand",
+      "metrics": {
+       "task commit time": "total (min, med, max (stageId: taskId))\n40 ms (2 ms, 12 ms, 19 ms (stage 60.0: task 128))",
+       "number of written files": "4",
+       "job commit time": "16 ms",
+       "number of output rows": "400,000",
+       "number of dynamic part": "0",
+       "written output": "35.2 MiB"
+      },
+      "desc": "Execute InsertIntoHadoopFsRelationCommand file:/home/claude/science-in-cinema/out/demo-data/receipts_2025, false, Parquet, [path=/home/claude/science-in-cinema/out/demo-data/receipts_2025], ErrorIfExists, [id, store, amount, note, year, ref]"
+     }
+    ],
+    "edges": [
+     [
+      1,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      4
+     ]
+    ],
+    "plan": "== Physical Plan ==\nExecute InsertIntoHadoopFsRelationCommand (5)\n+- WriteFiles (4)\n   +- * Project (3)\n      +- ArrowEvalPython (2)\n         +- Scan parquet  (1)\n\n\n(1) Scan parquet \nOutput [5]: [id#563L, store#564, amount#565, note#566, year#567]\nBatched: true\nLocation: InMemoryFileIndex [file:/home/claude/science-in-cinema/out/demo-data/receipts_by_year]\nPartitionFilters: [isnotnull(year#567), (year#567 = 2025)]\nReadSchema: struct<id:bigint,store:string,amount:decimal(8,2),note:string>\n\n(2) ArrowEvalPython\nInput [5]: [id#563L, store#564, amount#565, note#566, year#567]\nArguments: [ref(note#566)#569], [pythonUDF0#571], 101\n\n(3) Project [codegen id : 1]\nOutput [6]: [id#563L, store#564, amount#565, note#566, year#567, pythonUDF0#571 AS ref#570]\nInput [6]: [id#563L, store#564, amount#565, note#566, year#567, pythonUDF0#571]\n\n(4) WriteFiles\nInput [6]: [id#563L, store#564, amount#565, note#566, year#567, ref#570]\n\n(5) Execute InsertIntoHadoopFsRelationCommand\nInput: []\nArguments: file:/home/claude/science-in-cinema/out/demo-data/receipts_2025, false, Parquet, [path=/home/claude/science-in-cinema/out/demo-data/receipts_2025], ErrorIfExists, [id, store, amount, note, year, ref]\n\n"
+   }
+  ],
+  "warmTimes": {
+   "native": [
+    0.872,
+    0.924,
+    0.806,
+    0.767
+   ],
+   "udf": [
+    3.944,
+    1.296,
+    1.444,
+    1.329
+   ]
+  },
+  "median": {
+   "native": 0.831,
+   "udf": 1.3225
+  },
+  "ratio": 1.59
+ },
+ "sessionNative": {
+  "cells": [
+   {
+    "code": "receipts = spark.read.parquet(\"receipts\")",
+    "seconds": 0.089
+   },
+   {
+    "code": "y2025 = receipts.filter(col(\"year\") == 2025)",
+    "seconds": 0.011
+   },
+   {
+    "code": "clean = y2025.withColumn(\n    \"ref\", regexp_extract(\n        \"note\", r\"ref:(\\w{12})\", 1))",
+    "seconds": 0.01
+   },
+   {
+    "code": "clean.write.parquet(\"receipts_2025\")",
+    "seconds": 0.856
+   }
+  ],
+  "jobs": [
+   {
+    "id": 52,
+    "description": "parquet at DirectMethodHandleAccessor.java:103",
+    "stageIds": [
+     61
+    ],
+    "durationMs": 38,
+    "duration": "38 ms",
+    "stages": 1,
+    "stagesSkipped": 0,
+    "tasks": 1,
+    "tasksSkipped": 0
+   },
+   {
+    "id": 53,
+    "description": "parquet at DirectMethodHandleAccessor.java:103",
+    "stageIds": [
+     62
+    ],
+    "durationMs": 797,
+    "duration": "0.8 s",
+    "stages": 1,
+    "stagesSkipped": 0,
+    "tasks": 4,
+    "tasksSkipped": 0
+   }
+  ],
+  "stages": [
+   {
+    "id": 61,
+    "attempt": 0,
+    "status": "COMPLETE",
+    "description": "parquet at DirectMethodHandleAccessor.java:103",
+    "tasks": 1,
+    "complete": 1,
+    "durationMs": 38,
+    "duration": "38 ms",
+    "inputBytes": 0,
+    "inputRecords": 0,
+    "outputBytes": 0,
+    "outputRecords": 0,
+    "shuffleReadBytes": 0,
+    "shuffleReadRecords": 0,
+    "shuffleWriteBytes": 0,
+    "shuffleWriteRecords": 0
+   },
+   {
+    "id": 62,
+    "attempt": 0,
+    "status": "COMPLETE",
+    "description": "parquet at DirectMethodHandleAccessor.java:103",
+    "tasks": 4,
+    "complete": 4,
+    "durationMs": 797,
+    "duration": "0.8 s",
+    "inputBytes": 45748,
+    "inputRecords": 400000,
+    "outputBytes": 36876011,
+    "outputRecords": 400000,
+    "shuffleReadBytes": 0,
+    "shuffleReadRecords": 0,
+    "shuffleWriteBytes": 0,
+    "shuffleWriteRecords": 0
+   }
+  ],
+  "tasks": {
+   "61": [
+    {
+     "task": 131,
+     "index": 0,
+     "executor": "0",
+     "launch": "2026-12-17T14:19:21.613GMT",
+     "ms": 28
+    }
+   ],
+   "62": [
+    {
+     "task": 132,
+     "index": 0,
+     "executor": "1",
+     "launch": "2026-12-17T14:19:26.342GMT",
+     "ms": 779
+    },
+    {
+     "task": 133,
+     "index": 1,
+     "executor": "0",
+     "launch": "2026-12-17T14:19:26.342GMT",
+     "ms": 766
+    },
+    {
+     "task": 134,
+     "index": 2,
+     "executor": "1",
+     "launch": "2026-12-17T14:19:26.343GMT",
+     "ms": 719
+    },
+    {
+     "task": 135,
+     "index": 3,
+     "executor": "0",
+     "launch": "2026-12-17T14:19:26.343GMT",
+     "ms": 656
+    }
+   ]
+  },
+  "sql": [
+   {
+    "id": 63,
+    "description": "parquet at DirectMethodHandleAccessor.java:103",
+    "durationMs": 849,
+    "duration": "0.8 s",
+    "jobs": [
+     53
+    ],
+    "nodes": [
+     {
+      "id": 5,
+      "name": "Scan parquet",
+      "metrics": {
+       "number of files read": "8",
+       "scan time": "total (min, med, max (stageId: taskId))\n519 ms (104 ms, 144 ms, 158 ms (stage 62.0: task 134))",
+       "dynamic partition pruning time": "0 ms",
+       "metadata time": "0 ms",
+       "size of files read": "30.3 MiB",
+       "number of output rows": "400,000",
+       "number of partitions read": "1"
+      },
+      "desc": "FileScan parquet [id#572L,store#573,amount#574,note#575,year#576] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/science-in-cinema/out/demo-data/receipts_by_year], PartitionFilters: [isnotnull(year#576), (year#576 = 2025)], PushedFilters: [], ReadSchema: struct<id:bigint,store:string,amount:decimal(8,2),note:string>"
+     },
+     {
+      "id": 4,
+      "name": "ColumnarToRow",
+      "metrics": {
+       "number of output rows": "400,000",
+       "number of input batches": "104"
+      },
+      "desc": "ColumnarToRow"
+     },
+     {
+      "id": 3,
+      "name": "Project",
+      "metrics": {},
+      "desc": "Project [id#572L, store#573, amount#574, note#575, year#576, regexp_extract(note#575, ref:(\\w{12}), 1) AS ref#578]"
+     },
+     {
+      "id": 2,
+      "name": "WholeStageCodegen (1)",
+      "metrics": {
+       "duration": "total (min, med, max (stageId: taskId))\n2.5 s (526 ms, 661 ms, 679 ms (stage 62.0: task 132))"
+      },
+      "desc": "WholeStageCodegen (1)"
+     },
+     {
+      "id": 1,
+      "name": "WriteFiles",
+      "metrics": {},
+      "desc": "WriteFiles"
+     },
+     {
+      "id": 0,
+      "name": "Execute InsertIntoHadoopFsRelationCommand",
+      "metrics": {
+       "task commit time": "total (min, med, max (stageId: taskId))\n30 ms (2 ms, 9 ms, 14 ms (stage 62.0: task 135))",
+       "number of written files": "4",
+       "job commit time": "9 ms",
+       "number of output rows": "400,000",
+       "number of dynamic part": "0",
+       "written output": "35.2 MiB"
+      },
+      "desc": "Execute InsertIntoHadoopFsRelationCommand file:/home/claude/science-in-cinema/out/demo-data/receipts_2025, false, Parquet, [path=/home/claude/science-in-cinema/out/demo-data/receipts_2025], ErrorIfExists, [id, store, amount, note, year, ref]"
+     }
+    ],
+    "edges": [
+     [
+      1,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      4
+     ]
+    ],
+    "plan": "== Physical Plan ==\nExecute InsertIntoHadoopFsRelationCommand (5)\n+- WriteFiles (4)\n   +- * Project (3)\n      +- * ColumnarToRow (2)\n         +- Scan parquet  (1)\n\n\n(1) Scan parquet \nOutput [5]: [id#572L, store#573, amount#574, note#575, year#576]\nBatched: true\nLocation: InMemoryFileIndex [file:/home/claude/science-in-cinema/out/demo-data/receipts_by_year]\nPartitionFilters: [isnotnull(year#576), (year#576 = 2025)]\nReadSchema: struct<id:bigint,store:string,amount:decimal(8,2),note:string>\n\n(2) ColumnarToRow [codegen id : 1]\nInput [5]: [id#572L, store#573, amount#574, note#575, year#576]\n\n(3) Project [codegen id : 1]\nOutput [6]: [id#572L, store#573, amount#574, note#575, year#576, regexp_extract(note#575, ref:(\\w{12}), 1) AS ref#578]\nInput [5]: [id#572L, store#573, amount#574, note#575, year#576]\n\n(4) WriteFiles\nInput [6]: [id#572L, store#573, amount#574, note#575, year#576, ref#578]\n\n(5) Execute InsertIntoHadoopFsRelationCommand\nInput: []\nArguments: file:/home/claude/science-in-cinema/out/demo-data/receipts_2025, false, Parquet, [path=/home/claude/science-in-cinema/out/demo-data/receipts_2025], ErrorIfExists, [id, store, amount, note, year, ref]\n\n"
+   }
+  ]
+ }
+}
