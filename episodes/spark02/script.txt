@@ -1,0 +1,221 @@
+Episode 1 ended here, on the Jobs tab of the Spark UI, with a puzzle. Our notebook ran one count, and it shows up as two jobs.
+
+<break time="1.2s" />
+
+The first job ran four tasks. The second ran one task, and lists four more as skipped.
+
+<break time="1.2s" />
+
+One action, two jobs. Did Spark count twice?
+
+<break time="1.0s" />
+
+To answer that, we need five words the Spark UI is written in: driver, executor, job, stage and task. And we will see what changes when your own Python joins in.
+
+<break time="1.6s" />
+
+It is natural to read each job as one run. You asked for a count, Spark ran it, and that is a job. Two jobs, two runs.
+
+<break time="0.8s" />
+
+If that were true, the count would have gone back to the files twice. Watch it again.
+
+<break time="0.8s" />
+
+It opens 2025's drawer, once. Four cores each count the rows in one piece, and each piece leaves one small number.
+
+<break time="0.6s" />
+
+That is the first job.
+
+<break time="0.6s" />
+
+The second never touches the files. It brings the four numbers together, and adds them: four hundred thousand.
+
+<break time="1.0s" />
+
+So Spark did not count twice. It counted once, in two parts. Who split it in two, and why?
+
+<break time="1.6s" />
+
+Start with who. When you run a cell, your code goes to one program: the driver.
+
+<break time="0.6s" />
+
+The driver holds the plan. Every plan you saw in Episode 1 lived in the driver.
+
+<break time="0.6s" />
+
+But the driver does not read receipts. It hands out the work.
+
+<break time="0.6s" />
+
+The work is done by executors: programs with cores, which read, count and write.
+
+<break time="0.8s" />
+
+In Episode 1, Spark ran in local mode, where the driver and its executor live in one program, on one machine.
+
+<break time="0.8s" />
+
+On a real cluster, the executors run on other machines, started by a cluster manager: Spark's own, YARN, Kubernetes, or, on Databricks, the platform itself.
+
+<break time="0.8s" />
+
+For this episode, we ran the same notebook with Spark's own manager, on our one machine: two executors, with two cores each. The driver runs no tasks itself.
+
+<break time="1.0s" />
+
+Same notebook, same answers. And the count is still two jobs.
+
+<break time="1.6s" />
+
+Now, what the driver hands out. Take the count's plan: count the rows in each piece, then add the counts together.
+
+<break time="1.0s" />
+
+Each piece is a partition, as in Episode 1. The work for one partition is a task.
+
+<break time="0.6s" />
+
+The driver sends the four tasks to the executors, two to each.
+
+<break time="0.6s" />
+
+Each task counts the rows in its piece: one small number each.
+
+<break time="0.6s" />
+
+Now the four numbers have to meet. Each task writes its number down, and one more task fetches all four, and adds them.
+
+<break time="0.8s" />
+
+That move, from the tasks that made the data to the task that needs it, is a shuffle, as in Episode 0. In Spark's plans, a shuffle is called an exchange.
+
+<break time="1.0s" />
+
+Spark cuts the plan at every shuffle, and each part is a stage. Here, a stage of four tasks, then a stage of one.
+
+<break time="0.6s" />
+
+The tasks in a stage run side by side, and the next stage waits for all of them.
+
+<break time="1.0s" />
+
+That is why the count has two parts.
+
+<break time="1.6s" />
+
+Now, why two jobs?
+
+<break time="0.8s" />
+
+By default, Spark uses adaptive query execution. It runs a plan up to each shuffle, checks what came out, and only then plans the rest, with real sizes instead of guesses.
+
+<break time="0.8s" />
+
+So the count's first stage ran as a job of its own.
+
+<break time="0.6s" />
+
+The driver checked what that stage had written, planned the second stage, and ran it as the second job.
+
+<break time="0.6s" />
+
+That job lists the first stage too, because it needs that stage's numbers. They were already written, so the stage is skipped.
+
+<break time="1.0s" />
+
+Two jobs, one trip to the files.
+
+<break time="1.2s" />
+
+Turn adaptive query execution off, and the same count is one job, with the same two stages.
+
+<break time="0.8s" />
+
+And the write needs no shuffle at all: one job, one stage, four tasks, and four new files.
+
+<break time="1.6s" />
+
+Your cells are Python. Spark's engine is not: the driver and the executors run on the Java virtual machine.
+
+<break time="0.6s" />
+
+So your Python only describes the plan, and every step in it runs in Java, even the regular expression in cell three.
+
+<break time="1.0s" />
+
+Now write that step as your own Python function: a user-defined function, or UDF.
+
+<break time="1.4s" />
+
+Java cannot run it. So each executor starts Python workers beside it.
+
+<break time="0.6s" />
+
+Every note goes out to them, in batches, and every reference comes back.
+
+<break time="0.8s" />
+
+The answers are the same, for every receipt. But the write took about two-thirds longer.
+
+<break time="0.8s" />
+
+That is the price of leaving Java: every note crosses to Python, goes through your function, and its reference crosses back.
+
+<break time="0.6s" />
+
+When one of Spark's built-in functions can do the job, use it.
+
+<break time="1.6s" />
+
+You can check all of this in the Spark UI.
+
+<break time="0.8s" />
+
+Its Executors tab lists the driver, with no cores, and two executors, with two cores each.
+
+<break time="1.2s" />
+
+In the Jobs tab, open the count's second job. Its picture shows two stages, joined at the exchange, and the first is marked skipped.
+
+<break time="1.4s" />
+
+Skipped is good news. It is work that was already done.
+
+<break time="0.8s" />
+
+So when one action shows up as two jobs, do not read it as two runs. Look for the exchange between the stages.
+
+<break time="1.0s" />
+
+Open the first job's stage, and it lists each executor's share: two tasks each, and four records written between them.
+
+<break time="1.2s" />
+
+And the UDF's entry, in the SQL tab, shows its extra step, with how much went out to Python, and how much came back.
+
+<break time="1.6s" />
+
+So what actually happens when Spark executes your code?
+
+<break time="1.0s" />
+
+The driver plans, and cuts the plan into stages at every shuffle.
+
+<break time="0.6s" />
+
+Each stage is a set of tasks, one for each partition, and the executors run them, one at a time on each core.
+
+<break time="0.6s" />
+
+And jobs are how the driver sends the stages out, so one action can be more than one job.
+
+<break time="1.6s" />
+
+The count's first stage ran four tasks, because the year was read in four pieces.
+
+<break time="0.8s" />
+
+Who chose four? And what happens with too few pieces, or far too many? That is the next episode.

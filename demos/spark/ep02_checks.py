@@ -20,6 +20,21 @@ Sections:
     programs. One application: warm-up runs, then the run the film draws (the notebook with its count, AQE on), then the
     count with AQE off, then the notebook with the UDF cell. Saved for each drawn run: its jobs, stages (run and skipped),
     every task with the executor that ran it, its SQL entries with their plans, and the Executors tab.
+At the end it checks every figure that script draft 2 states ("as the script says") and saves the checks in ui.json.
+
+Results on 17 December 2026 (PySpark 4.3.0, Java 21, pyarrow 26), the run saved in public/spark02/ui.json:
+- count() is two jobs with AQE on, locally and on the cluster: one stage of 4 tasks that writes 4 shuffle records (the
+  partial counts), then a job that lists that stage again as skipped and runs 1 task, which reads the 4 records and no
+  files. AQE off: one job of the same two stages (4 and 1 tasks). write(): one job, one stage, 4 tasks, 4 files.
+- Local mode: the Executors tab lists only "driver", with 4 cores. On the cluster: the driver has 0 cores; executors 0 and
+  1 have 2 each, and the count's 4 tasks ran 2 on each.
+- Python UDF (Arrow, the default since Spark 4.2): plan step ArrowEvalPython; the same reference for every receipt; the
+  write 1.36 s against 0.81 s in the drawn run (1.68x; cluster medians 1.63x; local[4] 1.4x with Arrow, 1.6x without);
+  32.8 MiB sent to Python workers, 6.1 MiB returned.
+- The stages' Input bytes are wrong in these runs (44.7 KiB for a 32 MB folder): never show them.
+- groupBy(store): AQE on, tasks [4, 1] in two jobs; off, [4, 200] in one. Only 200 of the 2,000 stores have receipts in
+  any one year (fix common.py before episode 03).
+- New executors are slow at first (count 2.9 s, write 3.5 s on the first run), so the drawn run comes after six warm-ups.
 Rerun after any change here, and take every number in the script from what it prints."""
 import json, os, re, shutil, statistics, subprocess, sys, time
 from datetime import datetime
@@ -130,12 +145,21 @@ def ui_page(cells):
     jobs = sorted([j for j in _get('jobs') if j['jobId'] in job_ids], key=lambda j: j['jobId'])
     stage_ids = {i for j in jobs for i in j['stageIds']}
     stages = sorted([x for x in _get('stages') if x['stageId'] in stage_ids], key=lambda x: x['stageId'])
-    tasks = {}
+    tasks, by_executor = {}, {}
     for x in stages:
         if x['status'] != 'COMPLETE': continue
         tl = _get(f'stages/{x["stageId"]}/{x["attemptId"]}/taskList?length=1000')
         tasks[str(x['stageId'])] = [{'task': t['taskId'], 'index': t['index'], 'executor': t['executorId'],
                                      'launch': t['launchTime'], 'ms': t.get('duration')} for t in sorted(tl, key=lambda t: t['index'])]
+        # The stage page's "Aggregated Metrics by Executor" table (added 17 December 2026, for scene Proof).
+        det = _get(f'stages/{x["stageId"]}/{x["attemptId"]}')
+        by_executor[str(x['stageId'])] = {
+            k: {'taskTimeMs': v.get('taskTime'), 'tasks': v.get('succeededTasks', 0) + v.get('failedTasks', 0) + v.get('killedTasks', 0),
+                'succeeded': v.get('succeededTasks'), 'failed': v.get('failedTasks'), 'killed': v.get('killedTasks'),
+                'outputBytes': v.get('outputBytes'), 'outputRecords': v.get('outputRecords'),
+                'shuffleReadBytes': v.get('shuffleRead'), 'shuffleReadRecords': v.get('shuffleReadRecords'),
+                'shuffleWriteBytes': v.get('shuffleWrite'), 'shuffleWriteRecords': v.get('shuffleWriteRecords')}
+            for k, v in sorted(det.get('executorSummary', {}).items())}
     sql = sorted([q for q in _get('sql?length=10000&details=true&planDescription=true') if q['id'] in sql_ids], key=lambda q: q['id'])
     return {
         'cells': [{'code': c['code'], 'seconds': c['seconds'], **({'value': c['value']} if c['value'] is not None else {})} for c in cells],
@@ -153,7 +177,7 @@ def ui_page(cells):
                     'shuffleReadBytes': x.get('shuffleReadBytes', 0), 'shuffleReadRecords': x.get('shuffleReadRecords', 0),
                     'shuffleWriteBytes': x.get('shuffleWriteBytes', 0), 'shuffleWriteRecords': x.get('shuffleWriteRecords', 0)}
                    for x in stages],
-        'tasks': tasks,
+        'tasks': tasks, 'byExecutor': by_executor,
         'sql': [{'id': q['id'], 'description': q['description'], 'durationMs': q['duration'], 'duration': ui_duration(q['duration']),
                  'jobs': q.get('successJobIds', []),
                  'nodes': [{'id': n['nodeId'], 'name': n['nodeName'], 'metrics': {m['name']: m['value'] for m in n['metrics']},
@@ -186,7 +210,8 @@ for on in ('true', 'false'):
         fig['countPlan'] = physical(cnt)
         print('   the count\'s physical plan, after it ran:\n   ' + fig['countPlan'].replace('\n', '\n   '))
 spark.conf.set('spark.sql.adaptive.enabled', 'true')
-print('   Executors tab in local mode:', [(e['id'], e['totalCores']) for e in _get('allexecutors')])
+fig['localExecutors'] = [[e['id'], e['totalCores']] for e in _get('allexecutors')]
+print('   Executors tab in local mode:', fig['localExecutors'])
 
 print('== 2. groupBy(store) over 200 shuffle partitions, AQE on and off')
 clean = ns['clean']; fig['groupBy'] = {}
@@ -233,8 +258,12 @@ for i in (1, 2):
                                    '--webui-port', str(8080 + i), 'spark://127.0.0.1:7077'],
                                   env=env, stdout=open(os.path.join(logs, f'ep02-worker{i}.log'), 'w'), stderr=subprocess.STDOUT))
 time.sleep(10)
+events = os.path.join(ROOT, 'out', 'spark-events'); os.makedirs(events, exist_ok=True)
 try:
+    # The event log keeps the whole application, so any page of its UI can be read again later with Spark's history server
+    # (bin/spark-class org.apache.spark.deploy.history.HistoryServer, with spark.history.fs.logDirectory set to out/spark-events).
     spark = (SparkSession.builder.master('spark://127.0.0.1:7077').appName('spark-series-demo')
+             .config('spark.eventLog.enabled', 'true').config('spark.eventLog.dir', 'file://' + events)
              .config('spark.sql.shuffle.partitions', '200')
              .config('spark.scheduler.minRegisteredResourcesRatio', '1.0')         # wait for both executors before planning
              .config('spark.scheduler.maxRegisteredResourcesWaitingTime', '60s')
@@ -284,14 +313,58 @@ finally:
     for p in procs: p.terminate()
     time.sleep(3)
 
-# Does the drawn run say what the script will say? The count's two jobs, its stages and tasks.
-s = fig['session']; jobs = s['jobs']
-checks = [(len([j for j in jobs if j['id'] in s['sql'][0]['jobs']]) == 2, 'the count is two jobs'),
-          (len(jobs) == 4, 'the notebook with its count is four jobs: the read\'s tiny one, the count\'s two, the write\'s one'),
-          ([x['tasks'] for x in s['stages'] if x['status'] == 'COMPLETE'] == [1, 4, 1, 4], 'stages run: 1, 4, 1 and 4 tasks'),
-          (sum(x['status'] == 'SKIPPED' for x in s['stages']) == 1, 'one stage skipped'),
-          (len({t['executor'] for ts in s['tasks'].values() for t in ts}) == 2, 'tasks ran on both executors')]
-for ok, what in checks: print(('  as expected: ' if ok else '  WARNING, NOT AS EXPECTED: ') + what)
+# Does the drawn run say what the script says? One check for every figure the narration states (script draft 2, 17 December
+# 2026; the scene each claim belongs to is in brackets). Twice runs on Episode 1's model, so its claims are checked on local[4].
+from collections import Counter
+S_ = fig['session']; st = {x['id']: x for x in S_['stages']}
+cq = next(q for q in S_['sql'] if q['description'].startswith('count'))
+wq = next(q for q in S_['sql'] if q['description'].startswith('parquet'))
+cjobs = sorted([j for j in S_['jobs'] if j['id'] in cq['jobs']], key=lambda j: j['id'])
+first, second = (cjobs + [None, None])[:2]
+mapst = st[first['stageIds'][0]] if first and len(first['stageIds']) == 1 else None
+skipped = [st[i] for i in (second['stageIds'] if second else []) if st[i]['status'] == 'SKIPPED']
+adder = [st[i] for i in (second['stageIds'] if second else []) if st[i]['status'] == 'COMPLETE']
+share = Counter(t['executor'] for t in S_['tasks'].get(str(mapst['id']), [])) if mapst else Counter()
+mapex = S_['byExecutor'].get(str(mapst['id']), {}) if mapst else {}
+wjobs = [j for j in S_['jobs'] if j['id'] in wq['jobs']]
+wnode = next(n for n in wq['nodes'] if n['name'].startswith('Execute InsertIntoHadoopFsRelationCommand'))
+cores = {e['id']: e['cores'] for e in S_['executors']}
+OFF = fig['sessionAqeOff']; offst = {x['id']: x for x in OFF['stages']}
+offq = next(q for q in OFF['sql'] if q['description'].startswith('count'))
+offjobs = [j for j in OFF['jobs'] if j['id'] in offq['jobs']]
+U = fig['sessionUdf']; drawn_ratio = round(U['cells'][-1]['seconds'] / fig['sessionNative']['cells'][-1]['seconds'], 2)
+unode = next(n for q in U['sql'] for n in q['nodes'] if 'EvalPython' in n['name'])
+lc = fig['local']['true'][3]['jobs']
+checks = [
+    (len(cjobs) == 2, 'the count is two jobs [Two, Jobs]'),
+    (bool(mapst) and mapst['tasks'] == 4 and mapst['shuffleWriteRecords'] == 4,
+     'its first job is one stage of four tasks, which write four records [Stages, Jobs]'),
+    (len(skipped) == 1 and skipped[0]['tasks'] == 4 and skipped[0]['complete'] == 0,
+     'its second job lists that stage again, skipped, none of its four tasks run [Two, Jobs, Proof]'),
+    (len(adder) == 1 and adder[0]['tasks'] == 1 and adder[0]['shuffleReadRecords'] == 4 and adder[0]['inputRecords'] == 0,
+     'and runs one task, which reads the four numbers and nothing from the files [Stages, Jobs]'),
+    (bool(mapst) and mapst['inputRecords'] == 400_000, 'the files are read once, by the first stage: 400,000 rows [Jobs]'),
+    (sorted(share.values()) == [2, 2], 'two of those four tasks on each executor [Stages, Proof]'),
+    (sorted((v['succeeded'], v['shuffleWriteRecords']) for v in mapex.values()) == [(2, 2), (2, 2)],
+     'the stage page\'s table by executor: two tasks each, four records written between them [Proof]'),
+    (cores.get('driver') == 0 and sorted(v for k, v in cores.items() if k != 'driver') == [2, 2],
+     'the driver has no cores; two executors with two cores each [Driver, Proof]'),
+    (fig['localExecutors'] == [['driver', 4]], 'in local mode one entry, the driver, holds all four cores [Driver]'),
+    (len(offjobs) == 1 and [offst[i]['tasks'] for i in sorted(offjobs[0]['stageIds'])] == [4, 1],
+     'AQE off: the count is one job of the same two stages, 4 and 1 tasks [Jobs]'),
+    (len(wjobs) == 1 and len(wjobs[0]['stageIds']) == 1 and st[wjobs[0]['stageIds'][0]]['tasks'] == 4
+     and wnode['metrics'].get('number of written files') == '4', 'the write: one job, one stage, four tasks, four files [Jobs]'),
+    (fig['localUdf']['same'], 'the UDF gives the same reference for every receipt [Python]'),
+    (unode['name'] == 'ArrowEvalPython' and 'data sent to Python workers' in unode['metrics']
+     and 'data returned from Python workers' in unode['metrics'], 'the UDF adds one step, which reports what went to Python and back [Python, Proof]'),
+    (1.55 <= drawn_ratio <= 1.8 and 1.55 <= U['ratio'] <= 1.8,
+     f'the write took about two-thirds longer with the UDF: drawn run {drawn_ratio}x, warm medians {U["ratio"]}x [Python]'),
+    (len(lc) == 2 and [x['tasks'] for x in lc[0]['stages']] == [4]
+     and [(x['status'], x['tasks']) for x in lc[1]['stages']] == [('SKIPPED', 4), ('COMPLETE', 1)],
+     'local[4] too: the count is two jobs, four tasks, then one task with four skipped [Two, Twice]'),
+]
+fig['scriptChecks'] = [{'ok': bool(ok), 'claim': what} for ok, what in checks]
+for ok, what in checks: print(('  as the script says: ' if ok else '  WARNING, NOT AS THE SCRIPT SAYS: ') + what)
 
 path = os.path.join(ROOT, 'public', 'spark02', 'ui.json'); os.makedirs(os.path.dirname(path), exist_ok=True)
 json.dump(fig, open(path, 'w'), indent=1, default=str)
