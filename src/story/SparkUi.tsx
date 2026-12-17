@@ -95,6 +95,12 @@ const Query: React.FC<{q: SparkUiQuery; width: number}> = ({q, width}) => {
   );
 };
 
+/** A column's width in the list, and how it is clipped while it comes or goes (nothing changes for a list without colShow). */
+type List = NonNullable<SparkUiView['list']>;
+const colW = (L: List, i: number) => (L.colShow ? L.widths[i] * cl(L.colShow[i]) : L.widths[i]);
+// its words fade faster than its width changes, so a column half come (or half gone) is mostly empty, not a clipped word
+const colClip = (L: List, i: number): React.CSSProperties => (L.colShow && L.colShow[i] < 0.999 ? {overflow: 'hidden', whiteSpace: 'nowrap', opacity: cl(L.colShow[i]) ** 2.5} : {});
+
 export const SparkUi: React.FC<{ui: SparkUiView}> = ({ui}) => {
   const L = ui.list, Q = ui.queries;
   return (
@@ -112,17 +118,22 @@ export const SparkUi: React.FC<{ui: SparkUiView}> = ({ui}) => {
           <div style={{font: `600 34px ${SANS}`, color: C.head}}>{L.title}</div>
           <div style={{font: `600 27px ${SANS}`, color: C.head, margin: '26px 0 14px'}}>{L.heading}</div>
           <div style={{display: 'flex', borderBottom: `2px solid ${C.rule}`, paddingBottom: 8}}>
-            {L.cols.map((c, i) => <div key={i} style={{width: L.widths[i], paddingLeft: i === 0 ? 8 : 0, boxSizing: 'border-box', font: `600 24px ${SANS}`, color: '#b9cbd5'}}>{c}</div>)}
+            {L.cols.map((c, i) => {
+              const lit = L.headLit?.[i] ?? 0;
+              return <div key={i} style={{width: colW(L, i), paddingLeft: i === 0 ? 8 : 0, boxSizing: 'border-box', font: `600 24px ${SANS}`, color: lit > 0.004 ? mix('#b9cbd5', '#ffffff', lit) : '#b9cbd5',
+                ...(lit > 0.004 ? {textShadow: `0 0 ${12 * lit}px ${rgba(C.node, 0.6 * lit)}`} : {}), ...colClip(L, i)}}>{c}</div>;
+            })}
           </div>
           {L.rows.map((r, k) => {
             const lit = r.lit ?? 0, tint = r.tint ?? C.node;
             return (
               <div key={k} style={{display: 'flex', alignItems: 'center', height: 58, borderBottom: `1px solid ${C.rule}`, opacity: r.show ?? 1, background: rgba(tint, 0.12 * lit),
                 boxShadow: lit > 0.01 ? `inset 4px 0 0 ${rgba(tint, lit)}` : 'none'}}>
-                {r.cells.map((c, i) => (
-                  <div key={i} style={{width: L.widths[i], paddingLeft: i === 0 ? 8 : 0, boxSizing: 'border-box', font: `500 25px ${SANS}`, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap',
-                    color: mix(r.link?.includes(i) ? C.link : C.text, '#f4fcff', lit * 0.7)}}>{c}</div>
-                ))}
+                {r.cells.map((c, i) => {
+                  const color = mix(r.link?.includes(i) ? C.link : C.text, '#f4fcff', lit * 0.7), marks = r.marks?.filter((m) => m.col === i);
+                  return <div key={i} style={{width: colW(L, i), paddingLeft: i === 0 ? 8 : 0, boxSizing: 'border-box', font: `500 25px ${SANS}`, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap',
+                    color, ...colClip(L, i)}}>{marks?.length ? marked(c, marks, color) : c}</div>;
+                })}
               </div>
             );
           })}

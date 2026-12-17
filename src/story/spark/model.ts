@@ -28,6 +28,10 @@ export type MachineView = {
   dark?: number;                     // 0..1: this machine alone has gone dark (dead)
   mem?: number;                      // a memory band along its back edge, this full (0..1); leave out for no band
   tray?: number;                     // a disk tray in its front, pulled out this far (0..1); leave out for no tray
+  slotX?: number[]; slotW?: number;  // its slots' x from its centre, and their width, when they are not spread evenly over it
+                                     // (a machine parting in two keeps its cores where they were: see parting())
+  joint?: {side: -1 | 1; open: number};   // a half of a machine parting in two, joined to the other half on this side (-1 left,
+                                     // 1 right): its rim there comes as `open` goes 0..1 (0: one bench, no seam); its body reaches that edge
 };
 /** A partition: a pile of data. It lies in a slot, or is on its way somewhere (`at` is free). */
 export type PartView = {
@@ -165,6 +169,24 @@ export function machines(L: SparkLayout, o: {show?: Per<number>; work?: Per<numb
     slots: Array.from({length: L.cores}, (_, c) => ({work: per(o.work, m, c, 0)})),
     ...(o.mem !== undefined ? {mem: per(o.mem, m, 0, 0)} : {}), ...(o.tray !== undefined ? {tray: per(o.tray, m, 0, 0)} : {}),
   }));
+}
+
+/** A machine parting in two, in place: `one` (a bench of n cores) at u = 0, as two halves that cover it exactly, with its
+ *  cores where they were; the machines `two` at u = 1 (cores 0 .. n/2 - 1 of `one` on the first, the rest on the second).
+ *  `open` brings the seam down its middle (0: no seam); bring it to 1 before the halves move. The halves' slots and their
+ *  lights are `two`'s. At u = 1 use `two` itself: it is the same picture. (Episode 2: the local machine becomes two executors.) */
+export function parting(one: MachineView, two: [MachineView, MachineView], u: number, open: number): MachineView[] {
+  const n = one.slots.length, k = n / 2, mix = (a: number, b: number) => a + (b - a) * u;
+  const slotWidth = (m: MachineView) => (m.w - 0.27) / m.perRow - 0.08;
+  return two.map((to, h): MachineView => {
+    const w0 = one.w / 2, x0 = one.at[0] + (h === 0 ? -1 : 1) * (w0 / 2);
+    const at: V3 = [mix(x0, to.at[0]), mix(one.at[1], to.at[1]), mix(one.at[2], to.at[2])];
+    const slotX = Array.from({length: k}, (_, c) => {
+      const was = one.at[0] + slotOffset(one.w, one.d, one.perRow, n, h * k + c)[0], is = to.at[0] + slotOffset(to.w, to.d, to.perRow, to.slots.length, c)[0];
+      return mix(was, is) - at[0];
+    });
+    return {...to, at, w: mix(w0, to.w), slotX, slotW: mix(slotWidth(one), slotWidth(to)), joint: {side: h === 0 ? 1 : -1, open}};
+  });
 }
 
 /** The states a partition can be in. Mix two with `between` while it changes. */

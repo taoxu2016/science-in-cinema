@@ -80,10 +80,15 @@ const Machine: Draw<{m: MachineView; pen: Pen; k: number}> = ({m, pen, k}) => {
   if (m.show < 0.01) return null;
   const dark = m.dark ?? 0, live = k * (1 - 0.9 * dark), top = m.h * m.show, [x0, , z0] = m.at;
   const edge = hot(STEEL, 0.95 * live), faint = hot(STEEL, 0.34 * live);
-  pen.rect(x0, top + 0.004, z0, m.w, m.d, edge, {dash: false, w: 0.022});
-  const n = m.slots.length, rows = Math.ceil(n / m.perRow), sw = (m.w - 0.27) / m.perRow - 0.08, sd = (m.d - 0.3) / rows - 0.14;
+  if (!m.joint) pen.rect(x0, top + 0.004, z0, m.w, m.d, edge, {dash: false, w: 0.022});
+  else {                  // a half of a machine parting in two: its rim, but on the joined side only as far as it has opened
+    const y = top + 0.004, inner = x0 + (m.joint.side * m.w) / 2, outer = x0 - (m.joint.side * m.w) / 2, za = z0 - m.d / 2, zb = z0 + m.d / 2;
+    pen.path([[inner, y, za], [outer, y, za], [outer, y, zb], [inner, y, zb]], 1, edge, {dash: false, w: 0.022});
+    if (m.joint.open > 0.004) pen.line([inner, y, zb], [inner, y, za], hot(STEEL, 0.95 * live * clamp(m.joint.open)), 0.022, 0.022);
+  }
+  const n = m.slots.length, rows = Math.ceil(n / m.perRow), sw = m.slotW ?? (m.w - 0.27) / m.perRow - 0.08, sd = (m.d - 0.3) / rows - 0.14;
   m.slots.forEach((slot, c) => {
-    const [dx, dz] = slotOffset(m.w, m.d, m.perRow, n, c), x = x0 + dx, z = z0 + dz;
+    const [dx0, dz] = slotOffset(m.w, m.d, m.perRow, n, c), dx = m.slotX ? m.slotX[c] : dx0, x = x0 + dx, z = z0 + dz;
     pen.rect(x, top + 0.004, z, sw, sd, faint, {dash: false, w: 0.012});
     // its core: a small light at the head of the slot
     const cz = z - sd / 2 - 0.085;
@@ -96,9 +101,11 @@ const Machine: Draw<{m: MachineView; pen: Pen; k: number}> = ({m, pen, k}) => {
     pen.line([a, top + 0.043, z], [a + (b - a) * clamp(m.mem), top + 0.043, z], hot('#8df5b0', 1.5 * live * on), 0.05, 0.006);
   }
   const body = mixc('#16222b', '#070b0f', dark, k), lid = mixc('#22323f', '#0a1015', dark, k);
+  // the body stands in from the lid's edges; a half that has not parted yet reaches its joined edge, so the two halves are one bench
+  const bodyX = m.joint ? (m.joint.side * 0.07 * (1 - clamp(m.joint.open))) / 2 : 0, bodyW = m.joint ? m.w - 0.14 + 0.07 * (1 - clamp(m.joint.open)) : m.w - 0.14;
   return (
     <group position={[x0, 0, z0]}>
-      <mesh position={[0, (top - 0.05) / 2, 0]}><boxGeometry args={[m.w - 0.14, Math.max(top - 0.05, 0.001), m.d - 0.14]} /><meshLambertMaterial color={body} /></mesh>
+      <mesh position={[bodyX, (top - 0.05) / 2, 0]}><boxGeometry args={[bodyW, Math.max(top - 0.05, 0.001), m.d - 0.14]} /><meshLambertMaterial color={body} /></mesh>
       <mesh position={[0, top - 0.025, 0]}><boxGeometry args={[m.w, 0.05, m.d]} /><meshLambertMaterial color={lid} /></mesh>
       {m.tray !== undefined ? (      // the disk tray: a shallow drawer in its front
         <group position={[0, top * 0.45, m.d / 2 - 0.07 + 0.5 * m.tray]}>

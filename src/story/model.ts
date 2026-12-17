@@ -63,7 +63,10 @@ export type SparkUiView = {
   tabs: string[]; tab: string; tabOn?: number; tabLit?: number;   // tabOn: the open tab is marked (0..1); tabLit: and lit, when talked about
   width: number; height: number;
   list?: {show: number; title: string; heading: string; cols: string[]; widths: number[];
-    rows: {cells: string[]; show?: number; lit?: number; tint?: string; link?: number[]}[]};   // link: columns printed as links
+    colShow?: number[];               // each column's share of its width, 0..1 (a column coming into the close-up or leaving it; clipped)
+    headLit?: number[];               // each column's heading lit, 0..1 (when its word is talked about)
+    rows: {cells: string[]; show?: number; lit?: number; tint?: string; link?: number[];   // link: columns printed as links
+      marks?: {col: number; text: string; tint: string; on: number}[]}[]};   // parts of a cell lit in a colour
   queries?: {show: number; widths: number[]; items: SparkUiQuery[]};
 };
 /** One cell of a notebook (the Spark tutorials' code beside the model): real code, and the time it took when it ran.
