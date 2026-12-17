@@ -1,0 +1,165 @@
+Episode 2 ended here. The count's first stage ran four tasks, because 2025 was read in four pieces.
+
+<break time="1.0s" />
+
+Who chose four? Nothing in our notebook says four.
+
+<break time="1.2s" />
+
+And the number matters, because every piece is a task. Too few, and cores sit idle. Far too many, and the same four hundred thousand receipts can take more than fifty times as long to read and count.
+
+<break time="1.6s" />
+
+It is natural to think a partition is a file. Open 2025's drawer: eight files, of about four megabytes each. That would make eight pieces.
+
+<break time="1.0s" />
+
+Or that a partition is a hundred and twenty-eight megabytes, the default you will find in Spark's documentation. The whole year is about thirty megabytes. That would make one piece.
+
+<break time="1.0s" />
+
+Spark made four. Neither answer explains it.
+
+<break time="1.6s" />
+
+Spark chose four from two things it knows before it reads a single receipt: how many bytes, and how many cores.
+
+<break time="0.8s" />
+
+First, it adds up the bytes, and counts every file as four megabytes bigger than it is: its guess at the cost of opening a file. So each file here counts as about eight megabytes, and the year as about sixty.
+
+<break time="1.0s" />
+
+Then it shares that out among the cores. Four cores: about sixteen megabytes a piece.
+
+<break time="0.8s" />
+
+Then it fills each piece with files, until the next would overflow it. Two files fill a piece. Four pieces, one for each core.
+
+<break time="1.6s" />
+
+Change the cores, and the pieces change. With eight cores, Spark makes eight pieces, one file each.
+
+<break time="0.6s" />
+
+With sixteen, still eight. Spark never aims below four megabytes a piece, and no file here is bigger than that, so none is cut. Half the cores get nothing to read.
+
+<break time="1.0s" />
+
+And the hundred and twenty-eight megabytes is a ceiling. It decides only when, counted that way, there is more than that for each core.
+
+<break time="0.6s" />
+
+All ten years, eighty files, make five pieces of sixteen files each. Four cores take a piece, then one takes a second turn, while three wait.
+
+<break time="1.6s" />
+
+So too few pieces is one way to lose: cores with nothing to do.
+
+<break time="0.6s" />
+
+You can also ask for it. To write one file instead of four, it is tempting to add coalesce one before the write.
+
+<break time="1.0s" />
+
+Coalesce merges pieces without a shuffle, so the merge reaches all the way back to the read: the whole stage becomes one task. One core reads, cleans and writes all four hundred thousand receipts, while three wait.
+
+<break time="1.0s" />
+
+Repartition one shuffles instead. Four tasks read and clean, every row crosses an exchange, and one more task writes the file.
+
+<break time="0.8s" />
+
+Either way, one task does the writing. And the more work each piece holds, the longer the idle cores wait.
+
+<break time="1.6s" />
+
+The other way to lose is far too many pieces.
+
+<break time="0.6s" />
+
+Say we write 2025 again, with one folder for each store, so that a question about one store need open only one folder.
+
+<break time="1.0s" />
+
+Each of the four tasks holds receipts from every store, so each writes a file into every folder: two thousand folders, eight thousand files, of about five kilobytes each. The write took more than a minute, instead of about a second.
+
+<break time="1.2s" />
+
+A warning about the word: partition by makes folders. Spark calls those partitions too, but they are not the pieces it works in.
+
+<break time="1.0s" />
+
+Now read the copy back. Before it reads a receipt, Spark lists the folders: a job of two thousand tasks, one for each folder.
+
+<break time="1.0s" />
+
+Then it counts every tiny file as four megabytes, the cost of opening it. So the ceiling decides again: thirty-two files fill a piece. Two hundred and fifty pieces, each with less than a quarter of a megabyte of receipts.
+
+<break time="1.0s" />
+
+Reading and counting the same four hundred thousand receipts took more than fifty times as long.
+
+<break time="1.6s" />
+
+Too many pieces can also come out of a shuffle.
+
+<break time="0.6s" />
+
+Total 2025 by store. Each store's partial totals must meet in one place, so they cross an exchange, into Spark's default of two hundred shuffle partitions.
+
+<break time="1.0s" />
+
+Turn adaptive query execution off, and that is two hundred tasks, each adding up about ten stores, and two hundred files of about ten rows each.
+
+<break time="1.0s" />
+
+Leave it on, as it is by default, and it checks what the first stage wrote before it plans the rest. Like the read, it shares the bytes among the cores, but it never aims below a megabyte a partition.
+
+<break time="0.8s" />
+
+All two hundred partitions together hold about a hundred and seventy kilobytes, so they become one: one task, and one file. The same totals were written more than ten times faster.
+
+<break time="1.6s" />
+
+You can see all of this in the Spark UI.
+
+<break time="0.8s" />
+
+In the Jobs tab, reading the store folders is a job of its own: listing two thousand paths, with two thousand tasks.
+
+<break time="1.2s" />
+
+In the SQL tab, the count's scan says how many files it read: eight thousand. Its stage ran two hundred and fifty tasks.
+
+<break time="1.2s" />
+
+Open the two writes of the totals side by side. With adaptive query execution off, the exchange made two hundred partitions, and two hundred files were written.
+
+<break time="1.2s" />
+
+With it on, the same exchange is followed by a step called AQE shuffle read. AQE is short for adaptive query execution. Two hundred partitions went in, one came out, and one file was written.
+
+<break time="1.6s" />
+
+So why do partitions make or break Spark performance?
+
+<break time="1.0s" />
+
+Because every partition is a task. Too few, and cores wait. Far too many, and listing, opening and starting them costs more than the work.
+
+<break time="1.0s" />
+
+Spark sizes what it reads: the bytes, shared among the cores, at most a hundred and twenty-eight megabytes a piece. And adaptive query execution merges what a shuffle leaves too small.
+
+<break time="0.8s" />
+
+But tiny files must still be listed and opened, every one. So do not write a folder for each value of a column with thousands of values.
+
+<break time="1.6s" />
+
+Adaptive query execution could merge those two hundred partitions because the first stage had already written them, on the executors' disks.
+
+<break time="0.8s" />
+
+What is in those files? Why is moving them so expensive? And what happens when a machine that holds them dies? That is the next episode.
