@@ -1,5 +1,5 @@
-import type {ModelState, NotebookCell, TextView, V3} from '../../story/model';
-import {paneAt, sparkLayout, type SparkLayout, type SparkState} from '../../story/spark/model';
+import type {ModelState, NotebookCell, SparkUiLine, SparkUiQuery, TextView, V3} from '../../story/model';
+import {MONEY, archive, drawerAt, machines, paneAt, planPane, slotAt, sparkLayout, yearLabels, type PaneLine, type PaneNode, type SheetView, type SparkLayout, type SparkState} from '../../story/spark/model';
 import UI from '../../../public/spark01/ui.json';
 
 // Spark series, Episode 1 ("Why is my Spark notebook fast until the last cell?"): the table, and the run it shows.
@@ -46,3 +46,90 @@ export const SOURCE_V = 0.14, SOURCE_HALF = 5 * PITCH - 0.16;
 /** A ModelState with nothing in it but one Spark table. */
 export const sparkModel = (spark: SparkState, texts: ModelState['texts'] = []): ModelState =>
   ({rooms: [], records: [], strips: [], walkers: [], marks: [], stands: [], tables: [], beams: [], texts, rim: 0, spark: [spark]});
+
+// ---- The run the Spark UI shows (scenes Again, Proof, Fix and Next): the notebook with its count, once, in a fresh session
+// of a warm JVM, so its UI holds only this run (demos/spark/ep01_checks.py, section 6).
+type Node = {id: number; name: string; metrics: Record<string, string>; desc: string};
+type Query = {id: number; description: string; durationMs: number; duration: string; jobs: number[]; nodes: Node[]; edges: [number, number][]};
+export const SESSION = UI.session as unknown as {app: string; version: string; tries: {count: number; write: number}[];
+  cells: Ran[]; sql: Query[]; jobs: {id: number; description: string; durationMs: number; duration: string; stages: number; stagesSkipped: number; tasks: number; tasksSkipped: number}[]};
+/** The five cells of that run, as the notebook shows them from scene Again on: the read, filter, withColumn, count, write. */
+export const CODE5 = SESSION.cells.map((c) => c.code), TIMES5 = SESSION.cells.map((c) => c.seconds);
+export const COUNT_Q = SESSION.sql.find((q) => q.description.startsWith('count'))!, WRITE_Q = SESSION.sql.find((q) => q.description.startsWith('parquet'))!;
+/** The UI's tabs, in its order. */
+export const UI_TABS = ['Jobs', 'Stages', 'Storage', 'Environment', 'Executors', 'SQL / DataFrame'];
+
+/** A query's plan as the UI draws it: from the scan down to the top of the plan, each edge labelled with the rows that left
+ *  the node above it (the node's "number of output rows"), as the UI prints them. */
+export function planChain(q: Query): {nodes: Node[]; edges: (string | null)[]} {
+  const byId = new Map(q.nodes.map((n) => [n.id, n])), next = new Map(q.edges.map(([a, b]) => [a, b]));
+  let at = q.nodes.find((n) => n.name.startsWith('Scan'))!.id;
+  const nodes: Node[] = [byId.get(at)!];
+  while (next.has(at)) { at = next.get(at)!; nodes.push(byId.get(at)!); }
+  return {nodes, edges: nodes.slice(0, -1).map((n) => n.metrics['number of output rows'] ?? null)};
+}
+/** A field of a node's description, as the UI prints it in the node's details: "PartitionFilters: [...]", "ReadSchema: struct<...>". */
+export function descField(n: Node, field: 'PartitionFilters' | 'ReadSchema'): string {
+  const m = field === 'ReadSchema' ? /ReadSchema: (struct<.*>)\s*$/.exec(n.desc) : /PartitionFilters: (\[.*?\])(?:, PushedFilters|$)/.exec(n.desc);
+  if (!m) throw new Error(`no ${field} in ${n.name}`);
+  return m[1];
+}
+/** Text broken after commas into lines of at most `max` characters (how the details are set in a narrow column). */
+export function wrapAt(text: string, max: number): string[] {
+  const parts = text.split(/(?<=,)/), out: string[] = [];        // pieces that each end with a comma (the last need not)
+  for (const p of parts) {
+    const last = out.length ? out[out.length - 1] : null, piece = last === null ? p.trimStart() : p;
+    if (last !== null && (last + piece).length <= max) out[out.length - 1] = last + piece;
+    else out.push(piece.trimStart());
+  }
+  return out;
+}
+/** The details card of a query's scan, as the UI shows a node's details: its rows, the size of its files, and the two
+ *  fields of its description that say what it read. The metric "number of partitions read" is never shown: in the UI it
+ *  counts year folders, while the narration's partitions are pieces of work. Lines are tagged by what they are. */
+export function scanCard(q: Query, max: number): (SparkUiLine & {tag: 'rows' | 'size' | 'filtersHead' | 'filters' | 'schemaHead' | 'schema'})[] {
+  const scan = planChain(q).nodes[0], schema = descField(scan, 'ReadSchema'), filters = descField(scan, 'PartitionFilters');
+  const schemaLines = `ReadSchema: ${schema}`.length <= max ? [{text: `ReadSchema: ${schema}`, mono: true, tag: 'schema' as const}]
+    : [{text: 'ReadSchema:', mono: true, tag: 'schemaHead' as const}, ...wrapAt(schema, max).map((text) => ({text, mono: true, tag: 'schema' as const}))];
+  return [
+    {text: `number of output rows: ${scan.metrics['number of output rows']}`, tag: 'rows'},
+    {text: `size of files read: ${scan.metrics['size of files read']}`, tag: 'size'},
+    {text: 'PartitionFilters:', mono: true, tag: 'filtersHead'},
+    ...wrapAt(filters, max).map((text) => ({text, mono: true, tag: 'filters' as const})),
+    ...schemaLines,
+  ];
+}
+
+// ---- The last picture of scene Again (not built yet). Again must ARRIVE AT EXACTLY THIS: the notebook's five cells, run, with
+// their times; on the pane, the count's plan (read, count) beside the write's (read, withColumn, write), whose filter Action
+// moved down into the read; both reads reaching 2025's drawer alone; four new files in front of the machine; the camera
+// on the whole model (WIDE_VIEW in cells.ts). Scene Proof starts from it.
+export const PLAN_U = {count: STEP_U - 1.55, write: STEP_U};
+export const AGAIN_STEPS = {count: ['read', 'count'], write: ['read', 'withColumn', 'write']} as const;
+export const PLAN_V = [0.46, 0.9, 1.34];
+/** Where 2025's drawer is under the pane: the reads reach this stretch of the pane's foot. */
+export const REACH: [number, number] = [drawerAt(L, Y2025)[0] - L.drawer.w / 2 + 0.04, drawerAt(L, Y2025)[0] + L.drawer.w / 2 - 0.04];
+export const fileAt = (c: number): V3 => [slotAt(L, 0, c)[0], 0.02, 1.72];
+export const newFiles = (show = 1): SheetView[] => [0, 1, 2, 3].map((c) => ({key: `file${c}`, at: fileAt(c), w: 0.36, h: 0.46, show, stand: 0.22, tint: MONEY, glow: 0}));
+/** A plan on the pane: its steps up from the read, and the read's reach along the foot to 2025's drawer. */
+export function planOnPane(key: 'count' | 'write', f = 1, gain = 1.7): {lines: PaneLine[]; nodes: PaneNode[]} {
+  const u = PLAN_U[key], steps = AGAIN_STEPS[key];
+  const lines: PaneLine[] = [
+    {key: `${key}Foot`, pts: [[u, PLAN_V[0] - 0.08], [u, SOURCE_V], [REACH[0], SOURCE_V]], f, w: 0.024, gain},
+    {key: `${key}Reach`, pts: [[REACH[0], SOURCE_V], [REACH[1], SOURCE_V]], f, w: 0.024, gain},
+    ...steps.slice(1).map((_, k) => ({key: `${key}Stem${k + 1}`, pts: [[u, PLAN_V[k] + 0.08], [u, PLAN_V[k + 1] - 0.08]] as [number, number][], f, gain})),
+  ];
+  const nodes: PaneNode[] = steps.map((_, k) => ({key: `${key}Step${k}`, at: [u, PLAN_V[k]] as [number, number], shape: 'dot' as const, show: f}));
+  return {lines, nodes};
+}
+export const planLabels = (key: 'count' | 'write', opacity = 1): TextView[] =>
+  AGAIN_STEPS[key].map((name, k) => ({key: `${key}StepText${k}`, at: paneAt(L, PLAN_U[key] + 0.2, PLAN_V[k], 0.03), style: 'count' as const, align: 'left' as const, text: name, tint: '#e9e2ff', opacity}));
+export function againEndSpark(): SparkState {
+  const c = planOnPane('count'), w = planOnPane('write');
+  return {machines: machines(L), parts: [], archive: archive(L), pane: planPane(L, 0.34, [...c.lines, ...w.lines], [...c.nodes, ...w.nodes]), sheets: newFiles()};
+}
+/** The notebook at the end of Again: the five cells, all run, with the times of that run. */
+export const againEndCells = (): NotebookCell[] => CODE5.map((code, k) => ({code, show: 1, type: 1, kind: k < 3 ? 'plan' as const : 'work' as const, done: 1, out: secs(TIMES5[k])}));
+export const againEndTexts = (): TextView[] => [notebookText(againEndCells(), 1), ...yearTexts(), ...planLabels('count'), ...planLabels('write')];
+/** The years on the drawers, all lit (from scene Cells on). */
+export const yearTexts = (): TextView[] => yearLabels(L, YEAR0);

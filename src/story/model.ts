@@ -36,12 +36,34 @@ export type TableView = {key: string; x: number; z?: number; show: number};
 export type BeamView = {key: string; from: V3; to: V3; f: number; opacity: number; lift?: number; gain?: number; tint?: string};   // lift: how high the arc rises
 export type TextView = {
   key: string; at: V3; dx?: number; dy?: number; leader?: boolean; align?: 'left' | 'center'; opacity: number;
-  style: 'tag' | 'title' | 'serif' | 'quote' | 'name' | 'side' | 'cell' | 'query' | 'code' | 'cost' | 'badge' | 'count' | 'credit' | 'cast' | 'tally' | 'notebook';
+  style: 'tag' | 'title' | 'serif' | 'quote' | 'name' | 'side' | 'cell' | 'query' | 'code' | 'cost' | 'badge' | 'count' | 'credit' | 'cast' | 'tally' | 'notebook' | 'sparkui';
   text: string; sub?: string; tint?: string; cursor?: boolean;
   full?: string;                    // typed text: the whole text, so its box has its final size from the first letter
   world?: number;                   // text height in world units: the text grows and shrinks with the model
   screen?: [number, number];        // pinned to the screen instead of the model: this point of a 1920 x 1080 frame (`at` is then unused)
   cells?: NotebookCell[];           // style 'notebook': the cells, top to bottom (`text` is its title, `sub` unused)
+  ui?: SparkUiView;                 // style 'sparkui': pages of the Spark UI, close up (`text` unused)
+};
+/** A line of the Spark UI close-up: words exactly as the UI prints them (a close-up may leave lines out; it never rewords one). */
+export type SparkUiLine = {text: string; mono?: boolean; show?: number; lit?: number; tint?: string;
+  marks?: {text: string; tint: string; on: number}[]};   // parts of the line lit in a colour (every place they occur)
+/** One query of the SQL / DataFrame tab, opened: its head, and its plan as the UI draws it (top: the scan; edges labelled
+ *  with the rows that passed along them). A card opens over the graph below one node, as the UI shows a node's details. */
+export type SparkUiQuery = {
+  title: string; show: number;
+  head: {label: string; value: string; lit?: number; tint?: string}[];
+  nodes: {name: string; lit?: number; tint?: string; lines?: SparkUiLine[]}[];
+  edges: (string | null)[];         // the label on the edge below each node (none under the last)
+  edgeLit?: number[];               // how lit each edge's label is
+  card?: {show: number; under: number; lines: SparkUiLine[]};   // node `under`'s details, opened from it over the graph below (as the UI's tooltip does)
+};
+/** The Spark UI, close up, in the channel's dark: the tab bar, then a list (a table), or queries opened side by side. */
+export type SparkUiView = {
+  tabs: string[]; tab: string; tabOn?: number; tabLit?: number;   // tabOn: the open tab is marked (0..1); tabLit: and lit, when talked about
+  width: number; height: number;
+  list?: {show: number; title: string; heading: string; cols: string[]; widths: number[];
+    rows: {cells: string[]; show?: number; lit?: number; tint?: string; link?: number[]}[]};   // link: columns printed as links
+  queries?: {show: number; widths: number[]; items: SparkUiQuery[]};
 };
 /** One cell of a notebook (the Spark tutorials' code beside the model): real code, and the time it took when it ran.
  *  Every number is 0..1. The cell's edge says what running it did: violet while it only added to the plan, cyan while

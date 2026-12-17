@@ -15,6 +15,7 @@ if (typeof document !== 'undefined' && typeof FontFace !== 'undefined') {
     .then(() => continueRender(wait), () => continueRender(wait));
 }
 import {ModelScene} from './ModelScene';
+import {SparkUi} from './SparkUi';
 import {filmAt, type Film} from './film';
 
 const Cam: React.FC<{pose: CamPose}> = ({pose}) => {
@@ -110,6 +111,7 @@ function dress(x: TextView): React.ReactNode {
         {(x.cells ?? []).map((c, i) => <NotebookBox key={i} c={c} />)}
       </div>
     );
+    case 'sparkui': return x.ui ? <SparkUi ui={x.ui} /> : null;
     case 'cell': return <div style={{font: `700 100px ${SANS}`, color: x.tint ?? '#08161d', fontVariantNumeric: 'tabular-nums', letterSpacing: 2, textShadow: 'none'}}>{x.text}</div>;
     case 'query': {
       const box: React.CSSProperties = {font: `38px ${TYPED}`, padding: '18px 34px', whiteSpace: 'pre'};
@@ -134,7 +136,7 @@ const Texts: React.FC<{pose: CamPose; items: TextView[]}> = ({pose, items}) => {
     <AbsoluteFill style={{pointerEvents: 'none'}}>
       {items.filter((c) => c.opacity > 0.01).map((c) => {
         if (c.screen) {                 // pinned to the screen: a point of a 1920 x 1080 frame. A notebook hangs from its top left corner.
-          const top = c.style === 'notebook';
+          const top = c.style === 'notebook' || c.style === 'sparkui';
           return (
             <div key={c.key} style={{position: 'absolute', left: c.screen[0] * k + (c.dx ?? 0) * k, top: c.screen[1] * k + (c.dy ?? 0) * k, transform: `translate(${c.align === 'left' || top ? '0' : '-50%'}, ${top ? '0' : '-50%'}) scale(${k})`, transformOrigin: top ? '0 0' : c.align === 'left' ? '0 50%' : '50% 50%', opacity: c.opacity, whiteSpace: 'nowrap', textShadow: '0 0 14px #04060a, 0 0 4px #04060a'}}>
               {dress(c)}

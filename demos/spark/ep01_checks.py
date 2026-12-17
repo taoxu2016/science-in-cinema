@@ -58,8 +58,9 @@ def show(c):
     if sql: print('   ', sql)
 
 
-def notebook(cells, runs=3):
-    """Run the cells top to bottom `runs` times, each time from fresh DataFrames; return the last run (warm)."""
+def notebook(cells, runs=6):
+    """Run the cells top to bottom `runs` times, each time from fresh DataFrames; return the last run (warm). Six runs, because
+    a slower machine (16 December 2026, after a restart) needed about five before its times settled."""
     for r in range(1, runs + 1):
         ns = {'spark': spark, 'col': col, 'regexp_extract': regexp_extract}
         print(f'run {r}:')
@@ -75,6 +76,11 @@ plain, ns = notebook(CELLS)
 print('== 2. The same notebook with a debugging count() above the write')
 debug, ns = notebook(CELLS[:3] + [DEBUG] + CELLS[3:])
 clean = ns['clean']
+# Does the run the film draws say what the script says? Cells 1 to 3 "about a tenth of a second" together; the write "most
+# of a second" (the cell prints two decimals, so under 0.995 s); the count "about a tenth of a second".
+quick, write, count = sum(c['seconds'] for c in plain[:3]), plain[3]['seconds'], debug[3]['seconds']
+for ok, what in ((0.05 <= quick <= 0.13, f'cells 1 to 3 together {quick:.2f} s'), (0.5 <= write < 0.995, f'write {write:.2f} s'), (count <= 0.15, f'count {count:.2f} s')):
+    print(('  as the script says: ' if ok else '  WARNING, NOT AS THE SCRIPT SAYS: ') + what)
 reads = {'count': scan_columns(clean.groupBy().count()), 'write': scan_columns(clean)}
 print('count() reads', reads['count'], '| write() reads', reads['write'])
 
@@ -113,11 +119,56 @@ for on in ('true', 'false'):
     aqe[on] = c['tasks']; print(f'  AQE {on}: jobs {c["jobs"]}, tasks {c["tasks"]}')
 spark.conf.set('spark.sql.adaptive.enabled', 'true')
 
+ROWS_ALL, ROWS_2025 = spark.read.parquet(pq).count(), clean.count()    # counted before the session below replaces this one
+print('== 6. The notebook with its count, in a fresh session: what the Spark UI shows (scenes Proof and Next)')
+# A fresh session in the same (warm) JVM, so its UI holds only this run: SQL / DataFrame lists exactly its two queries and
+# Jobs exactly its four jobs. SQL query ids carry on across sessions in one JVM; job ids start again at 0.
+# A fresh session's first run can come out slow; the first try whose figures are those of a warm run is kept, judged by what
+# the UI prints (count under 150 ms: "0.1 s" or less; write under 950 ms: "0.9 s" or less, since 955 ms prints as "1.0 s"),
+# as the script says "about a tenth of a second" and "most of a second". Every try is printed and saved.
+def ui_duration(ms):
+    """A duration as the Spark UI prints it (UIUtils.formatDuration): 18 ms, 0.1 s, 0.9 s, 3 s, 1.5 min."""
+    if ms < 100: return f'{int(ms)} ms'
+    s = ms / 1000
+    if s < 1: return f'{s:.1f} s'
+    if s < 60: return f'{s:.0f} s'
+    m = s / 60
+    return f'{m:.1f} min' if m < 10 else f'{m:.0f} min' if m < 60 else f'{m / 60:.1f} h'
+assert [ui_duration(x) for x in (18, 66, 140, 940, 955, 2700)] == ['18 ms', '66 ms', '0.1 s', '0.9 s', '1.0 s', '3 s']   # as the UI printed them (955: rounded up)
+tries, session = [], None
+for attempt in range(1, 6):
+    spark.stop(); time.sleep(2)
+    spark = start(**{'spark.sql.shuffle.partitions': '200'})
+    ns = {'spark': spark, 'col': col, 'regexp_extract': regexp_extract}
+    cells = [run_cell(code, ns) for code in CELLS[:3] + [DEBUG] + CELLS[3:]]
+    count_ms, write_ms = cells[3]['sql'][0]['durationMs'], cells[4]['sql'][0]['durationMs']
+    tries.append({'count': count_ms, 'write': write_ms}); print(f'  try {attempt}: count {count_ms} ms, write {write_ms} ms')
+    if count_ms < 150 and write_ms < 950: break
+from common import _get
+sql = [q for q in _get('sql?length=1000&details=true&planDescription=true') if q['status'] == 'COMPLETED']
+jobs = sorted(_get('jobs'), key=lambda j: j['jobId'])
+def node(n):
+    return {'id': n['nodeId'], 'name': n['nodeName'], 'metrics': {m['name']: m['value'] for m in n['metrics']}, 'desc': n.get('desc', '')}
+session = {'app': spark.sparkContext.appName, 'version': spark.version, 'tries': tries,
+           'cells': [{'code': c['code'], 'seconds': c['seconds']} for c in cells],
+           'sql': [{'id': q['id'], 'description': q['description'], 'durationMs': q['duration'], 'duration': ui_duration(q['duration']),
+                    'jobs': q.get('successJobIds', []), 'nodes': [node(n) for n in q['nodes']],
+                    'edges': [[e['fromId'], e['toId']] for e in q.get('edges', [])]} for q in sorted(sql, key=lambda q: q['id'])],
+           'jobs': [{'id': j['jobId'], 'description': j['name'], 'durationMs': None, 'stages': j['numCompletedStages'], 'stagesSkipped': j['numSkippedStages'],
+                     'tasks': j['numCompletedTasks'], 'tasksSkipped': j['numSkippedTasks']} for j in jobs]}
+for j, raw in zip(session['jobs'], jobs):                    # a job's duration, from its submission and completion times
+    if raw.get('submissionTime') and raw.get('completionTime'):
+        from datetime import datetime
+        f = lambda x: datetime.strptime(x.replace('GMT', '+0000'), '%Y-%m-%dT%H:%M:%S.%f%z')
+        j['durationMs'] = round((f(raw['completionTime']) - f(raw['submissionTime'])).total_seconds() * 1000); j['duration'] = ui_duration(j['durationMs'])
+for q in session['sql']: print(f"  SQL {q['id']}: {q['description']} | {q['duration']} | jobs {q['jobs']} | {len(q['nodes'])} nodes")
+for j in session['jobs']: print(f"  job {j['id']}: {j['description'][:50]} | {j.get('duration')} | stages {j['stages']} (+{j['stagesSkipped']} skipped) | tasks {j['tasks']} (+{j['tasksSkipped']} skipped)")
+
 # The figures the film draws: the last (warm) run of each notebook.
 strip = lambda cs: [{k: v for k, v in c.items() if k != 'value'} | ({'value': c['value']} if isinstance(c['value'], int) else {}) for c in cs]
 fig = {'made': time.strftime('%Y-%m-%d'), 'pyspark': pyspark.__version__, 'master': spark.sparkContext.master,
-       'rows': spark.read.parquet(pq).count(), 'rows2025': clean.count(), 'notebook': strip(plain), 'debug': strip(debug),
-       'reads': reads, 'csvInferSchema': strip([csv_fig])[0], 'persist': persist, 'aqeTasks': aqe}
+       'rows': ROWS_ALL, 'rows2025': ROWS_2025, 'notebook': strip(plain), 'debug': strip(debug),
+       'reads': reads, 'csvInferSchema': strip([csv_fig])[0], 'persist': persist, 'aqeTasks': aqe, 'session': session}
 path = os.path.join(ROOT, 'public', 'spark01', 'ui.json'); os.makedirs(os.path.dirname(path), exist_ok=True)
 json.dump(fig, open(path, 'w'), indent=1)
 print('wrote', os.path.relpath(path, ROOT))
