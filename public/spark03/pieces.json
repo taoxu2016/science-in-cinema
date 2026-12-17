@@ -1,0 +1,553 @@
+{
+ "made": "2026-12-17",
+ "pyspark": "4.3.0",
+ "cores": 4,
+ "split": 134217728,
+ "openCost": 4194304,
+ "byYear": {
+  "2016": [
+   4030908,
+   4006343,
+   4006163,
+   4005893,
+   3995597,
+   3994841,
+   3983605,
+   3983098
+  ],
+  "2017": [
+   4017920,
+   4012461,
+   4008687,
+   4004696,
+   3998734,
+   3992411,
+   3989653,
+   3979106
+  ],
+  "2018": [
+   4015225,
+   4012633,
+   4011184,
+   4005026,
+   3992944,
+   3992740,
+   3990219,
+   3983942
+  ],
+  "2019": [
+   4018775,
+   4010978,
+   4004560,
+   4003391,
+   3999102,
+   3994540,
+   3987568,
+   3985182
+  ],
+  "2020": [
+   4028107,
+   4026473,
+   4015188,
+   3997352,
+   3996020,
+   3988909,
+   3983546,
+   3970649
+  ],
+  "2021": [
+   4013676,
+   4009380,
+   4008367,
+   4004275,
+   3998946,
+   3996389,
+   3995840,
+   3979645
+  ],
+  "2022": [
+   4025246,
+   4022182,
+   4001607,
+   3998524,
+   3997364,
+   3991156,
+   3989195,
+   3977478
+  ],
+  "2023": [
+   4015403,
+   4005017,
+   4003676,
+   4003151,
+   4001921,
+   4000808,
+   3999865,
+   3974389
+  ],
+  "2024": [
+   4023008,
+   4009486,
+   4002349,
+   4002120,
+   3998223,
+   3992525,
+   3991414,
+   3985273
+  ],
+  "2025": [
+   4026526,
+   4011450,
+   4008082,
+   4001217,
+   3991897,
+   3990004,
+   3987466,
+   3987183
+  ]
+ },
+ "pieces": [
+  [
+   {
+    "year": 2016,
+    "file": "part-00001-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4030908
+   },
+   {
+    "year": 2020,
+    "file": "part-00002-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4028107
+   },
+   {
+    "year": 2025,
+    "file": "part-00004-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4026526
+   },
+   {
+    "year": 2020,
+    "file": "part-00004-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4026473
+   },
+   {
+    "year": 2022,
+    "file": "part-00003-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4025246
+   },
+   {
+    "year": 2024,
+    "file": "part-00006-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4023008
+   },
+   {
+    "year": 2022,
+    "file": "part-00006-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4022182
+   },
+   {
+    "year": 2019,
+    "file": "part-00000-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4018775
+   },
+   {
+    "year": 2017,
+    "file": "part-00000-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4017920
+   },
+   {
+    "year": 2023,
+    "file": "part-00000-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4015403
+   },
+   {
+    "year": 2018,
+    "file": "part-00005-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4015225
+   },
+   {
+    "year": 2020,
+    "file": "part-00007-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4015188
+   },
+   {
+    "year": 2021,
+    "file": "part-00006-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4013676
+   },
+   {
+    "year": 2018,
+    "file": "part-00003-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4012633
+   },
+   {
+    "year": 2017,
+    "file": "part-00003-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4012461
+   },
+   {
+    "year": 2025,
+    "file": "part-00005-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4011450
+   }
+  ],
+  [
+   {
+    "year": 2018,
+    "file": "part-00001-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4011184
+   },
+   {
+    "year": 2019,
+    "file": "part-00006-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4010978
+   },
+   {
+    "year": 2024,
+    "file": "part-00003-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4009486
+   },
+   {
+    "year": 2021,
+    "file": "part-00001-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4009380
+   },
+   {
+    "year": 2017,
+    "file": "part-00005-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4008687
+   },
+   {
+    "year": 2021,
+    "file": "part-00007-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4008367
+   },
+   {
+    "year": 2025,
+    "file": "part-00000-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4008082
+   },
+   {
+    "year": 2016,
+    "file": "part-00007-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4006343
+   },
+   {
+    "year": 2016,
+    "file": "part-00005-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4006163
+   },
+   {
+    "year": 2016,
+    "file": "part-00002-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4005893
+   },
+   {
+    "year": 2018,
+    "file": "part-00006-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4005026
+   },
+   {
+    "year": 2023,
+    "file": "part-00001-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4005017
+   },
+   {
+    "year": 2017,
+    "file": "part-00002-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4004696
+   },
+   {
+    "year": 2019,
+    "file": "part-00002-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4004560
+   },
+   {
+    "year": 2021,
+    "file": "part-00003-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4004275
+   },
+   {
+    "year": 2023,
+    "file": "part-00007-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4003676
+   }
+  ],
+  [
+   {
+    "year": 2019,
+    "file": "part-00007-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4003391
+   },
+   {
+    "year": 2023,
+    "file": "part-00002-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4003151
+   },
+   {
+    "year": 2024,
+    "file": "part-00002-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4002349
+   },
+   {
+    "year": 2024,
+    "file": "part-00005-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4002120
+   },
+   {
+    "year": 2023,
+    "file": "part-00004-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4001921
+   },
+   {
+    "year": 2022,
+    "file": "part-00007-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4001607
+   },
+   {
+    "year": 2025,
+    "file": "part-00001-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4001217
+   },
+   {
+    "year": 2023,
+    "file": "part-00005-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 4000808
+   },
+   {
+    "year": 2023,
+    "file": "part-00003-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3999865
+   },
+   {
+    "year": 2019,
+    "file": "part-00004-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3999102
+   },
+   {
+    "year": 2021,
+    "file": "part-00002-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3998946
+   },
+   {
+    "year": 2017,
+    "file": "part-00001-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3998734
+   },
+   {
+    "year": 2022,
+    "file": "part-00000-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3998524
+   },
+   {
+    "year": 2024,
+    "file": "part-00007-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3998223
+   },
+   {
+    "year": 2022,
+    "file": "part-00001-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3997364
+   },
+   {
+    "year": 2020,
+    "file": "part-00006-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3997352
+   }
+  ],
+  [
+   {
+    "year": 2021,
+    "file": "part-00000-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3996389
+   },
+   {
+    "year": 2020,
+    "file": "part-00005-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3996020
+   },
+   {
+    "year": 2021,
+    "file": "part-00004-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3995840
+   },
+   {
+    "year": 2016,
+    "file": "part-00006-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3995597
+   },
+   {
+    "year": 2016,
+    "file": "part-00004-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3994841
+   },
+   {
+    "year": 2019,
+    "file": "part-00005-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3994540
+   },
+   {
+    "year": 2018,
+    "file": "part-00002-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3992944
+   },
+   {
+    "year": 2018,
+    "file": "part-00000-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3992740
+   },
+   {
+    "year": 2024,
+    "file": "part-00001-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3992525
+   },
+   {
+    "year": 2017,
+    "file": "part-00004-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3992411
+   },
+   {
+    "year": 2025,
+    "file": "part-00003-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3991897
+   },
+   {
+    "year": 2024,
+    "file": "part-00004-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3991414
+   },
+   {
+    "year": 2022,
+    "file": "part-00004-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3991156
+   },
+   {
+    "year": 2018,
+    "file": "part-00007-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3990219
+   },
+   {
+    "year": 2025,
+    "file": "part-00007-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3990004
+   },
+   {
+    "year": 2017,
+    "file": "part-00007-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3989653
+   }
+  ],
+  [
+   {
+    "year": 2022,
+    "file": "part-00005-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3989195
+   },
+   {
+    "year": 2020,
+    "file": "part-00000-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3988909
+   },
+   {
+    "year": 2019,
+    "file": "part-00001-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3987568
+   },
+   {
+    "year": 2025,
+    "file": "part-00006-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3987466
+   },
+   {
+    "year": 2025,
+    "file": "part-00002-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3987183
+   },
+   {
+    "year": 2024,
+    "file": "part-00000-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3985273
+   },
+   {
+    "year": 2019,
+    "file": "part-00003-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3985182
+   },
+   {
+    "year": 2018,
+    "file": "part-00004-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3983942
+   },
+   {
+    "year": 2016,
+    "file": "part-00000-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3983605
+   },
+   {
+    "year": 2020,
+    "file": "part-00003-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3983546
+   },
+   {
+    "year": 2016,
+    "file": "part-00003-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3983098
+   },
+   {
+    "year": 2021,
+    "file": "part-00005-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3979645
+   },
+   {
+    "year": 2017,
+    "file": "part-00006-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3979106
+   },
+   {
+    "year": 2022,
+    "file": "part-00002-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3977478
+   },
+   {
+    "year": 2023,
+    "file": "part-00006-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3974389
+   },
+   {
+    "year": 2020,
+    "file": "part-00001-40be1c4b-4ca9-4aa9-a7ac-3e5090a28dcd.c000.snappy.parquet",
+    "bytes": 3970649
+   }
+  ]
+ ],
+ "checks": [
+  {
+   "check": "the archive ui.json drew: all ten years",
+   "ok": true,
+   "detail": "80 files, 320,046,092 bytes"
+  },
+  {
+   "check": "the archive ui.json drew: 2025's eight sizes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "4 cores, as on the cluster",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "all ten years: five pieces of sixteen, as the cluster read them",
+   "ok": true,
+   "detail": "[16, 16, 16, 16, 16]"
+  },
+  {
+   "check": "Spark's pieces are rule()'s, file by file",
+   "ok": true,
+   "detail": "aim 128.0 MiB a piece"
+  },
+  {
+   "check": "2025: the pieces the cluster's count read",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

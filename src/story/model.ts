@@ -35,7 +35,7 @@ export type StandView = {key: string; image: string; at: V3; height: number; asp
 export type TableView = {key: string; x: number; z?: number; show: number};
 export type BeamView = {key: string; from: V3; to: V3; f: number; opacity: number; lift?: number; gain?: number; tint?: string};   // lift: how high the arc rises
 export type TextView = {
-  key: string; at: V3; dx?: number; dy?: number; leader?: boolean; align?: 'left' | 'center'; opacity: number;
+  key: string; at: V3; dx?: number; dy?: number; leader?: boolean; align?: 'left' | 'center' | 'right'; opacity: number;   // right: it ends at the point
   style: 'tag' | 'title' | 'serif' | 'quote' | 'name' | 'side' | 'cell' | 'query' | 'code' | 'cost' | 'badge' | 'count' | 'credit' | 'cast' | 'tally' | 'notebook' | 'sparkui' | 'pill'
     | 'line';                          // 'line': a sentence on the viewer's side, under the notebook (DM Sans 30 px)
   text: string; sub?: string; tint?: string; cursor?: boolean;

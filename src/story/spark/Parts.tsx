@@ -2,7 +2,7 @@ import React, {useLayoutEffect, useRef} from 'react';
 import * as THREE from 'three';
 import {clamp} from '../kit';
 import type {V3} from '../model';
-import {AMBER, CYAN, PAPER, PICK, STEEL, VIOLET, columnSpans, columnX, slotOffset,
+import {AMBER, CYAN, FILE_TOP, PAPER, PICK, STEEL, VIOLET, columnSpans, columnX, slotOffset,
   type ArchiveDrawerView, type DiskView, type MachineView, type PartView, type PlanPaneView, type SheetView, type SparkState, type WorkerView} from './model';
 
 // Draws a SparkState. Nothing here knows about time. Every line is geometry: thin boxes, gathered by a Pen and drawn
@@ -200,6 +200,21 @@ const ArchiveDrawer: Draw<{d: ArchiveDrawerView; pen: Pen; k: number}> = ({d, pe
       if (o > 0.02) pen.path([[cx, y + 0.158, z0 + dz], [cx, y + 0.158, z1 + dz]], 1, hot(VIOLET, 1.5 * o * live), {dash: true, w: cw + 0.004, h: 0.008, on: 0.09, off: 0.06});
     }
   }
+  if (out && d.files && d.files.show > 0.004) {   // its files: slabs across the columns, the first at the front
+    const f = d.files, z0 = z + 0.1, z1 = zf - 0.06, deep = (z1 - z0) / f.n, y = FILE_TOP, x0 = x - d.w / 2 + 0.045, x1 = x + d.w / 2 - 0.045;
+    const lit = (s: number) => clamp(f.lit?.[s] ?? 0);
+    for (let s = 0; s <= f.n; s++) {             // the lines between them (and at both ends), bright beside a lit file
+      const zl = z1 - s * deep, g = Math.max(s > 0 ? lit(s - 1) : 0, s < f.n ? lit(s) : 0);
+      pen.line([x0, y, zl], [x1, y, zl], hot(STEEL, (0.55 + 1.1 * g) * f.show * live), 0.009, 0.006);
+    }
+    for (let s = 0; s < f.n; s++) {
+      const g = lit(s);
+      if (g < 0.01) continue;
+      const zc = z1 - (s + 0.5) * deep;
+      pen.line([x0 + 0.01, y - 0.002, zc], [x1 - 0.01, y - 0.002, zc], hot(CYAN, 0.45 * g * f.show * live), deep - 0.016, 0.004);
+      for (const sx of [x0, x1]) pen.line([sx, y, zc - deep / 2], [sx, y, zc + deep / 2], hot(STEEL, 1.4 * g * f.show * live), 0.009, 0.006);
+    }
+  }
   const wood = (c: string) => mixc(c, '#06090c', 0, live);
   return (
     <group position={[x, 0, z]}>
@@ -230,7 +245,7 @@ const PlanPane: Draw<{p: PlanPaneView; pen: Pen}> = ({p, pen}) => {
     if (l.f < 0.004 || (l.opacity ?? 1) < 0.01) continue;
     let pts = l.pts;
     if (l.bow && pts.length === 2) pts = Array.from({length: 25}, (_, i) => { const t = i / 24; return [pts[0][0] + (pts[1][0] - pts[0][0]) * t, pts[0][1] + (pts[1][1] - pts[0][1]) * t + 4 * l.bow! * t * (1 - t)] as [number, number]; });
-    pen.path(pts.map(([u, v]) => at(u, v, 0.016)), l.f, hot(l.tint ?? VIOLET, (l.gain ?? 1.7) * (l.opacity ?? 1) * p.show), {dash: l.dash !== false, w: l.w ?? 0.03, h: 0.008, up: nrm, on: 0.12, off: 0.085});
+    pen.path(pts.map(([u, v]) => at(u, v, 0.016)), l.f, hot(l.tint ?? VIOLET, (l.gain ?? 1.7) * (l.opacity ?? 1) * p.show), {dash: l.dash !== false, w: l.w ?? 0.03, h: 0.008, up: nrm, on: l.on ?? 0.12, off: l.off ?? 0.085});
   }
   for (const n of p.nodes) if (n.shape === 'box' && n.show > 0.01) {
     const [u, v] = n.at, s = n.size ?? 0.22, c = hot(n.tint ?? VIOLET, (1.3 + 0.9 * (n.lit ?? 0)) * n.show * p.show);

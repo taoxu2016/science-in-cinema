@@ -155,7 +155,7 @@ const Texts: React.FC<{pose: CamPose; items: TextView[]}> = ({pose, items}) => {
         if (c.screen) {                 // pinned to the screen: a point of a 1920 x 1080 frame. A notebook hangs from its top left corner.
           const top = c.style === 'notebook' || c.style === 'sparkui';
           return (
-            <div key={c.key} style={{position: 'absolute', left: c.screen[0] * k + (c.dx ?? 0) * k, top: c.screen[1] * k + (c.dy ?? 0) * k, transform: `translate(${c.align === 'left' || top ? '0' : '-50%'}, ${top ? '0' : '-50%'}) scale(${k})`, transformOrigin: top ? '0 0' : c.align === 'left' ? '0 50%' : '50% 50%', opacity: c.opacity, whiteSpace: 'nowrap', textShadow: '0 0 14px #04060a, 0 0 4px #04060a'}}>
+            <div key={c.key} style={{position: 'absolute', left: c.screen[0] * k + (c.dx ?? 0) * k, top: c.screen[1] * k + (c.dy ?? 0) * k, transform: `translate(${c.align === 'left' || top ? '0' : c.align === 'right' ? '-100%' : '-50%'}, ${top ? '0' : '-50%'}) scale(${k})`, transformOrigin: top ? '0 0' : c.align === 'left' ? '0 50%' : c.align === 'right' ? '100% 50%' : '50% 50%', opacity: c.opacity, whiteSpace: 'nowrap', textShadow: '0 0 14px #04060a, 0 0 4px #04060a'}}>
               {dress(c)}
             </div>
           );
@@ -169,7 +169,7 @@ const Texts: React.FC<{pose: CamPose; items: TextView[]}> = ({pose, items}) => {
         return (
           <React.Fragment key={c.key}>
             {c.leader ? <div style={{position: 'absolute', left: x, top: y, width: Math.max(0, Math.hypot(dx, dy) - (c.style === 'quote' ? 250 : 10) * k), height: 1, background: 'rgba(255,236,208,0.55)', transformOrigin: '0 0', transform: `rotate(${Math.atan2(dy, dx)}rad)`, opacity: c.opacity}} /> : null}
-            <div style={{position: 'absolute', left: x + dx, top: y + dy, transform: `translate(${c.align === 'left' ? '0' : '-50%'}, -50%) scale(${scale})`, transformOrigin: c.align === 'left' ? '0 50%' : '50% 50%', opacity: c.opacity, whiteSpace: 'nowrap', textShadow: '0 0 14px #04060a, 0 0 4px #04060a'}}>
+            <div style={{position: 'absolute', left: x + dx, top: y + dy, transform: `translate(${c.align === 'left' ? '0' : c.align === 'right' ? '-100%' : '-50%'}, -50%) scale(${scale})`, transformOrigin: c.align === 'left' ? '0 50%' : c.align === 'right' ? '100% 50%' : '50% 50%', opacity: c.opacity, whiteSpace: 'nowrap', textShadow: '0 0 14px #04060a, 0 0 4px #04060a'}}>
               {dress(c)}
             </div>
           </React.Fragment>

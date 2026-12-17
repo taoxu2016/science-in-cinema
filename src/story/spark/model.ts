@@ -60,10 +60,16 @@ export type ArchiveDrawerView = {
   show?: number;
   colw?: number[];                   // the columns' widths, as shares of the drawer (a drawing counts as a claim: measured shares only).
                                      // Left out: `cols` thin strips of one width (Episode 0)
+  files?: DrawerFiles;               // its files, shown while it is pulled out (Episode 3). Left out: no files are drawn
 };
+/** The files of an open drawer: a cut across its columns (a Parquet file holds every column for its rows), as `n` equal
+ *  slabs along its depth, the first at the front. Thin steel lines divide them (show 0..1); lit[s] 0..1 lights file s
+ *  (its outline brightens, its top takes a faint cyan wash: its bytes are being counted). Equal files are drawn equal. */
+export type DrawerFiles = {n: number; show: number; lit?: number[]};
 /** A line on the pane, in the pane's own coordinates: u across from its middle, v up from its bottom edge (world units). */
 export type PaneLine = {key: string; pts: [number, number][]; f: number; tint?: string; dash?: boolean; w?: number; opacity?: number; gain?: number;
-  bow?: number};                     // bow: a line of two points drawn as an arc rising this far (the shuffle's traffic)
+  bow?: number;                      // bow: a line of two points drawn as an arc rising this far (the shuffle's traffic)
+  on?: number; off?: number};        // a dashed line's dash and gap (default 0.12 and 0.085; a small outline wants finer dashes)
 /** A mark on the pane. dot: a step of the plan. box: a planned partition (dashed). card: a recipe (lineage). */
 export type PaneNode = {key: string; at: [number, number]; shape: 'dot' | 'box' | 'card'; show: number; tint?: string; size?: number; lit?: number};
 /** The plan pane (the driver): glass standing over the back of the table. What is drawn on it has not happened. */
@@ -225,13 +231,22 @@ export function partitions(L: SparkLayout, look: (m: number, c: number) => PartL
 }
 
 /** The archive: a drawer for each year. Each option may be a number for all drawers or a function of the drawer. */
-export function archive(L: SparkLayout, o: {pull?: Per<number>; dim?: Per<number>; sweep?: Per<number>; rest?: Per<number>; show?: Per<number>; picks?: (i: number) => {i: number; out: number}[] | undefined} = {}): ArchiveDrawerView[] {
+export function archive(L: SparkLayout, o: {pull?: Per<number>; dim?: Per<number>; sweep?: Per<number>; rest?: Per<number>; show?: Per<number>; picks?: (i: number) => {i: number; out: number}[] | undefined;
+  files?: (i: number) => DrawerFiles | undefined} = {}): ArchiveDrawerView[] {
   return Array.from({length: L.drawers}, (_, i) => ({
     key: `year${i}`, at: drawerAt(L, i), w: L.drawer.w, h: L.drawer.h, deep: L.drawer.deep, cols: L.cols,
     pull: per(o.pull, i, 0, 0), dim: per(o.dim, i, 0, 0), show: per(o.show, i, 0, 1), rest: per(o.rest, i, 0, 0),
     sweep: per(o.sweep, i, 0, L.cols), ...(o.picks?.(i) ? {picks: o.picks(i)} : {}), ...(L.colw ? {colw: L.colw} : {}),
+    ...(o.files?.(i) ? {files: o.files(i)} : {}),
   }));
 }
+/** File s of n in drawer i, pulled out `pull`: the middle of its top (where its bytes rise from), and its depth. */
+export function fileSlab(L: SparkLayout, i: number, s: number, n: number, pull: number): {at: V3; deep: number} {
+  const at = drawerAt(L, i), z0 = at[2] + 0.1, z1 = at[2] + pull - 0.06, deep = (z1 - z0) / n;
+  return {at: [at[0], FILE_TOP, z1 - (s + 0.5) * deep], deep};
+}
+/** The height of the columns' tops in an open drawer: the files' lines lie just above it. */
+export const FILE_TOP = 0.366;
 /** The year on the front of each drawer (invented example data). size: the height of the figures on the model. */
 export function yearLabels(L: SparkLayout, first: number, o: {pull?: Per<number>; opacity?: Per<number>} = {}): TextView[] {
   return Array.from({length: L.drawers}, (_, i) => {
@@ -304,6 +319,48 @@ export const totals = (L: SparkLayout, heights: number[], look: (r: number) => P
 /** Code in the dark margin beside the model (tutorials): real text, left of the table. Use with the `withCode` camera. */
 export const codeMargin = (L: SparkLayout, text: string, o: {full?: string; opacity?: number; cursor?: boolean; sub?: string} = {}): TextView =>
   ({key: 'code', at: [-spanOf(L) / 2 - 0.9, 1.0, 0.6], style: 'code', align: 'left', dx: -620, text, opacity: o.opacity ?? 1, ...(o.full ? {full: o.full} : {}), ...(o.cursor ? {cursor: true} : {}), ...(o.sub ? {sub: o.sub} : {})});
+
+// ---- packing on the pane (Episode 3): how the driver cuts files into pieces before a row is read. All in the pane's own
+// coordinates (u across from its middle, v up from its bottom edge), at whatever scale the scene chooses (pane units a MB).
+// A file, as the driver counts it, is a bar of its bytes (cyan, faint: a size, not receipts) with its opening cost on its
+// end (a steel cap: not data). A piece is a dashed violet outline: planned, empty until files go in. Levels (the 4 MB floor,
+// the 128 MB ceiling) are steel lines across. Only pane lines: the pane draws them, and episodes 04 to 06 can reuse them.
+/** Which way a block or an outline points on the pane: angle in degrees, 0 standing up, 90 lying, pointing right. */
+export const packDir = (angle: number): [number, number] => [Math.sin((angle * Math.PI) / 180), Math.cos((angle * Math.PI) / 180)];
+/** A block h long from its foot (u, v, the middle of its foot), w wide, pointing at `angle` (0: standing from v to v + h):
+ *  a file's bytes (cyan), or its opening cost (a steel cap). A gap of `gap` is left at each end, so blocks laid end to end
+ *  still read as separate. */
+export function packBlock(key: string, u: number, v: number, w: number, h: number, kind: 'bytes' | 'cap', o: {opacity?: number; lit?: number; gap?: number; angle?: number} = {}): PaneLine[] {
+  const gap = Math.min(o.gap ?? 0.003, h / 4), op = o.opacity ?? 1, lit = o.lit ?? 0, [du, dv] = packDir(o.angle ?? 0);
+  if (h < 0.002 || op < 0.01) return [];
+  return [{key, pts: [[u + du * gap, v + dv * gap], [u + du * (h - gap), v + dv * (h - gap)]], f: 1, tint: kind === 'bytes' ? CYAN : STEEL, dash: false, w,
+    gain: kind === 'bytes' ? 0.5 + 0.9 * lit : 0.85 + 0.9 * lit, ...(op < 0.999 ? {opacity: op} : {})}];
+}
+/** A piece's outline, w wide and h long from its foot (u, v, the middle of its foot), pointing at `angle` (0: standing);
+ *  dashed (planned), drawn round from its foot as far as f. */
+export function packOutline(key: string, u: number, v: number, w: number, h: number, o: {f?: number; opacity?: number; lit?: number; tint?: string; dash?: boolean; angle?: number} = {}): PaneLine {
+  const [du, dv] = packDir(o.angle ?? 0), nu = dv * (w / 2), nv = -du * (w / 2), op = o.opacity ?? 1;
+  const pts: [number, number][] = [[u - nu, v - nv], [u + nu, v + nv], [u + nu + du * h, v + nv + dv * h], [u - nu + du * h, v - nv + dv * h], [u - nu, v - nv]];
+  return {key, pts, f: o.f ?? 1, tint: o.tint ?? VIOLET, dash: o.dash ?? true, w: 0.016,
+    gain: 1.45 + 0.9 * (o.lit ?? 0), on: 0.05, off: 0.036, ...(op < 0.999 ? {opacity: op} : {})};
+}
+/** A level across the pane at v, from u0 to u1, drawn from u0 as far as f: the 4 MB floor, the 128 MB ceiling. */
+export function packLevel(key: string, u0: number, u1: number, v: number, o: {f?: number; opacity?: number; lit?: number; tint?: string} = {}): PaneLine {
+  const op = o.opacity ?? 1;
+  return {key, pts: [[u0, v], [u1, v]], f: o.f ?? 1, tint: o.tint ?? STEEL, dash: false, w: 0.014, gain: 1.1 + 0.9 * (o.lit ?? 0), ...(op < 0.999 ? {opacity: op} : {})};
+}
+/** A core drawn on the pane, as a diagram (more cores than the table has): a small square, steel when idle, cyan when
+ *  it has work (work 0..1). */
+export function packMark(key: string, u: number, v: number, o: {show?: number; work?: number; size?: number} = {}): PaneLine[] {
+  const s = o.size ?? 0.07, show = o.show ?? 1, work = o.work ?? 0;
+  if (show < 0.01) return [];
+  return [{key, pts: [[u - s / 2, v], [u + s / 2, v]], f: 1, tint: mixHex(STEEL, CYAN, Math.min(1, work * 2)), dash: false, w: s, gain: (0.55 + 1.3 * work) * show}];
+}
+/** a + (b - a) t, for two colours written #rrggbb. */
+export function mixHex(a: string, b: string, t: number): string {
+  const c = (h: string, i: number) => parseInt(h.slice(1 + 2 * i, 3 + 2 * i), 16);
+  return '#' + [0, 1, 2].map((i) => Math.round(c(a, i) + (c(b, i) - c(a, i)) * Math.min(1, Math.max(0, t))).toString(16).padStart(2, '0')).join('');
+}
 
 // ---- camera presets: boom-camera keys without a time. Add `t`, and subtract the drift as the scenes of episode 3 do.
 export type View = Omit<CamKey, 't'>;
