@@ -6,7 +6,8 @@ Only the folder names in quotes are swapped for the real folders under out/demo-
 
 Results on 16 December 2026 (PySpark 4.3.0, local[4], 4,000,000 receipts split by year, 400,000 in 2025, 8 files):
 - Cells 1 to 3 together: 0.09 to 0.14 s. The read runs one tiny job (1 task, no records); filter and withColumn run
-  nothing and add no SQL entry. The write: 0.62 to 1.21 s, 1 job, 4 tasks, 400,000 records, 1 of 10 year folders.
+  nothing and add no SQL entry. The write: 0.62 to 0.92 s once Spark is warm (1.21 and 2.95 s on two first, cold runs),
+  1 job, 4 tasks, 400,000 records, 1 of 10 year folders. The film draws the last run: 0.07, 0.01, 0.01 and 0.84 s.
 - Each action is exactly one entry in the SQL / DataFrame tab. In the Jobs tab, count() is 2 jobs (2 stages run,
   1 skipped, with AQE on); write() is 1.
 - count() reads no column (ReadSchema struct<>) and never runs the regex: 0.10 to 0.23 s. write() reads id, store,
@@ -14,8 +15,8 @@ Results on 16 December 2026 (PySpark 4.3.0, local[4], 4,000,000 receipts split b
 - The SQL tab's "size of files read" is 30.3 MiB for BOTH actions: it counts the files opened, not the bytes read.
   Show what each action reads with its ReadSchema, never with that figure.
 - read.csv with inferSchema, before any action: 2 jobs, 300,005 records read, 1.42 s.
-- Persist does not always pay: a store summary used by two actions was 1.8x as fast persisted with 4 shuffle
-  partitions, and 3.1x as slow with the default 200 (2.6x on an earlier run). Episode 08's subject.
+- Persist does not always pay: a store summary used by two actions was 1.8x to 1.9x as fast persisted with 4 shuffle
+  partitions, and 2.6x to 3.1x as slow with the default 200 (three runs). Episode 08's subject.
 - groupBy(store): AQE on, tasks [4, 1]; AQE off, tasks [4, 200] (for episode 02).
 Timings vary by tenths from run to run; the film draws the last (warm) run saved in public/spark01/ui.json.
 Rerun after any change here, and take every number in the script from what it prints."""
@@ -30,10 +31,10 @@ pq, csv = receipts(spark)
 OUT = os.path.join(DATA, 'receipts_2025')
 
 # The notebook as the film shows it (Episode 1, scenes Cells and Again).
-CELLS = [
+CELLS = [                 # no line longer than 44 characters: the film's notebook is 780 px wide (16 December 2026)
     'receipts = spark.read.parquet("receipts")',
     'y2025 = receipts.filter(col("year") == 2025)',
-    'clean = y2025.withColumn(\n    "ref", regexp_extract("note", r"ref:(\\w{12})", 1))',
+    'clean = y2025.withColumn(\n    "ref", regexp_extract(\n        "note", r"ref:(\\w{12})", 1))',
     'clean.write.parquet("receipts_2025")',
 ]
 DEBUG = 'clean.count()'   # the debugging cell added above the write in scene Again

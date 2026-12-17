@@ -2,7 +2,7 @@ import React, {useLayoutEffect, useRef} from 'react';
 import * as THREE from 'three';
 import {clamp} from '../kit';
 import type {V3} from '../model';
-import {AMBER, CYAN, PAPER, PICK, STEEL, VIOLET, columnX, slotOffset,
+import {AMBER, CYAN, PAPER, PICK, STEEL, VIOLET, columnSpans, columnX, slotOffset,
   type ArchiveDrawerView, type DiskView, type MachineView, type PartView, type PlanPaneView, type SheetView, type SparkState} from './model';
 
 // Draws a SparkState. Nothing here knows about time. Every line is geometry: thin boxes, gathered by a Pen and drawn
@@ -152,10 +152,22 @@ const Part: Draw<{p: PartView; pen: Pen; k: number; pool: THREE.Texture}> = ({p,
 const ArchiveDrawer: Draw<{d: ArchiveDrawerView; pen: Pen; k: number}> = ({d, pen, k}) => {
   const show = d.show ?? 1;
   if (show < 0.01) return null;
-  const live = k * (1 - 0.72 * d.dim), [x, , z] = d.at, zf = z + d.pull, out = d.pull > 0.02;
+  const live = k * (1 - 0.72 * d.dim) * show, [x, , z] = d.at, zf = z + d.pull, out = d.pull > 0.02;   // show: it comes out of the dark
   pen.line([x - d.w / 2 + 0.03, d.h - 0.035, zf + 0.034], [x + d.w / 2 - 0.03, d.h - 0.035, zf + 0.034], hot(STEEL, 0.85 * live), 0.012, 0.012);
   pen.block([x - 0.13, d.h * 0.25, zf + 0.04], [x + 0.13, d.h * 0.25, zf + 0.04], hot('#93a8b5', 0.9 * live), 0.03, 0.035);
-  if (out) {
+  if (out && d.colw) {                 // columns of different widths, side by side (their shares measured)
+    const z0 = z + 0.1, z1 = zf - 0.06, rest = d.rest ?? 0, sweep = d.sweep ?? d.cols;
+    columnSpans(d.w, d.colw).forEach((s, i) => {
+      const pick = d.picks?.find((p) => p.i === i), o = pick?.out ?? 0, lit = clamp(sweep - i);
+      const cx = x + s.x, y = 0.21 + PICK.up * o, dz = PICK.fwd * o;
+      const tone = (0.42 + 0.58 * lit) * (1 - 0.8 * rest * (1 - o)) * live;
+      pen.block([cx, y, z0 + dz], [cx, y, z1 + dz], mixc(i % 2 ? '#6a8396' : '#7891a4', '#7c6fd6', o * 0.55, tone * (1 + 0.5 * o)), s.w, 0.3);
+      const edge = hot(STEEL, (0.35 + 0.75 * lit) * (1 - 0.8 * rest * (1 - o)) * live);       // its top edges, so a thin column still reads as one
+      pen.line([cx - s.w / 2, y + 0.152, z1 + dz + 0.002], [cx + s.w / 2, y + 0.152, z1 + dz + 0.002], edge, 0.008, 0.008);
+      for (const sx of [-1, 1]) pen.line([cx + (sx * s.w) / 2, y + 0.152, z0 + dz], [cx + (sx * s.w) / 2, y + 0.152, z1 + dz], edge, 0.006, 0.006);
+      if (o > 0.02) pen.path([[cx, y + 0.158, z0 + dz], [cx, y + 0.158, z1 + dz]], 1, hot(VIOLET, 1.5 * o * live), {dash: true, w: s.w + 0.004, h: 0.008, on: 0.09, off: 0.06});
+    });
+  } else if (out) {
     const z0 = z + 0.1, z1 = zf - 0.06, rest = d.rest ?? 0, sweep = d.sweep ?? d.cols, cw = Math.min(0.016, ((d.w - 0.14) / d.cols) * 0.62);
     for (let i = 0; i < d.cols; i++) {
       const pick = d.picks?.find((p) => p.i === i), o = pick?.out ?? 0, lit = clamp(sweep - i);
@@ -186,9 +198,10 @@ const PlanPane: Draw<{p: PlanPaneView; pen: Pen}> = ({p, pen}) => {
   const a = (p.tilt * Math.PI) / 180, nrm: V3 = [0, Math.sin(a), Math.cos(a)];
   const at = (u: number, v: number, n = 0.012): V3 => [p.at[0] + u, p.at[1] + v * Math.cos(a) + n * nrm[1], p.at[2] - v * Math.sin(a) + n * nrm[2]];
   const frame = mixc(STEEL, '#dcecf7', p.lit, (0.4 + 0.5 * p.lit) * p.show), W = p.w / 2, H = p.h, flat = {w: 0.024, h: 0.008, up: nrm};
-  pen.path([at(-W, 0), at(W, 0), at(W, H), at(-W, H), at(-W, 0)], 1, frame, {dash: false, ...flat});
+  const drawn = p.draw ?? 1, glass = p.draw === undefined ? 1 : clamp((drawn - 0.6) / 0.4), feet = p.draw === undefined ? 1 : clamp((drawn - 0.85) / 0.15);
+  pen.path([at(-W, 0), at(W, 0), at(W, H), at(-W, H), at(-W, 0)], drawn, frame, {dash: false, ...flat});
   for (const sx of [-1, 1]) {          // the feet it stands on
-    pen.line(at(sx * (W - 0.5), 0), [p.at[0] + sx * (W - 0.5), 0, p.at[2] + 0.05], hot(STEEL, 0.4 * p.show), 0.02, 0.02, [0, 0, 1]);
+    if (feet > 0.004) pen.line(at(sx * (W - 0.5), 0), [p.at[0] + sx * (W - 0.5), 0, p.at[2] + 0.05], hot(STEEL, 0.4 * p.show * feet), 0.02, 0.02, [0, 0, 1]);
   }
   for (const l of p.lines) {
     if (l.f < 0.004 || (l.opacity ?? 1) < 0.01) continue;
@@ -202,8 +215,8 @@ const PlanPane: Draw<{p: PlanPaneView; pen: Pen}> = ({p, pen}) => {
   }
   return (
     <group position={p.at} rotation={[-a, 0, 0]}>
-      <mesh position={[0, H / 2, 0]} renderOrder={1}><planeGeometry args={[p.w, H]} /><meshBasicMaterial color="#0a1822" transparent opacity={(0.34 + 0.2 * p.lit) * p.show} depthWrite={false} /></mesh>
-      <mesh position={[0, H / 2, 0.004]} renderOrder={2}><planeGeometry args={[p.w, H]} /><meshBasicMaterial color={hot(VIOLET, 0.5)} transparent opacity={0.07 * p.lit * p.show} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} /></mesh>
+      <mesh position={[0, H / 2, 0]} renderOrder={1}><planeGeometry args={[p.w, H]} /><meshBasicMaterial color="#0a1822" transparent opacity={(0.34 + 0.2 * p.lit) * p.show * glass} depthWrite={false} /></mesh>
+      <mesh position={[0, H / 2, 0.004]} renderOrder={2}><planeGeometry args={[p.w, H]} /><meshBasicMaterial color={hot(VIOLET, 0.5)} transparent opacity={0.07 * p.lit * p.show * glass} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} /></mesh>
       {p.nodes.filter((n) => n.show > 0.01 && n.shape !== 'box').map((n) => {
         const s = n.size ?? (n.shape === 'dot' ? 0.1 : 0.26), o = n.show * p.show, lit = n.lit ?? 0;
         if (n.shape === 'dot') return (

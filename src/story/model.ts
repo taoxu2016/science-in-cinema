@@ -36,10 +36,28 @@ export type TableView = {key: string; x: number; z?: number; show: number};
 export type BeamView = {key: string; from: V3; to: V3; f: number; opacity: number; lift?: number; gain?: number; tint?: string};   // lift: how high the arc rises
 export type TextView = {
   key: string; at: V3; dx?: number; dy?: number; leader?: boolean; align?: 'left' | 'center'; opacity: number;
-  style: 'tag' | 'title' | 'serif' | 'quote' | 'name' | 'side' | 'cell' | 'query' | 'code' | 'cost' | 'badge' | 'count' | 'credit' | 'cast' | 'tally';
+  style: 'tag' | 'title' | 'serif' | 'quote' | 'name' | 'side' | 'cell' | 'query' | 'code' | 'cost' | 'badge' | 'count' | 'credit' | 'cast' | 'tally' | 'notebook';
   text: string; sub?: string; tint?: string; cursor?: boolean;
   full?: string;                    // typed text: the whole text, so its box has its final size from the first letter
   world?: number;                   // text height in world units: the text grows and shrinks with the model
+  screen?: [number, number];        // pinned to the screen instead of the model: this point of a 1920 x 1080 frame (`at` is then unused)
+  cells?: NotebookCell[];           // style 'notebook': the cells, top to bottom (`text` is its title, `sub` unused)
+};
+/** One cell of a notebook (the Spark tutorials' code beside the model): real code, and the time it took when it ran.
+ *  Every number is 0..1. The cell's edge says what running it did: violet while it only added to the plan, cyan while
+ *  it did work (the series' colours). */
+export type NotebookCell = {
+  code: string;                     // exactly as it ran; lines split at \n
+  show: number;                     // the cell's box appears
+  type?: number;                    // how much of its code is there (1: all)
+  run?: number;                     // its edge burns: it is running now
+  kind?: 'plan' | 'work';           // what running it did: violet (planned only) or cyan (work)
+  done?: number;                    // it has run: its edge keeps a dim light, and `out` shows
+  out?: string;                     // what it printed, such as its time ("0.07 s")
+  outLit?: number;                  // the output brightens (while it is being counted, or talked about)
+  focus?: number;                   // the cell is being talked about: its border brightens
+  marks?: {text: string; tint: string; on: number}[];   // words of its code lit in a colour (every place they occur)
+  cursor?: number;                  // 0..1: a cursor at the end of its code (blink it in the scene)
 };
 // Money, and the cards that reach for it
 export const MONEY = '#8df5b0';

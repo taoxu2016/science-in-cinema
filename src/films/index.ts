@@ -5,10 +5,12 @@ import {DATA} from './data/film';
 import {FASTER} from './faster/film';
 import {METHOD} from './method/film';
 import {SPARK} from './spark/film';
+import {SPARK01} from './spark01/film';
 
 export const FILMS: Film[] = [
   DATA,      // episode 1: Where does the data live?
   FASTER,    // episode 2: How do you make a computer faster?
   METHOD,    // episode 3: The Better Method
-  SPARK,     // Spark series, episode 0: Where does the time go? (no scenes built yet)
+  SPARK,     // Spark series, episode 0: Where does the time go?
+  SPARK01,   // Spark series, episode 1: Why is my Spark notebook fast until the last cell? (scene Cells built)
 ];

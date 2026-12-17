@@ -2,10 +2,18 @@ import {Bloom, EffectComposer, Vignette} from '@react-three/postprocessing';
 import {useThree} from '@react-three/fiber';
 import {ThreeCanvas} from '@remotion/three';
 import React, {useLayoutEffect, useMemo} from 'react';
-import {AbsoluteFill, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import * as THREE from 'three';
 import type {CamPose, Word} from './kit';
-import type {ModelState, TextView} from './model';
+import type {ModelState, NotebookCell, TextView} from './model';
+
+// DM Mono, for code in a notebook (the Spark tutorials). It ships in public/fonts (SIL Open Font License, see OFL.txt
+// there), so a render never depends on what fonts a machine has. Every frame waits until it has loaded.
+if (typeof document !== 'undefined' && typeof FontFace !== 'undefined') {
+  const wait = delayRender('DM Mono');
+  Promise.all([400, 500].map((w) => new FontFace('DM Mono', `url(${staticFile(`fonts/dm-mono-latin-${w}-normal.woff2`)}) format('woff2')`, {weight: String(w)}).load().then((f) => document.fonts.add(f))))
+    .then(() => continueRender(wait), () => continueRender(wait));
+}
 import {ModelScene} from './ModelScene';
 import {filmAt, type Film} from './film';
 
@@ -19,7 +27,55 @@ const Cam: React.FC<{pose: CamPose}> = ({pose}) => {
 };
 
 const SANS = '"DM Sans", sans-serif', SERIF = '"Crimson Text", serif', TYPED = '"Courier 10 Pitch", "Courier New", Courier, monospace';
+const MONO = '"DM Mono", "DejaVu Sans Mono", monospace';
 const TAG: React.CSSProperties = {font: `500 26px ${SANS}`, letterSpacing: 6, textTransform: 'uppercase', color: '#ffe9cc'};
+
+// ---- A notebook: cells of real code, stacked, each with the time it took. Pinned to the screen (your side of it).
+const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const rgba = (hex: string, a: number) => `rgba(${rgb(hex).join(',')},${Math.max(0, Math.min(1, a)).toFixed(3)})`;
+const mixRgb = (a: string, b: string, t: number) => { const x = rgb(a), y = rgb(b), u = Math.max(0, Math.min(1, t)); return x.map((v, i) => Math.round(v + (y[i] - v) * u)); };
+const blend = (a: string, b: string, t: number) => `rgb(${mixRgb(a, b, t).join(',')})`;
+const mixA = (a: string, b: string, t: number, alpha: number) => `rgba(${mixRgb(a, b, t).join(',')},${Math.max(0, Math.min(1, alpha)).toFixed(3)})`;
+const NB = {w: 700, code: '#e2f1f8', out: '#9fc3d2', edge: '#9db4c2', plan: '#a78bff', work: '#7fe3ff'};
+/** The code of a cell with some of its words lit: every place each mark's text occurs as a whole word. */
+function marked(code: string, marks: NotebookCell['marks']): React.ReactNode[] {
+  const lit = (marks ?? []).filter((m) => m.on > 0.004);
+  if (!lit.length) return [code];
+  const re = new RegExp(`\\b(${lit.map((m) => m.text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`, 'g');
+  const out: React.ReactNode[] = [];
+  let last = 0, m: RegExpExecArray | null;
+  while ((m = re.exec(code))) {
+    const mark = lit.find((x) => x.text === m![0])!;
+    out.push(code.slice(last, m.index), <span key={m.index} style={{color: blend(NB.code, mark.tint, mark.on), textShadow: `0 0 ${14 * mark.on}px ${rgba(mark.tint, 0.55 * mark.on)}`}}>{m[0]}</span>);
+    last = m.index + m[0].length;
+  }
+  out.push(code.slice(last));
+  return out;
+}
+const NotebookBox: React.FC<{c: NotebookCell}> = ({c}) => {
+  const show = Math.max(0, Math.min(1, c.show)), run = c.run ?? 0, done = c.done ?? 0, focus = c.focus ?? 0;
+  const hue = c.kind === 'work' ? NB.work : NB.plan;
+  const typed = c.code.slice(0, Math.round(c.code.length * Math.max(0, Math.min(1, c.type ?? 1))));
+  const box: React.CSSProperties = {font: `400 24px/1.46 ${MONO}`, whiteSpace: 'pre', padding: '13px 22px 13px 28px'};
+  const edge = run > 0.004 ? rgba(hue, 0.35 + 0.65 * run) : done > 0.004 ? rgba(hue, 0.18 + 0.32 * done) : rgba(NB.edge, 0.16);
+  return (
+    <div style={{opacity: show, transform: `translateY(${(1 - show) * 10}px)`, marginBottom: 6}}>
+      <div style={{position: 'relative', color: NB.code, borderRadius: 8, background: 'rgba(7,13,18,0.9)',
+        border: `1px solid ${mixA(NB.edge, '#d6f3ff', focus, 0.26 + 0.6 * focus)}`,
+        boxShadow: focus > 0.004 ? `0 0 ${22 * focus}px ${rgba('#bfeaff', 0.16 * focus)}` : 'none'}}>
+        <div style={{position: 'absolute', left: 0, top: 0, bottom: 0, width: 6, borderRadius: '8px 0 0 8px', background: edge,
+          boxShadow: run > 0.004 ? `0 0 ${16 * run}px ${rgba(hue, 0.9 * run)}` : 'none'}} />
+        <div style={{...box, visibility: 'hidden'}}>{c.code}</div>
+        <div style={{...box, position: 'absolute', left: 0, top: 0}}>
+          {marked(typed, c.marks)}
+          {(c.cursor ?? 0) > 0.004 ? <span style={{display: 'inline-block', width: 13, height: 25, marginLeft: 2, verticalAlign: -5, background: rgba(NB.work, c.cursor ?? 0)}} /> : null}
+        </div>
+      </div>
+      <div style={{height: 36, padding: '6px 0 0 28px', font: `500 22px ${SANS}`, letterSpacing: 0.5, fontVariantNumeric: 'tabular-nums',
+        color: blend(NB.out, '#f0fcff', c.outLit ?? 0), opacity: done, textShadow: (c.outLit ?? 0) > 0.01 ? `0 0 ${12 * (c.outLit ?? 0)}px ${rgba(NB.work, 0.5 * (c.outLit ?? 0))}` : undefined}}>{c.out ?? ''}</div>
+    </div>
+  );
+};
 function dress(x: TextView): React.ReactNode {
   switch (x.style) {
     case 'tag': return <div style={{...TAG, ...(x.tint ? {color: x.tint} : {})}}>{x.text}</div>;
@@ -48,6 +104,12 @@ function dress(x: TextView): React.ReactNode {
         </div>
       );
     }
+    case 'notebook': return (
+      <div style={{width: NB.w}}>
+        {x.text ? <div style={{...TAG, fontSize: 21, letterSpacing: 6, color: x.tint ?? '#d7e3ea', margin: '0 0 16px 2px'}}>{x.text}</div> : null}
+        {(x.cells ?? []).map((c, i) => <NotebookBox key={i} c={c} />)}
+      </div>
+    );
     case 'cell': return <div style={{font: `700 100px ${SANS}`, color: x.tint ?? '#08161d', fontVariantNumeric: 'tabular-nums', letterSpacing: 2, textShadow: 'none'}}>{x.text}</div>;
     case 'query': {
       const box: React.CSSProperties = {font: `38px ${TYPED}`, padding: '18px 34px', whiteSpace: 'pre'};
@@ -71,6 +133,14 @@ const Texts: React.FC<{pose: CamPose; items: TextView[]}> = ({pose, items}) => {
   return (
     <AbsoluteFill style={{pointerEvents: 'none'}}>
       {items.filter((c) => c.opacity > 0.01).map((c) => {
+        if (c.screen) {                 // pinned to the screen: a point of a 1920 x 1080 frame. A notebook hangs from its top left corner.
+          const top = c.style === 'notebook';
+          return (
+            <div key={c.key} style={{position: 'absolute', left: c.screen[0] * k + (c.dx ?? 0) * k, top: c.screen[1] * k + (c.dy ?? 0) * k, transform: `translate(${c.align === 'left' || top ? '0' : '-50%'}, ${top ? '0' : '-50%'}) scale(${k})`, transformOrigin: top ? '0 0' : c.align === 'left' ? '0 50%' : '50% 50%', opacity: c.opacity, whiteSpace: 'nowrap', textShadow: '0 0 14px #04060a, 0 0 4px #04060a'}}>
+              {dress(c)}
+            </div>
+          );
+        }
         v.set(...c.at).applyMatrix4(cam.matrixWorldInverse);
         const depth = -v.z;
         v.applyMatrix4(cam.projectionMatrix);

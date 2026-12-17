@@ -52,6 +52,8 @@ export type ArchiveDrawerView = {
   picks?: {i: number; out: number}[];   // the columns the plan reads: out 0..1 lifts one up and forward, with a dashed violet edge
   rest?: number;                     // 0..1: the columns not picked go dark
   show?: number;
+  colw?: number[];                   // the columns' widths, as shares of the drawer (a drawing counts as a claim: measured shares only).
+                                     // Left out: `cols` thin strips of one width (Episode 0)
 };
 /** A line on the pane, in the pane's own coordinates: u across from its middle, v up from its bottom edge (world units). */
 export type PaneLine = {key: string; pts: [number, number][]; f: number; tint?: string; dash?: boolean; w?: number; opacity?: number; gain?: number;
@@ -65,6 +67,7 @@ export type PlanPaneView = {
   show: number;
   lit: number;                       // 0 a faint outline .. 1 awake
   lines: PaneLine[]; nodes: PaneNode[];
+  draw?: number;                     // 0..1: its frame draws itself, as a line running round it; the glass and the feet come once it is round
 };
 /** A line through the air, in world coordinates: a thread from the plan down to the thing it means. */
 export type PathView = {key: string; pts: V3[]; f: number; tint?: string; dash?: boolean; w?: number; opacity?: number; gain?: number};
@@ -91,6 +94,7 @@ export type SparkLayout = {
   pane: {w: number; h: number; y: number; z: number; tilt: number};
   disk: {z: number; d: number};
   frontZ: number;                    // where results stand, in front of the machines
+  colw?: number[];                   // the columns' widths as shares of a drawer, when they differ (see ArchiveDrawerView.colw)
 };
 /** A layout for `machines` machines of `cores` cores, the archive behind them and the pane over the archive.
  *  Episode 0: sparkLayout() (5 x 4, ten drawers of forty columns). A close-up tutorial: sparkLayout({machines: 2, drawers: 0}). */
@@ -133,6 +137,15 @@ export function paneAt(L: SparkLayout, u: number, v: number, n = 0): V3 {
 }
 /** Column i of a drawer: its x from the drawer's middle. */
 export const columnX = (w: number, cols: number, i: number) => (i - (cols - 1) / 2) * ((w - 0.14) / cols);
+/** Columns of different widths (colw: shares of the drawer, in order): each one's middle (x from the drawer's middle) and width.
+ *  A share too thin to see is drawn `least` wide; the widest column gives up the difference. */
+export function columnSpans(w: number, colw: number[], least = 0.022, gap = 0.014): {x: number; w: number}[] {
+  const inner = w - 0.14, sum = colw.reduce((a, b) => a + b, 0), raw = colw.map((s) => (s / sum) * inner);
+  const wide = raw.indexOf(Math.max(...raw)), extra = raw.reduce((a, r, i) => a + (i !== wide && r < least ? least - r : 0), 0);
+  const ws = raw.map((r, i) => (i === wide ? r - extra : Math.max(r, least)));
+  let x = -inner / 2;
+  return ws.map((cw) => { const s = {x: x + cw / 2, w: Math.max(0.006, cw - gap)}; x += cw; return s; });
+}
 /** How far a picked column lifts out of its drawer (and comes forward: 0, so it never cuts through the drawer's front). */
 export const PICK = {up: 0.4, fwd: 0};
 /** The near top corner of a picked column: where its name is pinned. */
@@ -188,7 +201,7 @@ export function archive(L: SparkLayout, o: {pull?: Per<number>; dim?: Per<number
   return Array.from({length: L.drawers}, (_, i) => ({
     key: `year${i}`, at: drawerAt(L, i), w: L.drawer.w, h: L.drawer.h, deep: L.drawer.deep, cols: L.cols,
     pull: per(o.pull, i, 0, 0), dim: per(o.dim, i, 0, 0), show: per(o.show, i, 0, 1), rest: per(o.rest, i, 0, 0),
-    sweep: per(o.sweep, i, 0, L.cols), ...(o.picks?.(i) ? {picks: o.picks(i)} : {}),
+    sweep: per(o.sweep, i, 0, L.cols), ...(o.picks?.(i) ? {picks: o.picks(i)} : {}), ...(L.colw ? {colw: L.colw} : {}),
   }));
 }
 /** The year on the front of each drawer (invented example data). size: the height of the figures on the model. */
