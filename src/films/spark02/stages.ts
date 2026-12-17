@@ -87,31 +87,31 @@ const REFETCH_LEN = 0.5;
 const readdAt = (T: StagesTimes) => refetchAt(T) + REFETCH_LEN - 0.05;
 
 // ---- where things are
-const slot = (mc: [number, number]): V3 => slotAt(L, mc[0], mc[1]);
-const ADD_SLOT = slot(ADD_AT);
+export const slot = (mc: [number, number]): V3 => slotAt(L, mc[0], mc[1]);
+export const ADD_SLOT = slot(ADD_AT);
 /** A box on the pane (world): a counting task's over its core, below the cut; the adding task's above it. */
-const boxWorld = (mc: [number, number], v: number): V3 => paneAt(L, slot(mc)[0], v, 0.02);
-const HOVER = 0.5;                                              // how high the waiting stage hangs over its core
+export const boxWorld = (mc: [number, number], v: number): V3 => paneAt(L, slot(mc)[0], v, 0.02);
+export const HOVER = 0.5;                                              // how high the waiting stage hangs over its core
 /** A path from a to b, rising in an arc (for a thread drawn as a task flies). */
-function arc(a: V3, b: V3, lift: number, n = 16): V3[] {
+export function arc(a: V3, b: V3, lift: number, n = 16): V3[] {
   return Array.from({length: n + 1}, (_, i) => { const e = i / n; return [lerp(a[0], b[0], e), lerp(a[1], b[1], e) + Math.sin(Math.PI * e) * lift, lerp(a[2], b[2], e)] as V3; });
 }
-const along = (pts: V3[], e: number): V3 => {
+export const along = (pts: V3[], e: number): V3 => {
   const x = Math.min(pts.length - 1.0001, Math.max(0, e * (pts.length - 1))), i = Math.floor(x), f = x - i;
   return [lerp(pts[i][0], pts[i + 1][0], f), lerp(pts[i][1], pts[i + 1][1], f), lerp(pts[i][2], pts[i + 1][2], f)];
 };
 /** A task's outline: the kit's partition, at `at`, `s` times its size (small on the pane, whole on its core). */
-const task = (key: string, at: V3, look: PartLook, s = 1): PartView => ({key, at, w: L.part.w * s, d: L.part.d * s, h: L.part.h * s, ...look});
+export const task = (key: string, at: V3, look: PartLook, s = 1): PartView => ({key, at, w: L.part.w * s, d: L.part.d * s, h: L.part.h * s, ...look});
 /** The frame of a stage: a closed thread lying round its tasks' slots. */
-function frame(slots: V3[], y: number, pad: [number, number] = [0.21, 0.38]): V3[] {
+export function frame(slots: V3[], y: number, pad: [number, number] = [0.21, 0.38]): V3[] {
   const xs = slots.map((p) => p[0]), zs = slots.map((p) => p[2]);
   const x0 = Math.min(...xs) - pad[0], x1 = Math.max(...xs) + pad[0], z0 = Math.min(...zs) - pad[1], z1 = Math.max(...zs) + pad[1];
   return [[x0, y, z1], [x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]];
 }
-const FRAME_Y = L.bench.h + 0.03;
-const FRAME1 = frame([0, 1, 2, 3].map((k) => slot(MAP_AT[k])), FRAME_Y);
-const frame2 = (y: number) => frame([ADD_SLOT], y, [0.16, 0.33]);
-const NEUTRAL = '#d7e3ea';
+export const FRAME_Y = L.bench.h + 0.03;
+export const FRAME1 = frame([0, 1, 2, 3].map((k) => slot(MAP_AT[k])), FRAME_Y);
+export const frame2 = (y: number) => frame([ADD_SLOT], y, [0.16, 0.33]);
+export const NEUTRAL = '#d7e3ea';
 
 // ---- the camera: the whole model; nearer on the pane and the table for the tasks; close on the executors for the numbers;
 // back to the pane and the table for the cut and the frames
@@ -122,7 +122,7 @@ const PANE_TABLE: View = {target: [0.35, 1.18, -1.15], az: 5, el: 21, dist: 13.3
 /** Close on the executors, with 2025's drawer at the back on the right. */
 const TABLE: View = {target: [0.55, 0.42, -0.35], az: 5, el: 34, dist: 8.9};
 /** The pane, the table and the stage frames on it. */
-const FRAMES: View = {target: [0.35, 1.1, -1.05], az: 5, el: 24, dist: 13.4};
+export const FRAMES: View = {target: [0.35, 1.1, -1.05], az: 5, el: 24, dist: 13.4};
 const view = (T: StagesTimes, t: number, v: View): CamKey => ({t, ...v, az: v.az - 0.22 * (t - T.start)});
 export function stagesCamera(t: number, S: Spark02Times): CamPose {
   const T = S.stages;

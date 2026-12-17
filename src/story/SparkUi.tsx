@@ -1,5 +1,5 @@
 import React from 'react';
-import type {SparkUiLine, SparkUiQuery, SparkUiView} from './model';
+import type {SparkUiJob, SparkUiLine, SparkUiQuery, SparkUiView} from './model';
 
 // The Spark UI, close up (the Spark tutorials' "one view that leaves the table"). It is drawn in the channel's dark, not
 // shot from a screen: every word and figure is the UI's own, copied from a saved run (public/<id>/ui.json); a close-up may
@@ -101,6 +101,66 @@ const colW = (L: List, i: number) => (L.colShow ? L.widths[i] * cl(L.colShow[i])
 // its words fade faster than its width changes, so a column half come (or half gone) is mostly empty, not a clipped word
 const colClip = (L: List, i: number): React.CSSProperties => (L.colShow && L.colShow[i] < 0.999 ? {overflow: 'hidden', whiteSpace: 'nowrap', opacity: cl(L.colShow[i]) ** 2.5} : {});
 
+/** A job's page: its summary, then its stages as the DAG visualization draws them (stage boxes side by side, clusters inside,
+ *  a dot for each RDD, the edge between stages). Laid out here in fixed sizes, so the drawing claims no more than the UI's. */
+const STAGE_W = 400, STAGE_GAP = 170, CLUSTER_GAP = 22, DOT = 30, CLUSTER_HEAD = 40;
+const JobPage: React.FC<{j: SparkUiJob; width: number}> = ({j, width}) => {
+  const grey = '#6f8794', left = (width - 2 * STAGE_W - STAGE_GAP) / 2;
+  // where each stage's dots are: a column in the middle of its box, through its clusters from the top
+  const dots: [number, number][][] = j.stages.map((st, i) => {
+    const x = left + i * (STAGE_W + STAGE_GAP) + STAGE_W / 2, out: [number, number][] = [];
+    let y = 58;
+    st.clusters.forEach((c) => { for (let r = 0; r < c.rdds; r++) out.push([x, y + CLUSTER_HEAD + 8 + r * DOT + DOT / 2]); y += CLUSTER_HEAD + 16 + c.rdds * DOT + CLUSTER_GAP; });
+    return out;
+  });
+  const heights = j.stages.map((st) => 58 + st.clusters.reduce((a, c) => a + CLUSTER_HEAD + 16 + c.rdds * DOT + CLUSTER_GAP, 0) - CLUSTER_GAP + 18);
+  const graphH = Math.max(...heights), join = j.joinLit ?? 0, joinTint = j.joinTint ?? C.node;
+  const a = dots[0][dots[0].length - 1], b = dots[1]?.[0];
+  return (
+    <div style={{position: 'absolute', left: 24, right: 24, top: NAV + 20, opacity: j.show, transform: `translateY(${(1 - j.show) * 14}px)`}}>
+      <div style={{font: `600 34px ${SANS}`, color: C.head}}>{j.title}</div>
+      <div style={{marginTop: 14}}>{j.lines.map((l, i) => <Line key={i} l={l} base={C.dim} />)}</div>
+      <div style={{font: `600 27px ${SANS}`, color: C.head, margin: '22px 0 16px'}}>{j.label}</div>
+      <div style={{position: 'relative', width, height: graphH}}>
+        {j.stages.map((st, i) => {
+          const lit = st.lit ?? 0, tint = st.tint ?? C.node, edge = st.skipped ? grey : C.edge;
+          let y = 58;
+          return (
+            <div key={i} style={{position: 'absolute', left: left + i * (STAGE_W + STAGE_GAP), top: 0, width: STAGE_W, height: heights[i], boxSizing: 'border-box', borderRadius: 12,
+              border: `2px ${st.skipped ? 'dashed' : 'solid'} ${lit > 0.01 ? mixA(edge, tint, lit, 0.6 + 0.4 * lit) : rgba(edge, 0.6)}`, background: lit > 0.01 ? rgba(tint, 0.09 * lit) : 'transparent',
+              boxShadow: lit > 0.01 ? `0 0 ${24 * lit}px ${rgba(tint, 0.45 * lit)}` : 'none'}}>
+              <div style={{position: 'absolute', left: 0, right: 0, top: 12, textAlign: 'center', font: `600 25px ${SANS}`, color: st.skipped ? mix(grey, '#ffffff', st.titleLit ?? 0) : C.head,
+                textShadow: (st.titleLit ?? 0) > 0.01 ? `0 0 ${12 * st.titleLit!}px ${rgba(tint, 0.7 * st.titleLit!)}` : undefined}}>{st.title}</div>
+              {st.clusters.map((c, k) => {
+                const top = y, h = CLUSTER_HEAD + 16 + c.rdds * DOT, cl = c.lit ?? 0, ct = c.tint ?? C.node;
+                y += h + CLUSTER_GAP;
+                return (
+                  <div key={k} style={{position: 'absolute', left: 30, right: 30, top: top - 2, height: h, boxSizing: 'border-box', borderRadius: 8,
+                    border: `1.5px solid ${cl > 0.01 ? mixA(st.skipped ? grey : C.edge, ct, cl, 0.5 + 0.5 * cl) : rgba(st.skipped ? grey : C.edge, 0.38)}`,
+                    background: cl > 0.01 ? rgba(ct, 0.12 * cl) : rgba(st.skipped ? grey : C.edge, 0.06), boxShadow: cl > 0.01 ? `0 0 ${18 * cl}px ${rgba(ct, 0.4 * cl)}` : 'none'}}>
+                    <div style={{textAlign: 'center', font: `500 22px/${CLUSTER_HEAD}px ${SANS}`, color: st.skipped ? mix(grey, '#ffffff', cl * 0.6) : mix('#c7dbe4', '#ffffff', cl)}}>{c.name}</div>
+                  </div>
+                );
+              })}
+            </div>
+          );
+        })}
+        <svg width={width} height={graphH} style={{position: 'absolute', left: 0, top: 0, overflow: 'visible'}}>
+          <defs><marker id="dagArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill={C.edge} /></marker></defs>
+          {dots.map((ds, i) => ds.slice(1).map((d, r) => (
+            <line key={`${i}-${r}`} x1={ds[r][0]} y1={ds[r][1] + 8} x2={d[0]} y2={d[1] - 8} stroke={j.stages[i].skipped ? grey : C.edge} strokeWidth={2} />
+          )))}
+          {a && b ? <line x1={a[0] + 10} y1={a[1]} x2={b[0] - 12} y2={b[1]} stroke={join > 0.01 ? mix(C.edge, joinTint, join) : C.edge} strokeWidth={2 + 2 * join} markerEnd="url(#dagArrow)"
+            style={join > 0.01 ? {filter: `drop-shadow(0 0 ${6 * join}px ${rgba(joinTint, 0.8 * join)})`} : undefined} /> : null}
+          {dots.map((ds, i) => ds.map((d, r) => (
+            <circle key={`d${i}-${r}`} cx={d[0]} cy={d[1]} r={7} fill={j.stages[i].skipped ? grey : C.node} opacity={j.stages[i].skipped ? 0.8 : 0.95} />
+          )))}
+        </svg>
+      </div>
+    </div>
+  );
+};
+
 export const SparkUi: React.FC<{ui: SparkUiView}> = ({ui}) => {
   const L = ui.list, Q = ui.queries;
   return (
@@ -116,6 +176,7 @@ export const SparkUi: React.FC<{ui: SparkUiView}> = ({ui}) => {
       {L && L.show > 0.004 ? (
         <div style={{position: 'absolute', left: 24, right: 24, top: NAV + 20, opacity: L.show, transform: `translateY(${(1 - L.show) * 14}px)`}}>
           <div style={{font: `600 34px ${SANS}`, color: C.head}}>{L.title}</div>
+          {L.lines ? <div style={{marginTop: 14}}>{L.lines.map((l, i) => <Line key={i} l={l} base={C.dim} />)}</div> : null}
           <div style={{font: `600 27px ${SANS}`, color: C.head, margin: '26px 0 14px'}}>{L.heading}</div>
           <div style={{display: 'flex', borderBottom: `2px solid ${C.rule}`, paddingBottom: 8}}>
             {L.cols.map((c, i) => {
@@ -139,6 +200,7 @@ export const SparkUi: React.FC<{ui: SparkUiView}> = ({ui}) => {
           })}
         </div>
       ) : null}
+      {ui.job && ui.job.show > 0.004 ? <JobPage j={ui.job} width={ui.width - 48} /> : null}
       {Q && Q.show > 0.004 ? (
         <div style={{position: 'absolute', left: 20, right: 20, top: NAV + 26, display: 'flex', gap: 20, opacity: Q.show}}>
           {Q.items.map((q, i) => <Query key={i} q={q} width={Q.widths[i]} />)}

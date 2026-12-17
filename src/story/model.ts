@@ -36,7 +36,7 @@ export type TableView = {key: string; x: number; z?: number; show: number};
 export type BeamView = {key: string; from: V3; to: V3; f: number; opacity: number; lift?: number; gain?: number; tint?: string};   // lift: how high the arc rises
 export type TextView = {
   key: string; at: V3; dx?: number; dy?: number; leader?: boolean; align?: 'left' | 'center'; opacity: number;
-  style: 'tag' | 'title' | 'serif' | 'quote' | 'name' | 'side' | 'cell' | 'query' | 'code' | 'cost' | 'badge' | 'count' | 'credit' | 'cast' | 'tally' | 'notebook' | 'sparkui'
+  style: 'tag' | 'title' | 'serif' | 'quote' | 'name' | 'side' | 'cell' | 'query' | 'code' | 'cost' | 'badge' | 'count' | 'credit' | 'cast' | 'tally' | 'notebook' | 'sparkui' | 'pill'
     | 'line';                          // 'line': a sentence on the viewer's side, under the notebook (DM Sans 30 px)
   text: string; sub?: string; tint?: string; cursor?: boolean;
   full?: string;                    // typed text: the whole text, so its box has its final size from the first letter
@@ -63,12 +63,21 @@ export type SparkUiView = {
   tabs: string[]; tab: string; tabOn?: number; tabLit?: number;   // tabOn: the open tab is marked (0..1); tabLit: and lit, when talked about
   width: number; height: number;
   list?: {show: number; title: string; heading: string; cols: string[]; widths: number[];
+    lines?: SparkUiLine[];            // lines between the title and the heading (a stage page's summary)
     colShow?: number[];               // each column's share of its width, 0..1 (a column coming into the close-up or leaving it; clipped)
     headLit?: number[];               // each column's heading lit, 0..1 (when its word is talked about)
     rows: {cells: string[]; show?: number; lit?: number; tint?: string; link?: number[];   // link: columns printed as links
       marks?: {col: number; text: string; tint: string; on: number}[]}[]};   // parts of a cell lit in a colour
   queries?: {show: number; widths: number[]; items: SparkUiQuery[]};
+  job?: SparkUiJob;                 // a job's page: its summary and its stages drawn as the UI's DAG visualization draws them
 };
+/** A job's page (Episode 2): title, summary lines, and the DAG: one box a stage, side by side, each holding the clusters of its
+ *  operations (named as the UI names them) with a dot for each RDD; an edge from the last dot of one stage to the first of the
+ *  next. A skipped stage is drawn grey, as the UI draws it. */
+export type SparkUiJob = {show: number; title: string; lines: SparkUiLine[]; label: string;
+  stages: {title: string; skipped?: boolean; lit?: number; tint?: string; titleLit?: number;
+    clusters: {name: string; rdds: number; lit?: number; tint?: string}[]}[];
+  joinLit?: number; joinTint?: string};
 /** One cell of a notebook (the Spark tutorials' code beside the model): real code, and the time it took when it ran.
  *  Every number is 0..1. The cell's edge says what running it did: violet while it only added to the plan, cyan while
  *  it did work (the series' colours). */

@@ -25,7 +25,7 @@ export const EXEC = ['0', '1'];
 type Ran = {code: string; seconds: number; value?: number};
 type Task = {task: number; index: number; executor: string; launch: string; ms: number};
 type Stage = {id: number; status: string; tasks: number; complete: number; shuffleWriteRecords: number; shuffleReadRecords: number; inputRecords: number};
-type Job = {id: number; description: string; stageIds: number[]; tasks: number; tasksSkipped: number; stages: number; stagesSkipped: number};
+type Job = {id: number; description: string; stageIds: number[]; tasks: number; tasksSkipped: number; stages: number; stagesSkipped: number; duration: string};
 type Query = {id: number; description: string; jobs: number[]};
 export const SESSION = UI.session as unknown as {cells: Ran[]; jobs: Job[]; stages: Stage[]; tasks: Record<string, Task[]>; sql: Query[];
   executors: {id: string; cores: number}[]};
@@ -103,8 +103,8 @@ export const executorTags = (opacity: number): TextView[] => EXEC.map((id, m) =>
   ({key: `executorTag${m}`, at: [machineAt(L, m)[0], 0.02, L.benchZ + L.bench.d / 2 + 0.3] as V3, style: 'tag', text: `executor ${id}`, tint: '#d7e3ea', opacity}));
 export const yearTexts = (): TextView[] => yearLabels(L, YEAR0);
 
-// ---- Driver's last picture (scene Driver is not built yet). Stages, built first as the style test, starts from it, and
-// Driver MUST ARRIVE AT EXACTLY THIS: the two executors at rest; the pane, named "driver", holding the count's plan
+// ---- Driver's last picture. Stages, built first as the style test, starts from it, and Driver arrives at exactly
+// this (bench/meet.mjs checks it): the two executors at rest; the pane, named "driver", holding the count's plan
 // (read, count, add); the archive shut; the notebook's five cells, run on the cluster with their times; the camera on
 // the whole model (WIDE_VIEW).
 export const WIDE_VIEW: View = {target: [-2.23, 1.07, -0.8], az: 10, el: 18, dist: 15.64};   // Episode 1's: the model framed into x 860..1868
@@ -158,3 +158,38 @@ export function screenPoint(pose: CamPose, sx: number, sy: number, depth: number
   const th = Math.tan((pose.fov * Math.PI) / 360), x = ((sx / 1920) * 2 - 1) * th * (16 / 9), y = (1 - (sy / 1080) * 2) * th;
   return [0, 1, 2].map((i) => P[i] + depth * (f[i] + x * r[i] + y * u[i])) as V3;
 }
+
+// ---- the write (scene Jobs, then Python): one job, one stage, four tasks, four files. Its plan stands where the count's stood.
+const WRITE_Q = SESSION.sql.find((q) => q.description.startsWith('parquet'))!;
+export const WRITE_JOB = SESSION.jobs.find((j) => WRITE_Q.jobs.includes(j.id))!;
+export const WRITE_TASKS = SESSION.tasks[String(WRITE_JOB.stageIds[0])].slice().sort((a, b) => a.index - b.index);
+/** Where each of the write's four tasks ran: [machine, core], as the run placed them (cores in index order). */
+export const WRITE_AT = placed(WRITE_TASKS);
+export const WRITE_V = {read: 0.46, withColumn: 0.9, write: 1.34};
+/** Left of the count's place, so that "withColumn" stays clear of the pane's edge. */
+export const WRITE_U = 1.5;
+/** The write's plan: read (tied to 2025's drawer alone), withColumn, write; drawn as far as f. */
+export function writePlan(o: {f?: number; lit?: (step: 'read' | 'withColumn' | 'write') => number; opacity?: number} = {}): {lines: PaneLine[]; nodes: PaneNode[]} {
+  const f = o.f ?? 1, lit = o.lit ?? (() => 0), u = WRITE_U, V = WRITE_V, gain = (k: number) => 1.7 + 0.9 * k, op = o.opacity ?? 1;
+  const lines: PaneLine[] = [
+    {key: 'writeFoot', pts: [[REACH[0], SOURCE_V], [u, V.read - 0.08]], f, gain: gain(lit('read')), ...(op < 1 ? {opacity: op} : {})},
+    {key: 'writeReach', pts: [[REACH[0], SOURCE_V], [REACH[1], SOURCE_V]], f, w: 0.024, gain: gain(lit('read')), ...(op < 1 ? {opacity: op} : {})},
+    {key: 'writeStem1', pts: [[u, V.read + 0.08], [u, V.withColumn - 0.08]], f, gain: gain(Math.max(lit('read'), lit('withColumn'))), ...(op < 1 ? {opacity: op} : {})},
+    {key: 'writeStem2', pts: [[u, V.withColumn + 0.08], [u, V.write - 0.08]], f, gain: gain(Math.max(lit('withColumn'), lit('write'))), ...(op < 1 ? {opacity: op} : {})},
+  ];
+  const nodes: PaneNode[] = (['read', 'withColumn', 'write'] as const).map((s) => ({key: `wstep_${s}`, at: [u, V[s]] as [number, number], shape: 'dot' as const, show: f * op, lit: lit(s)}));
+  return {lines, nodes};
+}
+export const writeLabels = (opacity = 1): TextView[] => (['read', 'withColumn', 'write'] as const).map((s) =>
+  ({key: `wstep_${s}_text`, at: paneAt(L, WRITE_U + 0.2, WRITE_V[s], 0.03), style: 'count', align: 'left', text: s, tint: PLAN_TINT, opacity}));
+/** Where the write's files lie: in front of the core that wrote each, clear of the executors' names. */
+export const fileAt = (mc: [number, number]): V3 => [slotAt(L, mc[0], mc[1])[0], 0.02, 2.12];
+
+// ---- the Python cameo (scene Python): the same notebook with cell 3 written as a Python UDF, run in the same application as
+// the plain notebook, back to back (demos/spark/ep02_checks.py: sessionUdf and sessionNative)
+type Session = {cells: Ran[]};
+const UDF_SESSION = UI.sessionUdf as unknown as Session, NATIVE_SESSION = UI.sessionNative as unknown as Session;
+/** The UDF cell, exactly as it ran, and the times of that run's four cells (read, filter, UDF cell, write). */
+export const UDF_CODE = UDF_SESSION.cells[2].code, UDF_TIMES = UDF_SESSION.cells.map((c) => c.seconds);
+/** The write's time in each: the plain notebook's, and the UDF's. */
+export const NATIVE_WRITE = NATIVE_SESSION.cells[3].seconds, UDF_WRITE = UDF_SESSION.cells[3].seconds;

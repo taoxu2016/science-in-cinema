@@ -14,6 +14,8 @@ import {AMBER, CYAN, MONEY, RED, type BeamView, type TextView, type V3} from '..
 
 export {AMBER, CYAN, MONEY, RED};
 export const VIOLET = '#a78bff', STEEL = '#9db4c2', PAPER = '#c9d4da';
+/** Reserved by the tutorials' curriculum: magenta for adaptive query execution (AQE), yellow for Python (workers, pipes). */
+export const MAGENTA = '#ff5fd0', PYTHON = '#f2e04a';
 
 // ---- the parts
 /** One core of a machine: a place where a partition lies. */
@@ -79,6 +81,10 @@ export type PathView = {key: string; pts: V3[]; f: number; tint?: string; dash?:
 export type DiskView = {key: string; at: V3; w: number; d: number; show: number; glow?: number};
 /** A small number: a partial total (one group's sum within one partition). It lies in a slot, or is on its way across the network. */
 export type ChipView = {key: string; at: V3; w: number; d: number; tint: string; show: number; lit?: number};
+/** A Python worker (the tutorials' Python cameo): a small box on the table beside an executor, its rim in Python's yellow.
+ *  It rises out of the table (show), and its rim glows while it runs your function (lit). It is drawn without a count: Spark
+ *  starts and reuses workers as it needs them. Its pipe to the executor is a PathView; batches on it are ChipViews. */
+export type WorkerView = {key: string; at: V3; w: number; d: number; h: number; show: number; lit?: number; tint?: string};
 /** A sheet of paper with a list on it: the lookup card (the directory). stand 0 lying flat .. 1 upright, facing the viewer. */
 export type SheetView = {key: string; at: V3; w: number; h: number; show: number; stand?: number; glow?: number; tint?: string};
 
@@ -86,7 +92,7 @@ export type SparkState = {
   origin?: V3; scale?: number;       // a whole table drawn somewhere else (before and after, side by side)
   dim?: number;                      // 0..1: everything dims but the plan pane
   machines: MachineView[]; parts: PartView[]; archive: ArchiveDrawerView[];
-  pane?: PlanPaneView; paths?: PathView[]; disks?: DiskView[]; sheets?: SheetView[]; chips?: ChipView[];
+  pane?: PlanPaneView; paths?: PathView[]; disks?: DiskView[]; sheets?: SheetView[]; chips?: ChipView[]; workers?: WorkerView[];
 };
 
 // ---- the layout: where everything stands. Every count is a parameter.

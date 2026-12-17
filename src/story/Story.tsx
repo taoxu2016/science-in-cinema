@@ -122,6 +122,13 @@ function dress(x: TextView): React.ReactNode {
       </div>
     );
     case 'sparkui': return x.ui ? <SparkUi ui={x.ui} /> : null;
+    // a setting, as Spark lists it: its name in the colour of what it governs, and its value (`text` the name, `sub` the value)
+    case 'pill': return (
+      <div style={{display: 'inline-flex', alignItems: 'center', gap: 18, font: `400 25px ${MONO}`, color: '#f4fcff', border: `2px solid ${x.tint ?? '#d7e3ea'}`,
+        borderRadius: 999, padding: '6px 22px', background: 'rgba(8,14,19,0.86)', boxShadow: `0 0 18px ${x.tint ?? '#d7e3ea'}55`}}>
+        <span style={{color: x.tint}}>{x.text}</span><span style={{fontWeight: 500}}>{x.sub}</span>
+      </div>
+    );
     case 'cell': return <div style={{font: `700 100px ${SANS}`, color: x.tint ?? '#08161d', fontVariantNumeric: 'tabular-nums', letterSpacing: 2, textShadow: 'none'}}>{x.text}</div>;
     case 'query': {
       const box: React.CSSProperties = {font: `38px ${TYPED}`, padding: '18px 34px', whiteSpace: 'pre'};

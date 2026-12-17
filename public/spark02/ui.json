@@ -1004,7 +1004,44 @@
    }
   ],
   "master": "spark://127.0.0.1:7077",
-  "defaultParallelism": 4
+  "defaultParallelism": 4,
+  "dag": {
+   "job": 26,
+   "stages": [
+    {
+     "id": 32,
+     "skipped": true,
+     "clusters": [
+      {
+       "name": "Scan parquet ",
+       "rdds": 2
+      },
+      {
+       "name": "WholeStageCodegen (1)",
+       "rdds": 1
+      },
+      {
+       "name": "Exchange",
+       "rdds": 1
+      }
+     ]
+    },
+    {
+     "id": 33,
+     "skipped": false,
+     "clusters": [
+      {
+       "name": "Exchange",
+       "rdds": 1
+      },
+      {
+       "name": "WholeStageCodegen (2)",
+       "rdds": 2
+      }
+     ]
+    }
+   ]
+  }
  },
  "sessionAqeOff": {
   "cells": [

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {clamp} from '../kit';
 import type {V3} from '../model';
 import {AMBER, CYAN, PAPER, PICK, STEEL, VIOLET, columnSpans, columnX, slotOffset,
-  type ArchiveDrawerView, type DiskView, type MachineView, type PartView, type PlanPaneView, type SheetView, type SparkState} from './model';
+  type ArchiveDrawerView, type DiskView, type MachineView, type PartView, type PlanPaneView, type SheetView, type SparkState, type WorkerView} from './model';
 
 // Draws a SparkState. Nothing here knows about time. Every line is geometry: thin boxes, gathered by a Pen and drawn
 // as two instanced meshes (one that glows, one that is solid), so a frame of thousands of dashes costs two draw calls.
@@ -113,6 +113,18 @@ const Machine: Draw<{m: MachineView; pen: Pen; k: number}> = ({m, pen, k}) => {
           {m.tray > 0.02 ? <mesh position={[0, -0.04, -0.25 * m.tray]}><boxGeometry args={[m.w - 0.56, 0.02, 0.5 * m.tray]} /><meshLambertMaterial color={mixc('#16232c', '#070b0f', dark, k)} /></mesh> : null}
         </group>
       ) : null}
+    </group>
+  );
+};
+
+// ---- A Python worker: a small dark box with a rim of light in its colour (Python's yellow), rising out of the table.
+const Worker: Draw<{w: WorkerView; pen: Pen; k: number}> = ({w, pen, k}) => {
+  if (w.show < 0.01) return null;
+  const top = w.h * w.show, [x, , z] = w.at, tint = w.tint ?? '#f2e04a';
+  pen.rect(x, top + 0.004, z, w.w, w.d, hot(tint, (0.55 + 1.2 * (w.lit ?? 0)) * w.show * k), {dash: false, w: 0.02});
+  return (
+    <group position={[x, 0, z]}>
+      <mesh position={[0, top / 2, 0]}><boxGeometry args={[w.w - 0.06, Math.max(top, 0.001), w.d - 0.06]} /><meshLambertMaterial color={mixc('#1d2630', '#2a2a18', 0.35, k)} /></mesh>
     </group>
   );
 };
@@ -283,6 +295,7 @@ export const SparkParts: React.FC<{s: SparkState; pool: THREE.Texture}> = ({s, p
       {s.machines.map((m) => <React.Fragment key={m.key}>{Machine({m, pen, k})}</React.Fragment>)}
       {s.parts.map((p) => <React.Fragment key={p.key}>{Part({p, pen, k, pool})}</React.Fragment>)}
       {(s.sheets ?? []).map((x) => <Sheet key={x.key} s={x} k={k} />)}
+      {(s.workers ?? []).map((w) => <React.Fragment key={w.key}>{Worker({w, pen, k})}</React.Fragment>)}
       {s.pane ? PlanPane({p: s.pane, pen}) : null}
     </>
   );
