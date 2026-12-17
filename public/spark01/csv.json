@@ -1,0 +1,17 @@
+{
+ "made": "2026-12-16",
+ "code": "raw = spark.read.csv(\n    \"receipts.csv\",\n    header=True, inferSchema=True)",
+ "seconds": 0.416,
+ "jobs": 2,
+ "tasks": [
+  1,
+  4
+ ],
+ "recordsRead": 300005,
+ "runs": [
+  3.308,
+  0.861,
+  0.451,
+  0.416
+ ]
+}

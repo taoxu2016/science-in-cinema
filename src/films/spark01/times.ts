@@ -1,6 +1,12 @@
 import {cueTime, type Word} from '../../story/kit';
+import {actionTimes, type ActionTimes} from './action';
+import {againTimes, type AgainTimes} from './again';
 import {cellsTimes, type CellsTimes} from './cells';
+import {fixTimes, type FixTimes} from './fix';
+import {nextTimes, type NextTimes} from './next';
 import {proofTimes, type ProofTimes} from './proof';
+import {ruleTimes, type RuleTimes} from './rule';
+import {stillTimes, type StillTimes} from './still';
 
 // Spark series, Episode 1, "Why is my Spark notebook fast until the last cell?": where each scene starts and stops in
 // the narration. Every boundary is the first words of a paragraph of episodes/spark01/script.txt (locked and recorded
@@ -33,8 +39,11 @@ export function spark01Spans(words: Word[]): Record<SceneKey, Span> {
 }
 
 /** The film's table of cue times. Each scene adds its own entry as it is built. */
-export type Spark01Times = {spans: Record<SceneKey, Span>; cells: CellsTimes; proof: ProofTimes};
+export type Spark01Times = {spans: Record<SceneKey, Span>; cells: CellsTimes; still: StillTimes; action: ActionTimes; again: AgainTimes; proof: ProofTimes; fix: FixTimes; rule: RuleTimes; next: NextTimes};
 export const spark01Times = (words: Word[], _duration: number): Spark01Times => {
   const spans = spark01Spans(words);
-  return {spans, cells: cellsTimes(words, spans.cells.start, spans.cells.end), proof: proofTimes(words, spans.proof.start, spans.proof.end)};
+  return {spans, cells: cellsTimes(words, spans.cells.start, spans.cells.end), still: stillTimes(words, spans.still.start, spans.still.end),
+    action: actionTimes(words, spans.action.start, spans.action.end), again: againTimes(words, spans.again.start, spans.again.end),
+    proof: proofTimes(words, spans.proof.start, spans.proof.end), fix: fixTimes(words, spans.fix.start, spans.fix.end),
+    rule: ruleTimes(words, spans.rule.start, spans.rule.end), next: nextTimes(words, spans.next.start, spans.next.end)};
 };

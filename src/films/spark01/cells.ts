@@ -61,7 +61,7 @@ const FRONT: V3 = [0, 0.2, 1.35];                               // where the cou
 const PANE_FAR: View = {target: [0.1, 2.05, -3.45], az: 1.5, el: 10.5, dist: 12.6}, PANE_VIEW: View = {target: [0.1, 2.05, -3.45], az: 3, el: 10, dist: 11.4};
 /** The whole model on the right, framed into x 860..1868 of the frame; the notebook has the left. */
 export const WIDE_VIEW: View = {target: [-2.23, 1.07, -0.8], az: 10, el: 18, dist: 15.64};
-const DRAWER_VIEW: View = {target: [drawerAt(L, Y2025)[0] + 0.16, 0.12, L.archiveZ + 0.66], az: 12, el: 47, dist: 4.1};   // down into 2025's drawer, opened
+export const DRAWER_VIEW: View = {target: [drawerAt(L, Y2025)[0] + 0.16, 0.12, L.archiveZ + 0.66], az: 12, el: 47, dist: 4.1};   // down into 2025's drawer, opened
 const NEAR_VIEW: View = {target: [-2.0, 1.02, -0.72], az: 9, el: 17.5, dist: 14.7};    // a little nearer for "Why?"
 const view = (T: CellsTimes, t: number, v: View): CamKey => ({t, ...v, az: v.az - 0.22 * (t - T.start)});
 export function cellsCamera(t: number, S: Spark01Times): CamPose {

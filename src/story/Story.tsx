@@ -59,7 +59,7 @@ const NotebookBox: React.FC<{c: NotebookCell}> = ({c}) => {
   const typed = c.code.slice(0, Math.round(c.code.length * Math.max(0, Math.min(1, c.type ?? 1))));
   const box: React.CSSProperties = {font: `400 24px/1.46 ${MONO}`, whiteSpace: 'pre', padding: '13px 22px 13px 28px'};
   const edge = run > 0.004 ? rgba(hue, 0.35 + 0.65 * run) : done > 0.004 ? rgba(hue, 0.18 + 0.32 * done) : rgba(NB.edge, 0.16);
-  return (
+  const cell = (
     <div style={{opacity: show, transform: `translateY(${(1 - show) * 10}px)`, marginBottom: 6}}>
       <div style={{position: 'relative', color: NB.code, borderRadius: 8, background: 'rgba(7,13,18,0.9)',
         border: `1px solid ${mixA(NB.edge, '#d6f3ff', focus, 0.26 + 0.6 * focus)}`,
@@ -72,10 +72,19 @@ const NotebookBox: React.FC<{c: NotebookCell}> = ({c}) => {
           {(c.cursor ?? 0) > 0.004 ? <span style={{display: 'inline-block', width: 13, height: 25, marginLeft: 2, verticalAlign: -5, background: rgba(NB.work, c.cursor ?? 0)}} /> : null}
         </div>
       </div>
-      <div style={{height: 36, padding: '6px 0 0 28px', font: `500 22px ${SANS}`, letterSpacing: 0.5, fontVariantNumeric: 'tabular-nums',
-        color: blend(NB.out, '#f0fcff', c.outLit ?? 0), opacity: done, textShadow: (c.outLit ?? 0) > 0.01 ? `0 0 ${12 * (c.outLit ?? 0)}px ${rgba(NB.work, 0.5 * (c.outLit ?? 0))}` : undefined}}>{c.out ?? ''}</div>
+      <div style={{position: 'relative'}}>
+        <div style={{height: 36, padding: '6px 0 0 28px', font: `500 22px ${SANS}`, letterSpacing: 0.5, fontVariantNumeric: 'tabular-nums',
+          color: blend(NB.out, '#f0fcff', c.outLit ?? 0), opacity: done, textShadow: (c.outLit ?? 0) > 0.01 ? `0 0 ${12 * (c.outLit ?? 0)}px ${rgba(NB.work, 0.5 * (c.outLit ?? 0))}` : undefined}}>{c.out ?? ''}</div>
+        {c.note && c.note.on > 0.004 ? (
+          <div style={{position: 'absolute', right: 4, top: 7, font: `500 22px ${SANS}`, letterSpacing: 4, textTransform: 'uppercase', color: c.note.tint, opacity: c.note.on}}>{c.note.text}</div>
+        ) : null}
+      </div>
     </div>
   );
+  // a cell being inserted: its full height is its code's lines (24 px at 1.46), its padding and border (28), its output row
+  // (36) and its margin (6); it opens to that height
+  if (c.grow === undefined || c.grow >= 0.999) return cell;
+  return <div style={{height: Math.max(0, c.grow) * (c.code.split('\n').length * 35.04 + 70), overflow: 'hidden'}}>{cell}</div>;
 };
 function dress(x: TextView): React.ReactNode {
   switch (x.style) {
@@ -89,6 +98,7 @@ function dress(x: TextView): React.ReactNode {
     case 'side': return <div><div style={{font: `44px ${SERIF}`, color: '#fff4e2'}}>{x.text}</div>{x.sub ? <div style={{...TAG, fontSize: 20, color: x.tint, marginTop: 6}}>{x.sub}</div> : null}</div>;
     case 'tally': return <div style={{textAlign: 'center'}}><div style={{font: `500 66px/1 ${SANS}`, letterSpacing: 1, color: x.tint, fontVariantNumeric: 'tabular-nums'}}>{x.text}</div>{x.sub ? <div style={{...TAG, fontSize: 20, letterSpacing: 6, color: x.tint, marginTop: 8}}>{x.sub}</div> : null}</div>;
     case 'count': return <div style={{font: `500 34px ${SANS}`, letterSpacing: 2, color: x.tint, fontVariantNumeric: 'tabular-nums'}}>{x.text}</div>;
+    case 'line': return <div style={{font: `500 30px ${SANS}`, letterSpacing: 0.3, color: x.tint ?? '#d7e3ea'}}>{x.text}</div>;
     case 'cost': return <div style={{font: `600 40px ${SANS}`, color: x.tint, fontVariantNumeric: 'tabular-nums'}}><span style={{...TAG, fontSize: 17, letterSpacing: 4, marginRight: 12, color: '#9fc3d2'}}>cost</span>{x.text}</div>;
     case 'badge': return <div style={{font: `700 28px ${SANS}`, letterSpacing: 6, color: '#06141b', background: '#9fe9ff', padding: '4px 14px 4px 20px', borderRadius: 4, textShadow: 'none'}}>{x.text}</div>;
     case 'code': {

@@ -103,19 +103,21 @@ export function scanCard(q: Query, max: number): (SparkUiLine & {tag: 'rows' | '
 // ---- The last picture of scene Again (not built yet). Again must ARRIVE AT EXACTLY THIS: the notebook's five cells, run, with
 // their times; on the pane, the count's plan (read, count) beside the write's (read, withColumn, write), whose filter Action
 // moved down into the read; both reads reaching 2025's drawer alone; four new files in front of the machine; the camera
-// on the whole model (WIDE_VIEW in cells.ts). Scene Proof starts from it.
-export const PLAN_U = {count: STEP_U - 1.55, write: STEP_U};
+// on the whole model (WIDE_VIEW in cells.ts). Scene Proof starts from it. A read's reach runs along the pane's foot over
+// 2025's drawer only, and a diagonal ties it up to its read step: no line runs along the foot over another year.
+export const PLAN_U = {count: STEP_U - 1.95, write: STEP_U};          // the count's left of the write's, far enough for a third step's name (Again)
 export const AGAIN_STEPS = {count: ['read', 'count'], write: ['read', 'withColumn', 'write']} as const;
 export const PLAN_V = [0.46, 0.9, 1.34];
 /** Where 2025's drawer is under the pane: the reads reach this stretch of the pane's foot. */
 export const REACH: [number, number] = [drawerAt(L, Y2025)[0] - L.drawer.w / 2 + 0.04, drawerAt(L, Y2025)[0] + L.drawer.w / 2 - 0.04];
 export const fileAt = (c: number): V3 => [slotAt(L, 0, c)[0], 0.02, 1.72];
 export const newFiles = (show = 1): SheetView[] => [0, 1, 2, 3].map((c) => ({key: `file${c}`, at: fileAt(c), w: 0.36, h: 0.46, show, stand: 0.22, tint: MONEY, glow: 0}));
-/** A plan on the pane: its steps up from the read, and the read's reach along the foot to 2025's drawer. */
+/** A plan on the pane: its steps up from the read, and the read's reach over 2025's drawer, tied up to the read by a
+ *  diagonal (drawn from the reach up, the way Action draws it as the reach narrows). */
 export function planOnPane(key: 'count' | 'write', f = 1, gain = 1.7): {lines: PaneLine[]; nodes: PaneNode[]} {
   const u = PLAN_U[key], steps = AGAIN_STEPS[key];
   const lines: PaneLine[] = [
-    {key: `${key}Foot`, pts: [[u, PLAN_V[0] - 0.08], [u, SOURCE_V], [REACH[0], SOURCE_V]], f, w: 0.024, gain},
+    {key: `${key}Foot`, pts: [[REACH[0], SOURCE_V], [u, PLAN_V[0] - 0.08]], f, gain},            // a stem's width: it was the read's stem
     {key: `${key}Reach`, pts: [[REACH[0], SOURCE_V], [REACH[1], SOURCE_V]], f, w: 0.024, gain},
     ...steps.slice(1).map((_, k) => ({key: `${key}Stem${k + 1}`, pts: [[u, PLAN_V[k] + 0.08], [u, PLAN_V[k + 1] - 0.08]] as [number, number][], f, gain})),
   ];

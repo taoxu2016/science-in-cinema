@@ -165,7 +165,11 @@ const ArchiveDrawer: Draw<{d: ArchiveDrawerView; pen: Pen; k: number}> = ({d, pe
       const edge = hot(STEEL, (0.35 + 0.75 * lit) * (1 - 0.8 * rest * (1 - o)) * live);       // its top edges, so a thin column still reads as one
       pen.line([cx - s.w / 2, y + 0.152, z1 + dz + 0.002], [cx + s.w / 2, y + 0.152, z1 + dz + 0.002], edge, 0.008, 0.008);
       for (const sx of [-1, 1]) pen.line([cx + (sx * s.w) / 2, y + 0.152, z0 + dz], [cx + (sx * s.w) / 2, y + 0.152, z1 + dz], edge, 0.006, 0.006);
-      if (o > 0.02) pen.path([[cx, y + 0.158, z0 + dz], [cx, y + 0.158, z1 + dz]], 1, hot(VIOLET, 1.5 * o * live), {dash: true, w: s.w + 0.004, h: 0.008, on: 0.09, off: 0.06});
+      if (o > 0.02 && s.w <= 0.04) pen.path([[cx, y + 0.158, z0 + dz], [cx, y + 0.158, z1 + dz]], 1, hot(VIOLET, 1.5 * o * live), {dash: true, w: s.w + 0.004, h: 0.008, on: 0.09, off: 0.06});
+      else if (o > 0.02) {               // a wide column: a dashed violet edge round its top (a band as wide as it would read as stripes)
+        const yt = y + 0.158, a = cx - s.w / 2, b = cx + s.w / 2, c = hot(VIOLET, 1.5 * o * live), dash = {dash: true, w: 0.01, h: 0.008, on: 0.09, off: 0.06};
+        pen.path([[a, yt, z1 + dz], [a, yt, z0 + dz], [b, yt, z0 + dz], [b, yt, z1 + dz], [a, yt, z1 + dz]], 1, c, dash);
+      }
     });
   } else if (out) {
     const z0 = z + 0.1, z1 = zf - 0.06, rest = d.rest ?? 0, sweep = d.sweep ?? d.cols, cw = Math.min(0.016, ((d.w - 0.14) / d.cols) * 0.62);

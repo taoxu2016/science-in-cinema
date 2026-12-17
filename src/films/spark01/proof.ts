@@ -43,7 +43,7 @@ export function proofTimes(words: Word[], start: number, end: number): ProofTime
 }
 
 // ---- the UI, on your side of the screen
-const PANEL: [number, number] = [818, 62], PANEL_W = 1078, PANEL_H = 958;
+export const PANEL: [number, number] = [818, 62], PANEL_W = 1078, PANEL_H = 958;     // (Next opens the UI here too)
 const WIDTHS = [450, 568];                         // the count's query, then the write's (the write's last step has a long name)
 const MAX = [28, 37];                              // characters of DM Mono 24 px that fit a column's details
 const ASIDE: [number, number] = [92, 960];          // the three words under the notebook

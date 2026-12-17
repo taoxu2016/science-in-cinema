@@ -36,7 +36,8 @@ export type TableView = {key: string; x: number; z?: number; show: number};
 export type BeamView = {key: string; from: V3; to: V3; f: number; opacity: number; lift?: number; gain?: number; tint?: string};   // lift: how high the arc rises
 export type TextView = {
   key: string; at: V3; dx?: number; dy?: number; leader?: boolean; align?: 'left' | 'center'; opacity: number;
-  style: 'tag' | 'title' | 'serif' | 'quote' | 'name' | 'side' | 'cell' | 'query' | 'code' | 'cost' | 'badge' | 'count' | 'credit' | 'cast' | 'tally' | 'notebook' | 'sparkui';
+  style: 'tag' | 'title' | 'serif' | 'quote' | 'name' | 'side' | 'cell' | 'query' | 'code' | 'cost' | 'badge' | 'count' | 'credit' | 'cast' | 'tally' | 'notebook' | 'sparkui'
+    | 'line';                          // 'line': a sentence on the viewer's side, under the notebook (DM Sans 30 px)
   text: string; sub?: string; tint?: string; cursor?: boolean;
   full?: string;                    // typed text: the whole text, so its box has its final size from the first letter
   world?: number;                   // text height in world units: the text grows and shrinks with the model
@@ -80,6 +81,8 @@ export type NotebookCell = {
   focus?: number;                   // the cell is being talked about: its border brightens
   marks?: {text: string; tint: string; on: number}[];   // words of its code lit in a colour (every place they occur)
   cursor?: number;                  // 0..1: a cursor at the end of its code (blink it in the scene)
+  note?: {text: string; tint: string; on: number};   // a word at the right of its output row (what kind of cell it is), run or not
+  grow?: number;                    // 0..1: a cell being inserted opens its space, pushing the cells below down (left out: full)
 };
 // Money, and the cards that reach for it
 export const MONEY = '#8df5b0';
