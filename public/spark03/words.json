@@ -1,0 +1,5633 @@
+{
+ "mode": "recording",
+ "duration": 416.604,
+ "paragraphs": [
+  {
+   "text": "Episode 2 ended here. The count's first stage ran four tasks, because 2025 was read in four pieces.",
+   "start": 0.51,
+   "end": 8.18
+  },
+  {
+   "text": "Who chose four?",
+   "start": 9.18,
+   "end": 10.27
+  },
+  {
+   "text": "Nothing in our notebook says four.",
+   "start": 11.17,
+   "end": 12.77
+  },
+  {
+   "text": "And the number matters, because every piece is a task.",
+   "start": 13.97,
+   "end": 17.13
+  },
+  {
+   "text": "Too few, and cores sit idle. Far too many, and the same four hundred thousand receipts can take more than fifty times as long to read and count.",
+   "start": 17.93,
+   "end": 26.93
+  },
+  {
+   "text": "It is natural to think a partition is a file. Open 2025's drawer: eight files, of about four megabytes each.",
+   "start": 28.53,
+   "end": 35.955
+  },
+  {
+   "text": "That would make eight pieces.",
+   "start": 36.655,
+   "end": 38.075
+  },
+  {
+   "text": "Or that a partition is a hundred and twenty-eight megabytes, the default you will find in Spark's documentation. The whole year is about thirty megabytes.",
+   "start": 39.075,
+   "end": 47.25
+  },
+  {
+   "text": "That would make one piece.",
+   "start": 47.95,
+   "end": 49.395
+  },
+  {
+   "text": "Spark made four.",
+   "start": 50.395,
+   "end": 51.68
+  },
+  {
+   "text": "Neither answer explains it.",
+   "start": 52.48,
+   "end": 56.08
+  },
+  {
+   "text": "Spark chose four from two things it knows before it reads a single receipt: how many bytes, and how many cores.",
+   "start": 56.08,
+   "end": 63.235
+  },
+  {
+   "text": "First, it adds up the bytes, and counts every file as four megabytes bigger than it is: its guess at the cost of opening a file.",
+   "start": 64.035,
+   "end": 71.445
+  },
+  {
+   "text": "So each file here counts as about eight megabytes, and the year as about sixty.",
+   "start": 72.245,
+   "end": 76.89
+  },
+  {
+   "text": "Then it shares that out among the cores.",
+   "start": 77.89,
+   "end": 80.095
+  },
+  {
+   "text": "Four cores: about sixteen megabytes a piece.",
+   "start": 80.795,
+   "end": 83.315
+  },
+  {
+   "text": "Then it fills the pieces one file at a time. A file goes in if its own bytes still fit, and only then do its four megabytes count.",
+   "start": 84.115,
+   "end": 92.585
+  },
+  {
+   "text": "Two files fill a piece. Four pieces, one for each core.",
+   "start": 93.485,
+   "end": 97.24
+  },
+  {
+   "text": "Change the cores, and the pieces change. With eight cores, Spark makes eight pieces, one file each.",
+   "start": 98.84,
+   "end": 105.145
+  },
+  {
+   "text": "With sixteen, still eight.",
+   "start": 105.745,
+   "end": 107.35
+  },
+  {
+   "text": "Spark never aims below four megabytes a piece, and no file here is bigger than that, so none is cut. Half the cores get nothing to read.",
+   "start": 108.15,
+   "end": 116.435
+  },
+  {
+   "text": "And the hundred and twenty-eight megabytes is a ceiling.",
+   "start": 117.435,
+   "end": 119.875
+  },
+  {
+   "text": "It decides only when, counted that way, there is more than that for each core.",
+   "start": 120.575,
+   "end": 125.25
+  },
+  {
+   "text": "All ten years, eighty files, make five pieces of sixteen files each.",
+   "start": 125.85,
+   "end": 130.68
+  },
+  {
+   "text": "Four cores take a piece, then one takes a second turn, while three wait.",
+   "start": 131.48,
+   "end": 135.56
+  },
+  {
+   "text": "So too few pieces is one way to lose: cores with nothing to do.",
+   "start": 137.16,
+   "end": 141.42
+  },
+  {
+   "text": "You can also ask for it. To write one file instead of four, it is tempting to add coalesce one before the write.",
+   "start": 142.02,
+   "end": 148.71
+  },
+  {
+   "text": "Coalesce merges pieces without a shuffle, so the merge reaches back to the start of the stage, here the read: the whole stage becomes one task.",
+   "start": 149.71,
+   "end": 158.4
+  },
+  {
+   "text": "One core reads, cleans and writes all four hundred thousand receipts, while three wait.",
+   "start": 159.2,
+   "end": 164.755
+  },
+  {
+   "text": "Repartition one shuffles instead. Four tasks read and clean, every row crosses an exchange, and one more task writes the file.",
+   "start": 165.755,
+   "end": 174.125
+  },
+  {
+   "text": "Either way, one task does the writing.",
+   "start": 174.925,
+   "end": 177.315
+  },
+  {
+   "text": "And the more work each piece holds, the longer the idle cores wait.",
+   "start": 178.015,
+   "end": 181.995
+  },
+  {
+   "text": "The other way to lose is far too many pieces.",
+   "start": 183.595,
+   "end": 186.345
+  },
+  {
+   "text": "Say we write 2025 again, with one folder for each store, so that a question about one store need open only one folder.",
+   "start": 186.945,
+   "end": 194.585
+  },
+  {
+   "text": "Each of the four tasks holds receipts from every store, so each writes a file into every folder: two thousand folders, eight thousand files, of about five kilobytes each.",
+   "start": 195.585,
+   "end": 206.185
+  },
+  {
+   "text": "The write took more than a minute, instead of about a second.",
+   "start": 206.985,
+   "end": 210.115
+  },
+  {
+   "text": "A warning about the word: partition by makes folders.",
+   "start": 211.315,
+   "end": 214.885
+  },
+  {
+   "text": "Spark calls those partitions too, but they are not the pieces it works in.",
+   "start": 215.685,
+   "end": 219.605
+  },
+  {
+   "text": "Now read the copy back.",
+   "start": 220.605,
+   "end": 221.815
+  },
+  {
+   "text": "Before it reads a receipt, Spark lists the folders: a job of two thousand tasks, one for each folder.",
+   "start": 222.515,
+   "end": 229.095
+  },
+  {
+   "text": "Then it counts every tiny file as four megabytes, the cost of opening it. So the ceiling decides again: thirty-two files fill a piece.",
+   "start": 230.095,
+   "end": 238.455
+  },
+  {
+   "text": "Two hundred and fifty pieces, each with less than a quarter of a megabyte of receipts.",
+   "start": 239.255,
+   "end": 243.625
+  },
+  {
+   "text": "Reading and counting the same four hundred thousand receipts took more than fifty times as long.",
+   "start": 244.625,
+   "end": 250.095
+  },
+  {
+   "text": "Too many pieces can also come out of a shuffle.",
+   "start": 251.695,
+   "end": 254.045
+  },
+  {
+   "text": "Total 2025 by store. Each store's partial totals must meet in one place, so they cross an exchange, into Spark's default of two hundred shuffle partitions.",
+   "start": 254.645,
+   "end": 264.955
+  },
+  {
+   "text": "Turn adaptive query execution off, and that is two hundred tasks, each adding up about ten stores, and two hundred files of about ten rows each.",
+   "start": 265.955,
+   "end": 275.085
+  },
+  {
+   "text": "Leave it on, as it is by default, and it checks what the first stage wrote before it plans the rest.",
+   "start": 276.085,
+   "end": 281.565
+  },
+  {
+   "text": "Like the read, it shares the bytes the shuffle wrote among the cores, but it never aims below a megabyte a partition.",
+   "start": 282.265,
+   "end": 288.835
+  },
+  {
+   "text": "All two hundred partitions together hold about a hundred and seventy kilobytes, so they become one: one task, and one file.",
+   "start": 289.635,
+   "end": 297.175
+  },
+  {
+   "text": "The same totals were written more than ten times faster.",
+   "start": 297.975,
+   "end": 300.965
+  },
+  {
+   "text": "You can see all of this in the Spark UI.",
+   "start": 302.565,
+   "end": 304.825
+  },
+  {
+   "text": "In the Jobs tab, reading the store folders is a job of its own: listing two thousand paths, with two thousand tasks.",
+   "start": 305.625,
+   "end": 312.455
+  },
+  {
+   "text": "And the count ran two hundred and fifty.",
+   "start": 313.155,
+   "end": 315.005
+  },
+  {
+   "text": "In the SQL tab, the count's scan says how many files it read: eight thousand.",
+   "start": 316.205,
+   "end": 321.035
+  },
+  {
+   "text": "In the same step, the number of partitions read is two thousand: those are the folders.",
+   "start": 321.835,
+   "end": 326.545
+  },
+  {
+   "text": "Open the two writes of the totals side by side.",
+   "start": 327.745,
+   "end": 330.335
+  },
+  {
+   "text": "With adaptive query execution off, the exchange made two hundred partitions, and two hundred files were written.",
+   "start": 331.035,
+   "end": 337.405
+  },
+  {
+   "text": "With it on, the same exchange is followed by a step called AQE shuffle read. AQE is short for adaptive query execution. Two hundred partitions went in, one came out, and one file was written.",
+   "start": 338.605,
+   "end": 352.275
+  },
+  {
+   "text": "So why do partitions make or break Spark performance?",
+   "start": 353.875,
+   "end": 357.13
+  },
+  {
+   "text": "Because every partition is a task.",
+   "start": 358.13,
+   "end": 360.285
+  },
+  {
+   "text": "Too few, and cores wait.",
+   "start": 361.085,
+   "end": 362.86
+  },
+  {
+   "text": "Far too many, and listing files, opening them and starting tasks cost more than the work.",
+   "start": 363.56,
+   "end": 369.365
+  },
+  {
+   "text": "Spark sizes what it reads: the bytes, plus four megabytes for every file, shared among the cores, between four and a hundred and twenty-eight megabytes a piece.",
+   "start": 370.365,
+   "end": 380.095
+  },
+  {
+   "text": "And adaptive query execution merges what a shuffle leaves too small.",
+   "start": 380.895,
+   "end": 384.875
+  },
+  {
+   "text": "But tiny files must still be listed and opened, every one.",
+   "start": 385.675,
+   "end": 389.735
+  },
+  {
+   "text": "So do not write a folder for each value of a column, if that leaves the files tiny.",
+   "start": 390.435,
+   "end": 394.955
+  },
+  {
+   "text": "Adaptive query execution could merge those two hundred partitions because the first stage had already written them, on the executors' disks.",
+   "start": 396.555,
+   "end": 404.215
+  },
+  {
+   "text": "What is in those files?",
+   "start": 405.015,
+   "end": 406.435
+  },
+  {
+   "text": "Why is moving them so expensive? And what happens when a machine that holds them dies?",
+   "start": 407.135,
+   "end": 412.275
+  },
+  {
+   "text": "That is the next episode.",
+   "start": 413.175,
+   "end": 415.004
+  }
+ ],
+ "words": [
+  {
+   "word": "Episode",
+   "start": 0.51,
+   "end": 1.07
+  },
+  {
+   "word": "2",
+   "start": 1.07,
+   "end": 1.47
+  },
+  {
+   "word": "ended",
+   "start": 1.47,
+   "end": 1.87
+  },
+  {
+   "word": "here",
+   "start": 1.87,
+   "end": 2.16
+  },
+  {
+   "word": "The",
+   "start": 2.51,
+   "end": 2.67
+  },
+  {
+   "word": "count's",
+   "start": 2.67,
+   "end": 3.23
+  },
+  {
+   "word": "first",
+   "start": 3.23,
+   "end": 3.47
+  },
+  {
+   "word": "stage",
+   "start": 3.47,
+   "end": 3.87
+  },
+  {
+   "word": "ran",
+   "start": 3.87,
+   "end": 4.11
+  },
+  {
+   "word": "four",
+   "start": 4.29,
+   "end": 4.59
+  },
+  {
+   "word": "tasks",
+   "start": 4.59,
+   "end": 5.11
+  },
+  {
+   "word": "because",
+   "start": 5.29,
+   "end": 5.63
+  },
+  {
+   "word": "2025",
+   "start": 5.63,
+   "end": 6.67
+  },
+  {
+   "word": "was",
+   "start": 6.67,
+   "end": 6.91
+  },
+  {
+   "word": "read",
+   "start": 6.91,
+   "end": 7.15
+  },
+  {
+   "word": "in",
+   "start": 7.15,
+   "end": 7.39
+  },
+  {
+   "word": "four",
+   "start": 7.39,
+   "end": 7.71
+  },
+  {
+   "word": "pieces",
+   "start": 7.71,
+   "end": 8.18
+  },
+  {
+   "word": "Who",
+   "start": 9.18,
+   "end": 9.42
+  },
+  {
+   "word": "chose",
+   "start": 9.42,
+   "end": 9.9
+  },
+  {
+   "word": "four",
+   "start": 9.9,
+   "end": 10.27
+  },
+  {
+   "word": "Nothing",
+   "start": 11.17,
+   "end": 11.47
+  },
+  {
+   "word": "in",
+   "start": 11.47,
+   "end": 11.55
+  },
+  {
+   "word": "our",
+   "start": 11.55,
+   "end": 11.71
+  },
+  {
+   "word": "notebook",
+   "start": 11.71,
+   "end": 12.19
+  },
+  {
+   "word": "says",
+   "start": 12.19,
+   "end": 12.51
+  },
+  {
+   "word": "four",
+   "start": 12.51,
+   "end": 12.77
+  },
+  {
+   "word": "And",
+   "start": 13.97,
+   "end": 14.13
+  },
+  {
+   "word": "the",
+   "start": 14.13,
+   "end": 14.29
+  },
+  {
+   "word": "number",
+   "start": 14.29,
+   "end": 14.61
+  },
+  {
+   "word": "matters",
+   "start": 14.61,
+   "end": 15.25
+  },
+  {
+   "word": "because",
+   "start": 15.25,
+   "end": 15.49
+  },
+  {
+   "word": "every",
+   "start": 15.49,
+   "end": 15.97
+  },
+  {
+   "word": "piece",
+   "start": 15.97,
+   "end": 16.37
+  },
+  {
+   "word": "is",
+   "start": 16.37,
+   "end": 16.53
+  },
+  {
+   "word": "a",
+   "start": 16.53,
+   "end": 16.77
+  },
+  {
+   "word": "task",
+   "start": 16.77,
+   "end": 17.13
+  },
+  {
+   "word": "Too",
+   "start": 17.93,
+   "end": 18.25
+  },
+  {
+   "word": "few",
+   "start": 18.25,
+   "end": 18.73
+  },
+  {
+   "word": "and",
+   "start": 18.73,
+   "end": 18.89
+  },
+  {
+   "word": "cores",
+   "start": 18.89,
+   "end": 19.37
+  },
+  {
+   "word": "sit",
+   "start": 19.37,
+   "end": 19.61
+  },
+  {
+   "word": "idle",
+   "start": 19.61,
+   "end": 19.91
+  },
+  {
+   "word": "Far",
+   "start": 20.38,
+   "end": 20.57
+  },
+  {
+   "word": "too",
+   "start": 20.57,
+   "end": 20.73
+  },
+  {
+   "word": "many",
+   "start": 20.73,
+   "end": 21.12
+  },
+  {
+   "word": "and",
+   "start": 21.39,
+   "end": 21.575
+  },
+  {
+   "word": "the",
+   "start": 21.575,
+   "end": 21.735
+  },
+  {
+   "word": "same",
+   "start": 21.735,
+   "end": 22.055
+  },
+  {
+   "word": "four",
+   "start": 22.055,
+   "end": 22.375
+  },
+  {
+   "word": "hundred",
+   "start": 22.375,
+   "end": 22.775
+  },
+  {
+   "word": "thousand",
+   "start": 22.775,
+   "end": 23.175
+  },
+  {
+   "word": "receipts",
+   "start": 23.175,
+   "end": 23.815
+  },
+  {
+   "word": "can",
+   "start": 23.815,
+   "end": 23.975
+  },
+  {
+   "word": "take",
+   "start": 23.975,
+   "end": 24.135
+  },
+  {
+   "word": "more",
+   "start": 24.135,
+   "end": 24.295
+  },
+  {
+   "word": "than",
+   "start": 24.295,
+   "end": 24.45
+  },
+  {
+   "word": "fifty",
+   "start": 24.65,
+   "end": 25.095
+  },
+  {
+   "word": "times",
+   "start": 25.095,
+   "end": 25.415
+  },
+  {
+   "word": "as",
+   "start": 25.415,
+   "end": 25.575
+  },
+  {
+   "word": "long",
+   "start": 25.575,
+   "end": 25.895
+  },
+  {
+   "word": "to",
+   "start": 25.895,
+   "end": 26.055
+  },
+  {
+   "word": "read",
+   "start": 26.055,
+   "end": 26.375
+  },
+  {
+   "word": "and",
+   "start": 26.375,
+   "end": 26.615
+  },
+  {
+   "word": "count",
+   "start": 26.615,
+   "end": 26.93
+  },
+  {
+   "word": "It",
+   "start": 28.53,
+   "end": 28.69
+  },
+  {
+   "word": "is",
+   "start": 28.69,
+   "end": 28.85
+  },
+  {
+   "word": "natural",
+   "start": 28.85,
+   "end": 29.33
+  },
+  {
+   "word": "to",
+   "start": 29.33,
+   "end": 29.49
+  },
+  {
+   "word": "think",
+   "start": 29.49,
+   "end": 29.73
+  },
+  {
+   "word": "a",
+   "start": 29.73,
+   "end": 29.89
+  },
+  {
+   "word": "partition",
+   "start": 29.89,
+   "end": 30.53
+  },
+  {
+   "word": "is",
+   "start": 30.53,
+   "end": 30.69
+  },
+  {
+   "word": "a",
+   "start": 30.69,
+   "end": 30.85
+  },
+  {
+   "word": "file",
+   "start": 30.85,
+   "end": 31.185
+  },
+  {
+   "word": "Open",
+   "start": 31.57,
+   "end": 31.97
+  },
+  {
+   "word": "2025's",
+   "start": 31.97,
+   "end": 32.93
+  },
+  {
+   "word": "drawer",
+   "start": 32.93,
+   "end": 33.215
+  },
+  {
+   "word": "eight",
+   "start": 33.57,
+   "end": 33.89
+  },
+  {
+   "word": "files",
+   "start": 33.89,
+   "end": 34.37
+  },
+  {
+   "word": "of",
+   "start": 34.37,
+   "end": 34.53
+  },
+  {
+   "word": "about",
+   "start": 34.53,
+   "end": 34.77
+  },
+  {
+   "word": "four",
+   "start": 34.77,
+   "end": 35.01
+  },
+  {
+   "word": "megabytes",
+   "start": 35.01,
+   "end": 35.73
+  },
+  {
+   "word": "each",
+   "start": 35.73,
+   "end": 35.955
+  },
+  {
+   "word": "That",
+   "start": 36.655,
+   "end": 36.84
+  },
+  {
+   "word": "would",
+   "start": 36.84,
+   "end": 37.0
+  },
+  {
+   "word": "make",
+   "start": 37.0,
+   "end": 37.24
+  },
+  {
+   "word": "eight",
+   "start": 37.24,
+   "end": 37.56
+  },
+  {
+   "word": "pieces",
+   "start": 37.56,
+   "end": 38.075
+  },
+  {
+   "word": "Or",
+   "start": 39.075,
+   "end": 39.395
+  },
+  {
+   "word": "that",
+   "start": 39.395,
+   "end": 39.635
+  },
+  {
+   "word": "a",
+   "start": 39.635,
+   "end": 39.715
+  },
+  {
+   "word": "partition",
+   "start": 39.715,
+   "end": 40.275
+  },
+  {
+   "word": "is",
+   "start": 40.275,
+   "end": 40.435
+  },
+  {
+   "word": "a",
+   "start": 40.435,
+   "end": 40.595
+  },
+  {
+   "word": "hundred",
+   "start": 40.595,
+   "end": 40.835
+  },
+  {
+   "word": "and",
+   "start": 40.835,
+   "end": 40.915
+  },
+  {
+   "word": "twenty-eight",
+   "start": 40.915,
+   "end": 41.395
+  },
+  {
+   "word": "megabytes",
+   "start": 41.395,
+   "end": 42.02
+  },
+  {
+   "word": "the",
+   "start": 42.27,
+   "end": 42.465
+  },
+  {
+   "word": "default",
+   "start": 42.465,
+   "end": 42.865
+  },
+  {
+   "word": "you",
+   "start": 42.865,
+   "end": 42.945
+  },
+  {
+   "word": "will",
+   "start": 42.945,
+   "end": 43.105
+  },
+  {
+   "word": "find",
+   "start": 43.105,
+   "end": 43.265
+  },
+  {
+   "word": "in",
+   "start": 43.265,
+   "end": 43.425
+  },
+  {
+   "word": "Spark's",
+   "start": 43.425,
+   "end": 43.905
+  },
+  {
+   "word": "documentation",
+   "start": 43.905,
+   "end": 44.56
+  },
+  {
+   "word": "The",
+   "start": 45.025,
+   "end": 45.265
+  },
+  {
+   "word": "whole",
+   "start": 45.265,
+   "end": 45.505
+  },
+  {
+   "word": "year",
+   "start": 45.505,
+   "end": 45.905
+  },
+  {
+   "word": "is",
+   "start": 45.905,
+   "end": 46.065
+  },
+  {
+   "word": "about",
+   "start": 46.065,
+   "end": 46.305
+  },
+  {
+   "word": "thirty",
+   "start": 46.305,
+   "end": 46.625
+  },
+  {
+   "word": "megabytes",
+   "start": 46.625,
+   "end": 47.25
+  },
+  {
+   "word": "That",
+   "start": 47.95,
+   "end": 48.11
+  },
+  {
+   "word": "would",
+   "start": 48.11,
+   "end": 48.35
+  },
+  {
+   "word": "make",
+   "start": 48.35,
+   "end": 48.59
+  },
+  {
+   "word": "one",
+   "start": 48.59,
+   "end": 48.99
+  },
+  {
+   "word": "piece",
+   "start": 48.99,
+   "end": 49.395
+  },
+  {
+   "word": "Spark",
+   "start": 50.395,
+   "end": 51.035
+  },
+  {
+   "word": "made",
+   "start": 51.035,
+   "end": 51.355
+  },
+  {
+   "word": "four",
+   "start": 51.355,
+   "end": 51.68
+  },
+  {
+   "word": "Neither",
+   "start": 52.48,
+   "end": 52.96
+  },
+  {
+   "word": "answer",
+   "start": 52.96,
+   "end": 53.44
+  },
+  {
+   "word": "explains",
+   "start": 53.44,
+   "end": 54.0
+  },
+  {
+   "word": "it",
+   "start": 54.0,
+   "end": 56.08
+  },
+  {
+   "word": "Spark",
+   "start": 56.08,
+   "end": 56.64
+  },
+  {
+   "word": "chose",
+   "start": 56.64,
+   "end": 56.96
+  },
+  {
+   "word": "four",
+   "start": 56.96,
+   "end": 57.36
+  },
+  {
+   "word": "from",
+   "start": 57.36,
+   "end": 57.6
+  },
+  {
+   "word": "two",
+   "start": 57.6,
+   "end": 57.84
+  },
+  {
+   "word": "things",
+   "start": 57.84,
+   "end": 58.16
+  },
+  {
+   "word": "it",
+   "start": 58.16,
+   "end": 58.32
+  },
+  {
+   "word": "knows",
+   "start": 58.32,
+   "end": 58.72
+  },
+  {
+   "word": "before",
+   "start": 58.72,
+   "end": 59.04
+  },
+  {
+   "word": "it",
+   "start": 59.04,
+   "end": 59.28
+  },
+  {
+   "word": "reads",
+   "start": 59.28,
+   "end": 59.6
+  },
+  {
+   "word": "a",
+   "start": 59.6,
+   "end": 59.76
+  },
+  {
+   "word": "single",
+   "start": 59.76,
+   "end": 60.16
+  },
+  {
+   "word": "receipt",
+   "start": 60.16,
+   "end": 60.665
+  },
+  {
+   "word": "how",
+   "start": 61.165,
+   "end": 61.28
+  },
+  {
+   "word": "many",
+   "start": 61.28,
+   "end": 61.52
+  },
+  {
+   "word": "bytes",
+   "start": 61.52,
+   "end": 61.965
+  },
+  {
+   "word": "and",
+   "start": 62.225,
+   "end": 62.32
+  },
+  {
+   "word": "how",
+   "start": 62.32,
+   "end": 62.48
+  },
+  {
+   "word": "many",
+   "start": 62.48,
+   "end": 62.72
+  },
+  {
+   "word": "cores",
+   "start": 62.72,
+   "end": 63.235
+  },
+  {
+   "word": "First",
+   "start": 64.035,
+   "end": 64.58
+  },
+  {
+   "word": "it",
+   "start": 64.58,
+   "end": 64.74
+  },
+  {
+   "word": "adds",
+   "start": 64.74,
+   "end": 65.06
+  },
+  {
+   "word": "up",
+   "start": 65.06,
+   "end": 65.14
+  },
+  {
+   "word": "the",
+   "start": 65.14,
+   "end": 65.3
+  },
+  {
+   "word": "bytes",
+   "start": 65.3,
+   "end": 65.78
+  },
+  {
+   "word": "and",
+   "start": 65.78,
+   "end": 66.02
+  },
+  {
+   "word": "counts",
+   "start": 66.02,
+   "end": 66.34
+  },
+  {
+   "word": "every",
+   "start": 66.34,
+   "end": 66.66
+  },
+  {
+   "word": "file",
+   "start": 66.66,
+   "end": 66.98
+  },
+  {
+   "word": "as",
+   "start": 66.98,
+   "end": 67.22
+  },
+  {
+   "word": "four",
+   "start": 67.22,
+   "end": 67.54
+  },
+  {
+   "word": "megabytes",
+   "start": 67.54,
+   "end": 68.18
+  },
+  {
+   "word": "bigger",
+   "start": 68.18,
+   "end": 68.5
+  },
+  {
+   "word": "than",
+   "start": 68.5,
+   "end": 68.66
+  },
+  {
+   "word": "it",
+   "start": 68.66,
+   "end": 68.9
+  },
+  {
+   "word": "is",
+   "start": 68.9,
+   "end": 69.085
+  },
+  {
+   "word": "its",
+   "start": 69.465,
+   "end": 69.7
+  },
+  {
+   "word": "guess",
+   "start": 69.7,
+   "end": 70.02
+  },
+  {
+   "word": "at",
+   "start": 70.02,
+   "end": 70.18
+  },
+  {
+   "word": "the",
+   "start": 70.18,
+   "end": 70.26
+  },
+  {
+   "word": "cost",
+   "start": 70.26,
+   "end": 70.5
+  },
+  {
+   "word": "of",
+   "start": 70.5,
+   "end": 70.66
+  },
+  {
+   "word": "opening",
+   "start": 70.66,
+   "end": 71.06
+  },
+  {
+   "word": "a",
+   "start": 71.06,
+   "end": 71.22
+  },
+  {
+   "word": "file",
+   "start": 71.22,
+   "end": 71.445
+  },
+  {
+   "word": "So",
+   "start": 72.245,
+   "end": 72.485
+  },
+  {
+   "word": "each",
+   "start": 72.485,
+   "end": 72.805
+  },
+  {
+   "word": "file",
+   "start": 72.805,
+   "end": 73.205
+  },
+  {
+   "word": "here",
+   "start": 73.205,
+   "end": 73.445
+  },
+  {
+   "word": "counts",
+   "start": 73.445,
+   "end": 73.765
+  },
+  {
+   "word": "as",
+   "start": 73.765,
+   "end": 73.925
+  },
+  {
+   "word": "about",
+   "start": 73.925,
+   "end": 74.165
+  },
+  {
+   "word": "eight",
+   "start": 74.165,
+   "end": 74.485
+  },
+  {
+   "word": "megabytes",
+   "start": 74.485,
+   "end": 75.09
+  },
+  {
+   "word": "and",
+   "start": 75.32,
+   "end": 75.445
+  },
+  {
+   "word": "the",
+   "start": 75.445,
+   "end": 75.605
+  },
+  {
+   "word": "year",
+   "start": 75.605,
+   "end": 76.005
+  },
+  {
+   "word": "as",
+   "start": 76.005,
+   "end": 76.165
+  },
+  {
+   "word": "about",
+   "start": 76.165,
+   "end": 76.485
+  },
+  {
+   "word": "sixty",
+   "start": 76.485,
+   "end": 76.89
+  },
+  {
+   "word": "Then",
+   "start": 77.89,
+   "end": 78.21
+  },
+  {
+   "word": "it",
+   "start": 78.21,
+   "end": 78.37
+  },
+  {
+   "word": "shares",
+   "start": 78.37,
+   "end": 78.77
+  },
+  {
+   "word": "that",
+   "start": 78.77,
+   "end": 79.01
+  },
+  {
+   "word": "out",
+   "start": 79.01,
+   "end": 79.17
+  },
+  {
+   "word": "among",
+   "start": 79.17,
+   "end": 79.41
+  },
+  {
+   "word": "the",
+   "start": 79.41,
+   "end": 79.57
+  },
+  {
+   "word": "cores",
+   "start": 79.57,
+   "end": 80.095
+  },
+  {
+   "word": "Four",
+   "start": 80.795,
+   "end": 81.04
+  },
+  {
+   "word": "cores",
+   "start": 81.04,
+   "end": 81.495
+  },
+  {
+   "word": "about",
+   "start": 81.685,
+   "end": 81.92
+  },
+  {
+   "word": "sixteen",
+   "start": 81.92,
+   "end": 82.32
+  },
+  {
+   "word": "megabytes",
+   "start": 82.32,
+   "end": 82.96
+  },
+  {
+   "word": "a",
+   "start": 82.96,
+   "end": 83.027
+  },
+  {
+   "word": "piece",
+   "start": 83.027,
+   "end": 83.315
+  },
+  {
+   "word": "Then",
+   "start": 84.115,
+   "end": 84.52
+  },
+  {
+   "word": "it",
+   "start": 84.52,
+   "end": 84.68
+  },
+  {
+   "word": "fills",
+   "start": 84.68,
+   "end": 85.08
+  },
+  {
+   "word": "the",
+   "start": 85.08,
+   "end": 85.16
+  },
+  {
+   "word": "pieces",
+   "start": 85.16,
+   "end": 85.72
+  },
+  {
+   "word": "one",
+   "start": 85.72,
+   "end": 85.96
+  },
+  {
+   "word": "file",
+   "start": 85.96,
+   "end": 86.36
+  },
+  {
+   "word": "at",
+   "start": 86.36,
+   "end": 86.52
+  },
+  {
+   "word": "a",
+   "start": 86.52,
+   "end": 86.68
+  },
+  {
+   "word": "time",
+   "start": 86.68,
+   "end": 86.915
+  },
+  {
+   "word": "A",
+   "start": 87.405,
+   "end": 87.48
+  },
+  {
+   "word": "file",
+   "start": 87.48,
+   "end": 87.8
+  },
+  {
+   "word": "goes",
+   "start": 87.8,
+   "end": 88.12
+  },
+  {
+   "word": "in",
+   "start": 88.12,
+   "end": 88.28
+  },
+  {
+   "word": "if",
+   "start": 88.28,
+   "end": 88.44
+  },
+  {
+   "word": "its",
+   "start": 88.44,
+   "end": 88.6
+  },
+  {
+   "word": "own",
+   "start": 88.6,
+   "end": 88.92
+  },
+  {
+   "word": "bytes",
+   "start": 88.92,
+   "end": 89.32
+  },
+  {
+   "word": "still",
+   "start": 89.32,
+   "end": 89.56
+  },
+  {
+   "word": "fit",
+   "start": 89.56,
+   "end": 89.765
+  },
+  {
+   "word": "and",
+   "start": 90.12,
+   "end": 90.36
+  },
+  {
+   "word": "only",
+   "start": 90.36,
+   "end": 90.68
+  },
+  {
+   "word": "then",
+   "start": 90.68,
+   "end": 91.0
+  },
+  {
+   "word": "do",
+   "start": 91.0,
+   "end": 91.16
+  },
+  {
+   "word": "its",
+   "start": 91.16,
+   "end": 91.4
+  },
+  {
+   "word": "four",
+   "start": 91.4,
+   "end": 91.64
+  },
+  {
+   "word": "megabytes",
+   "start": 91.64,
+   "end": 92.36
+  },
+  {
+   "word": "count",
+   "start": 92.36,
+   "end": 92.585
+  },
+  {
+   "word": "Two",
+   "start": 93.485,
+   "end": 93.805
+  },
+  {
+   "word": "files",
+   "start": 93.805,
+   "end": 94.205
+  },
+  {
+   "word": "fill",
+   "start": 94.205,
+   "end": 94.525
+  },
+  {
+   "word": "a",
+   "start": 94.525,
+   "end": 94.685
+  },
+  {
+   "word": "piece",
+   "start": 94.685,
+   "end": 94.95
+  },
+  {
+   "word": "Four",
+   "start": 95.325,
+   "end": 95.645
+  },
+  {
+   "word": "pieces",
+   "start": 95.645,
+   "end": 96.09
+  },
+  {
+   "word": "one",
+   "start": 96.29,
+   "end": 96.525
+  },
+  {
+   "word": "for",
+   "start": 96.525,
+   "end": 96.685
+  },
+  {
+   "word": "each",
+   "start": 96.685,
+   "end": 96.925
+  },
+  {
+   "word": "core",
+   "start": 96.925,
+   "end": 97.24
+  },
+  {
+   "word": "Change",
+   "start": 98.84,
+   "end": 99.24
+  },
+  {
+   "word": "the",
+   "start": 99.24,
+   "end": 99.4
+  },
+  {
+   "word": "cores",
+   "start": 99.4,
+   "end": 99.835
+  },
+  {
+   "word": "and",
+   "start": 100.015,
+   "end": 100.12
+  },
+  {
+   "word": "the",
+   "start": 100.12,
+   "end": 100.2
+  },
+  {
+   "word": "pieces",
+   "start": 100.2,
+   "end": 100.68
+  },
+  {
+   "word": "change",
+   "start": 100.68,
+   "end": 101.025
+  },
+  {
+   "word": "With",
+   "start": 101.4,
+   "end": 101.64
+  },
+  {
+   "word": "eight",
+   "start": 101.64,
+   "end": 101.96
+  },
+  {
+   "word": "cores",
+   "start": 101.96,
+   "end": 102.44
+  },
+  {
+   "word": "Spark",
+   "start": 102.44,
+   "end": 102.92
+  },
+  {
+   "word": "makes",
+   "start": 102.92,
+   "end": 103.24
+  },
+  {
+   "word": "eight",
+   "start": 103.24,
+   "end": 103.48
+  },
+  {
+   "word": "pieces",
+   "start": 103.48,
+   "end": 103.965
+  },
+  {
+   "word": "one",
+   "start": 104.195,
+   "end": 104.56
+  },
+  {
+   "word": "file",
+   "start": 104.56,
+   "end": 104.88
+  },
+  {
+   "word": "each",
+   "start": 104.88,
+   "end": 105.145
+  },
+  {
+   "word": "With",
+   "start": 105.745,
+   "end": 106.065
+  },
+  {
+   "word": "sixteen",
+   "start": 106.065,
+   "end": 106.6
+  },
+  {
+   "word": "still",
+   "start": 106.84,
+   "end": 107.185
+  },
+  {
+   "word": "eight",
+   "start": 107.185,
+   "end": 107.35
+  },
+  {
+   "word": "Spark",
+   "start": 108.15,
+   "end": 108.71
+  },
+  {
+   "word": "never",
+   "start": 108.71,
+   "end": 108.95
+  },
+  {
+   "word": "aims",
+   "start": 108.95,
+   "end": 109.35
+  },
+  {
+   "word": "below",
+   "start": 109.35,
+   "end": 109.75
+  },
+  {
+   "word": "four",
+   "start": 109.75,
+   "end": 109.99
+  },
+  {
+   "word": "megabytes",
+   "start": 109.99,
+   "end": 110.63
+  },
+  {
+   "word": "a",
+   "start": 110.63,
+   "end": 110.79
+  },
+  {
+   "word": "piece",
+   "start": 110.79,
+   "end": 111.015
+  },
+  {
+   "word": "and",
+   "start": 111.195,
+   "end": 111.35
+  },
+  {
+   "word": "no",
+   "start": 111.35,
+   "end": 111.59
+  },
+  {
+   "word": "file",
+   "start": 111.59,
+   "end": 111.99
+  },
+  {
+   "word": "here",
+   "start": 111.99,
+   "end": 112.23
+  },
+  {
+   "word": "is",
+   "start": 112.23,
+   "end": 112.39
+  },
+  {
+   "word": "bigger",
+   "start": 112.39,
+   "end": 112.71
+  },
+  {
+   "word": "than",
+   "start": 112.71,
+   "end": 112.87
+  },
+  {
+   "word": "that",
+   "start": 112.87,
+   "end": 112.975
+  },
+  {
+   "word": "so",
+   "start": 113.19,
+   "end": 113.43
+  },
+  {
+   "word": "none",
+   "start": 113.43,
+   "end": 113.67
+  },
+  {
+   "word": "is",
+   "start": 113.67,
+   "end": 113.83
+  },
+  {
+   "word": "cut",
+   "start": 113.83,
+   "end": 114.075
+  },
+  {
+   "word": "Half",
+   "start": 114.47,
+   "end": 114.79
+  },
+  {
+   "word": "the",
+   "start": 114.79,
+   "end": 114.95
+  },
+  {
+   "word": "cores",
+   "start": 114.95,
+   "end": 115.43
+  },
+  {
+   "word": "get",
+   "start": 115.43,
+   "end": 115.59
+  },
+  {
+   "word": "nothing",
+   "start": 115.59,
+   "end": 115.99
+  },
+  {
+   "word": "to",
+   "start": 115.99,
+   "end": 116.15
+  },
+  {
+   "word": "read",
+   "start": 116.15,
+   "end": 116.435
+  },
+  {
+   "word": "And",
+   "start": 117.435,
+   "end": 117.51
+  },
+  {
+   "word": "the",
+   "start": 117.51,
+   "end": 117.67
+  },
+  {
+   "word": "hundred",
+   "start": 117.67,
+   "end": 117.99
+  },
+  {
+   "word": "and",
+   "start": 117.99,
+   "end": 118.07
+  },
+  {
+   "word": "twenty-eight",
+   "start": 118.07,
+   "end": 118.47
+  },
+  {
+   "word": "megabytes",
+   "start": 118.47,
+   "end": 119.19
+  },
+  {
+   "word": "is",
+   "start": 119.19,
+   "end": 119.27
+  },
+  {
+   "word": "a",
+   "start": 119.27,
+   "end": 119.43
+  },
+  {
+   "word": "ceiling",
+   "start": 119.43,
+   "end": 119.875
+  },
+  {
+   "word": "It",
+   "start": 120.575,
+   "end": 120.735
+  },
+  {
+   "word": "decides",
+   "start": 120.735,
+   "end": 121.375
+  },
+  {
+   "word": "only",
+   "start": 121.375,
+   "end": 121.695
+  },
+  {
+   "word": "when",
+   "start": 121.695,
+   "end": 122.255
+  },
+  {
+   "word": "counted",
+   "start": 122.255,
+   "end": 122.655
+  },
+  {
+   "word": "that",
+   "start": 122.655,
+   "end": 122.815
+  },
+  {
+   "word": "way",
+   "start": 122.815,
+   "end": 123.02
+  },
+  {
+   "word": "there",
+   "start": 123.3,
+   "end": 123.455
+  },
+  {
+   "word": "is",
+   "start": 123.455,
+   "end": 123.695
+  },
+  {
+   "word": "more",
+   "start": 123.695,
+   "end": 123.935
+  },
+  {
+   "word": "than",
+   "start": 123.935,
+   "end": 124.175
+  },
+  {
+   "word": "that",
+   "start": 124.175,
+   "end": 124.415
+  },
+  {
+   "word": "for",
+   "start": 124.415,
+   "end": 124.575
+  },
+  {
+   "word": "each",
+   "start": 124.575,
+   "end": 124.895
+  },
+  {
+   "word": "core",
+   "start": 124.895,
+   "end": 125.25
+  },
+  {
+   "word": "All",
+   "start": 125.85,
+   "end": 126.09
+  },
+  {
+   "word": "ten",
+   "start": 126.09,
+   "end": 126.49
+  },
+  {
+   "word": "years",
+   "start": 126.49,
+   "end": 126.81
+  },
+  {
+   "word": "eighty",
+   "start": 127.06,
+   "end": 127.37
+  },
+  {
+   "word": "files",
+   "start": 127.37,
+   "end": 127.93
+  },
+  {
+   "word": "make",
+   "start": 127.93,
+   "end": 128.17
+  },
+  {
+   "word": "five",
+   "start": 128.17,
+   "end": 128.57
+  },
+  {
+   "word": "pieces",
+   "start": 128.57,
+   "end": 129.05
+  },
+  {
+   "word": "of",
+   "start": 129.05,
+   "end": 129.29
+  },
+  {
+   "word": "sixteen",
+   "start": 129.29,
+   "end": 129.93
+  },
+  {
+   "word": "files",
+   "start": 129.93,
+   "end": 130.41
+  },
+  {
+   "word": "each",
+   "start": 130.41,
+   "end": 130.68
+  },
+  {
+   "word": "Four",
+   "start": 131.48,
+   "end": 131.71
+  },
+  {
+   "word": "cores",
+   "start": 131.71,
+   "end": 132.11
+  },
+  {
+   "word": "take",
+   "start": 132.11,
+   "end": 132.27
+  },
+  {
+   "word": "a",
+   "start": 132.27,
+   "end": 132.43
+  },
+  {
+   "word": "piece",
+   "start": 132.43,
+   "end": 132.74
+  },
+  {
+   "word": "then",
+   "start": 132.92,
+   "end": 133.15
+  },
+  {
+   "word": "one",
+   "start": 133.15,
+   "end": 133.47
+  },
+  {
+   "word": "takes",
+   "start": 133.47,
+   "end": 133.71
+  },
+  {
+   "word": "a",
+   "start": 133.71,
+   "end": 133.87
+  },
+  {
+   "word": "second",
+   "start": 133.87,
+   "end": 134.19
+  },
+  {
+   "word": "turn",
+   "start": 134.19,
+   "end": 134.67
+  },
+  {
+   "word": "while",
+   "start": 134.67,
+   "end": 134.91
+  },
+  {
+   "word": "three",
+   "start": 134.91,
+   "end": 135.23
+  },
+  {
+   "word": "wait",
+   "start": 135.23,
+   "end": 135.56
+  },
+  {
+   "word": "So",
+   "start": 137.16,
+   "end": 137.48
+  },
+  {
+   "word": "too",
+   "start": 137.48,
+   "end": 137.72
+  },
+  {
+   "word": "few",
+   "start": 137.72,
+   "end": 138.04
+  },
+  {
+   "word": "pieces",
+   "start": 138.04,
+   "end": 138.52
+  },
+  {
+   "word": "is",
+   "start": 138.52,
+   "end": 138.68
+  },
+  {
+   "word": "one",
+   "start": 138.68,
+   "end": 139.0
+  },
+  {
+   "word": "way",
+   "start": 139.0,
+   "end": 139.16
+  },
+  {
+   "word": "to",
+   "start": 139.16,
+   "end": 139.32
+  },
+  {
+   "word": "lose",
+   "start": 139.32,
+   "end": 139.67
+  },
+  {
+   "word": "cores",
+   "start": 140.01,
+   "end": 140.52
+  },
+  {
+   "word": "with",
+   "start": 140.52,
+   "end": 140.68
+  },
+  {
+   "word": "nothing",
+   "start": 140.68,
+   "end": 141.0
+  },
+  {
+   "word": "to",
+   "start": 141.0,
+   "end": 141.24
+  },
+  {
+   "word": "do",
+   "start": 141.24,
+   "end": 141.42
+  },
+  {
+   "word": "You",
+   "start": 142.02,
+   "end": 142.18
+  },
+  {
+   "word": "can",
+   "start": 142.18,
+   "end": 142.42
+  },
+  {
+   "word": "also",
+   "start": 142.42,
+   "end": 142.66
+  },
+  {
+   "word": "ask",
+   "start": 142.66,
+   "end": 143.06
+  },
+  {
+   "word": "for",
+   "start": 143.06,
+   "end": 143.22
+  },
+  {
+   "word": "it",
+   "start": 143.22,
+   "end": 143.31
+  },
+  {
+   "word": "To",
+   "start": 143.7,
+   "end": 143.86
+  },
+  {
+   "word": "write",
+   "start": 143.86,
+   "end": 144.18
+  },
+  {
+   "word": "one",
+   "start": 144.18,
+   "end": 144.5
+  },
+  {
+   "word": "file",
+   "start": 144.5,
+   "end": 144.9
+  },
+  {
+   "word": "instead",
+   "start": 144.9,
+   "end": 145.14
+  },
+  {
+   "word": "of",
+   "start": 145.14,
+   "end": 145.3
+  },
+  {
+   "word": "four",
+   "start": 145.3,
+   "end": 145.78
+  },
+  {
+   "word": "it",
+   "start": 145.78,
+   "end": 145.94
+  },
+  {
+   "word": "is",
+   "start": 145.94,
+   "end": 146.1
+  },
+  {
+   "word": "tempting",
+   "start": 146.1,
+   "end": 146.5
+  },
+  {
+   "word": "to",
+   "start": 146.5,
+   "end": 146.66
+  },
+  {
+   "word": "add",
+   "start": 146.66,
+   "end": 146.98
+  },
+  {
+   "word": "coalesce",
+   "start": 146.98,
+   "end": 147.7
+  },
+  {
+   "word": "one",
+   "start": 147.7,
+   "end": 148.02
+  },
+  {
+   "word": "before",
+   "start": 148.02,
+   "end": 148.26
+  },
+  {
+   "word": "the",
+   "start": 148.26,
+   "end": 148.42
+  },
+  {
+   "word": "write",
+   "start": 148.42,
+   "end": 148.71
+  },
+  {
+   "word": "Coalesce",
+   "start": 149.71,
+   "end": 150.265
+  },
+  {
+   "word": "merges",
+   "start": 150.265,
+   "end": 150.745
+  },
+  {
+   "word": "pieces",
+   "start": 150.745,
+   "end": 151.145
+  },
+  {
+   "word": "without",
+   "start": 151.145,
+   "end": 151.465
+  },
+  {
+   "word": "a",
+   "start": 151.465,
+   "end": 151.625
+  },
+  {
+   "word": "shuffle",
+   "start": 151.625,
+   "end": 152.0
+  },
+  {
+   "word": "so",
+   "start": 152.3,
+   "end": 152.425
+  },
+  {
+   "word": "the",
+   "start": 152.425,
+   "end": 152.505
+  },
+  {
+   "word": "merge",
+   "start": 152.505,
+   "end": 152.985
+  },
+  {
+   "word": "reaches",
+   "start": 152.985,
+   "end": 153.385
+  },
+  {
+   "word": "back",
+   "start": 153.385,
+   "end": 153.545
+  },
+  {
+   "word": "to",
+   "start": 153.545,
+   "end": 153.705
+  },
+  {
+   "word": "the",
+   "start": 153.705,
+   "end": 153.865
+  },
+  {
+   "word": "start",
+   "start": 153.865,
+   "end": 154.105
+  },
+  {
+   "word": "of",
+   "start": 154.105,
+   "end": 154.265
+  },
+  {
+   "word": "the",
+   "start": 154.265,
+   "end": 154.425
+  },
+  {
+   "word": "stage",
+   "start": 154.425,
+   "end": 154.83
+  },
+  {
+   "word": "here",
+   "start": 155.05,
+   "end": 155.385
+  },
+  {
+   "word": "the",
+   "start": 155.385,
+   "end": 155.545
+  },
+  {
+   "word": "read",
+   "start": 155.545,
+   "end": 155.87
+  },
+  {
+   "word": "the",
+   "start": 156.25,
+   "end": 156.425
+  },
+  {
+   "word": "whole",
+   "start": 156.425,
+   "end": 156.745
+  },
+  {
+   "word": "stage",
+   "start": 156.745,
+   "end": 157.225
+  },
+  {
+   "word": "becomes",
+   "start": 157.225,
+   "end": 157.625
+  },
+  {
+   "word": "one",
+   "start": 157.625,
+   "end": 158.025
+  },
+  {
+   "word": "task",
+   "start": 158.025,
+   "end": 158.4
+  },
+  {
+   "word": "One",
+   "start": 159.2,
+   "end": 159.52
+  },
+  {
+   "word": "core",
+   "start": 159.52,
+   "end": 159.92
+  },
+  {
+   "word": "reads",
+   "start": 159.92,
+   "end": 160.315
+  },
+  {
+   "word": "cleans",
+   "start": 160.515,
+   "end": 160.96
+  },
+  {
+   "word": "and",
+   "start": 160.96,
+   "end": 161.2
+  },
+  {
+   "word": "writes",
+   "start": 161.2,
+   "end": 161.6
+  },
+  {
+   "word": "all",
+   "start": 161.6,
+   "end": 161.92
+  },
+  {
+   "word": "four",
+   "start": 161.92,
+   "end": 162.24
+  },
+  {
+   "word": "hundred",
+   "start": 162.24,
+   "end": 162.64
+  },
+  {
+   "word": "thousand",
+   "start": 162.64,
+   "end": 163.04
+  },
+  {
+   "word": "receipts",
+   "start": 163.04,
+   "end": 163.68
+  },
+  {
+   "word": "while",
+   "start": 163.68,
+   "end": 164.0
+  },
+  {
+   "word": "three",
+   "start": 164.0,
+   "end": 164.4
+  },
+  {
+   "word": "wait",
+   "start": 164.4,
+   "end": 164.755
+  },
+  {
+   "word": "Repartition",
+   "start": 165.755,
+   "end": 166.52
+  },
+  {
+   "word": "one",
+   "start": 166.52,
+   "end": 166.92
+  },
+  {
+   "word": "shuffles",
+   "start": 166.92,
+   "end": 167.64
+  },
+  {
+   "word": "instead",
+   "start": 167.64,
+   "end": 168.005
+  },
+  {
+   "word": "Four",
+   "start": 168.44,
+   "end": 168.76
+  },
+  {
+   "word": "tasks",
+   "start": 168.76,
+   "end": 169.24
+  },
+  {
+   "word": "read",
+   "start": 169.24,
+   "end": 169.48
+  },
+  {
+   "word": "and",
+   "start": 169.48,
+   "end": 169.64
+  },
+  {
+   "word": "clean",
+   "start": 169.64,
+   "end": 170.035
+  },
+  {
+   "word": "every",
+   "start": 170.295,
+   "end": 170.645
+  },
+  {
+   "word": "row",
+   "start": 170.645,
+   "end": 170.965
+  },
+  {
+   "word": "crosses",
+   "start": 170.965,
+   "end": 171.365
+  },
+  {
+   "word": "an",
+   "start": 171.365,
+   "end": 171.525
+  },
+  {
+   "word": "exchange",
+   "start": 171.525,
+   "end": 171.945
+  },
+  {
+   "word": "and",
+   "start": 172.245,
+   "end": 172.405
+  },
+  {
+   "word": "one",
+   "start": 172.405,
+   "end": 172.725
+  },
+  {
+   "word": "more",
+   "start": 172.725,
+   "end": 172.965
+  },
+  {
+   "word": "task",
+   "start": 172.965,
+   "end": 173.365
+  },
+  {
+   "word": "writes",
+   "start": 173.365,
+   "end": 173.685
+  },
+  {
+   "word": "the",
+   "start": 173.685,
+   "end": 173.845
+  },
+  {
+   "word": "file",
+   "start": 173.845,
+   "end": 174.125
+  },
+  {
+   "word": "Either",
+   "start": 174.925,
+   "end": 175.325
+  },
+  {
+   "word": "way",
+   "start": 175.325,
+   "end": 175.805
+  },
+  {
+   "word": "one",
+   "start": 175.805,
+   "end": 176.205
+  },
+  {
+   "word": "task",
+   "start": 176.205,
+   "end": 176.605
+  },
+  {
+   "word": "does",
+   "start": 176.605,
+   "end": 176.845
+  },
+  {
+   "word": "the",
+   "start": 176.845,
+   "end": 177.005
+  },
+  {
+   "word": "writing",
+   "start": 177.005,
+   "end": 177.315
+  },
+  {
+   "word": "And",
+   "start": 178.015,
+   "end": 178.175
+  },
+  {
+   "word": "the",
+   "start": 178.175,
+   "end": 178.335
+  },
+  {
+   "word": "more",
+   "start": 178.335,
+   "end": 178.495
+  },
+  {
+   "word": "work",
+   "start": 178.495,
+   "end": 178.815
+  },
+  {
+   "word": "each",
+   "start": 178.815,
+   "end": 179.135
+  },
+  {
+   "word": "piece",
+   "start": 179.135,
+   "end": 179.455
+  },
+  {
+   "word": "holds",
+   "start": 179.455,
+   "end": 179.975
+  },
+  {
+   "word": "the",
+   "start": 180.155,
+   "end": 180.335
+  },
+  {
+   "word": "longer",
+   "start": 180.335,
+   "end": 180.735
+  },
+  {
+   "word": "the",
+   "start": 180.735,
+   "end": 180.895
+  },
+  {
+   "word": "idle",
+   "start": 180.895,
+   "end": 181.295
+  },
+  {
+   "word": "cores",
+   "start": 181.295,
+   "end": 181.775
+  },
+  {
+   "word": "wait",
+   "start": 181.775,
+   "end": 181.995
+  },
+  {
+   "word": "The",
+   "start": 183.595,
+   "end": 183.835
+  },
+  {
+   "word": "other",
+   "start": 183.835,
+   "end": 184.075
+  },
+  {
+   "word": "way",
+   "start": 184.075,
+   "end": 184.235
+  },
+  {
+   "word": "to",
+   "start": 184.235,
+   "end": 184.395
+  },
+  {
+   "word": "lose",
+   "start": 184.395,
+   "end": 184.795
+  },
+  {
+   "word": "is",
+   "start": 184.795,
+   "end": 185.035
+  },
+  {
+   "word": "far",
+   "start": 185.035,
+   "end": 185.435
+  },
+  {
+   "word": "too",
+   "start": 185.435,
+   "end": 185.675
+  },
+  {
+   "word": "many",
+   "start": 185.675,
+   "end": 185.915
+  },
+  {
+   "word": "pieces",
+   "start": 185.915,
+   "end": 186.345
+  },
+  {
+   "word": "Say",
+   "start": 186.945,
+   "end": 187.185
+  },
+  {
+   "word": "we",
+   "start": 187.185,
+   "end": 187.345
+  },
+  {
+   "word": "write",
+   "start": 187.345,
+   "end": 187.665
+  },
+  {
+   "word": "2025",
+   "start": 187.665,
+   "end": 188.625
+  },
+  {
+   "word": "again",
+   "start": 188.625,
+   "end": 189.025
+  },
+  {
+   "word": "with",
+   "start": 189.025,
+   "end": 189.265
+  },
+  {
+   "word": "one",
+   "start": 189.265,
+   "end": 189.505
+  },
+  {
+   "word": "folder",
+   "start": 189.505,
+   "end": 189.985
+  },
+  {
+   "word": "for",
+   "start": 189.985,
+   "end": 190.145
+  },
+  {
+   "word": "each",
+   "start": 190.145,
+   "end": 190.385
+  },
+  {
+   "word": "store",
+   "start": 190.385,
+   "end": 190.775
+  },
+  {
+   "word": "so",
+   "start": 191.055,
+   "end": 191.235
+  },
+  {
+   "word": "that",
+   "start": 191.235,
+   "end": 191.395
+  },
+  {
+   "word": "a",
+   "start": 191.395,
+   "end": 191.555
+  },
+  {
+   "word": "question",
+   "start": 191.555,
+   "end": 191.795
+  },
+  {
+   "word": "about",
+   "start": 191.795,
+   "end": 192.115
+  },
+  {
+   "word": "one",
+   "start": 192.115,
+   "end": 192.435
+  },
+  {
+   "word": "store",
+   "start": 192.435,
+   "end": 192.835
+  },
+  {
+   "word": "need",
+   "start": 192.835,
+   "end": 193.235
+  },
+  {
+   "word": "open",
+   "start": 193.235,
+   "end": 193.555
+  },
+  {
+   "word": "only",
+   "start": 193.555,
+   "end": 193.875
+  },
+  {
+   "word": "one",
+   "start": 193.875,
+   "end": 194.195
+  },
+  {
+   "word": "folder",
+   "start": 194.195,
+   "end": 194.585
+  },
+  {
+   "word": "Each",
+   "start": 195.585,
+   "end": 195.745
+  },
+  {
+   "word": "of",
+   "start": 195.745,
+   "end": 195.905
+  },
+  {
+   "word": "the",
+   "start": 195.905,
+   "end": 196.065
+  },
+  {
+   "word": "four",
+   "start": 196.065,
+   "end": 196.385
+  },
+  {
+   "word": "tasks",
+   "start": 196.385,
+   "end": 196.865
+  },
+  {
+   "word": "holds",
+   "start": 196.865,
+   "end": 197.185
+  },
+  {
+   "word": "receipts",
+   "start": 197.185,
+   "end": 197.665
+  },
+  {
+   "word": "from",
+   "start": 197.665,
+   "end": 197.905
+  },
+  {
+   "word": "every",
+   "start": 197.905,
+   "end": 198.225
+  },
+  {
+   "word": "store",
+   "start": 198.225,
+   "end": 198.565
+  },
+  {
+   "word": "so",
+   "start": 198.865,
+   "end": 199.025
+  },
+  {
+   "word": "each",
+   "start": 199.025,
+   "end": 199.345
+  },
+  {
+   "word": "writes",
+   "start": 199.345,
+   "end": 199.665
+  },
+  {
+   "word": "a",
+   "start": 199.665,
+   "end": 199.825
+  },
+  {
+   "word": "file",
+   "start": 199.825,
+   "end": 200.145
+  },
+  {
+   "word": "into",
+   "start": 200.145,
+   "end": 200.465
+  },
+  {
+   "word": "every",
+   "start": 200.465,
+   "end": 200.785
+  },
+  {
+   "word": "folder",
+   "start": 200.785,
+   "end": 201.215
+  },
+  {
+   "word": "two",
+   "start": 201.715,
+   "end": 201.905
+  },
+  {
+   "word": "thousand",
+   "start": 201.905,
+   "end": 202.385
+  },
+  {
+   "word": "folders",
+   "start": 202.385,
+   "end": 202.805
+  },
+  {
+   "word": "eight",
+   "start": 203.155,
+   "end": 203.425
+  },
+  {
+   "word": "thousand",
+   "start": 203.425,
+   "end": 203.825
+  },
+  {
+   "word": "files",
+   "start": 203.825,
+   "end": 204.275
+  },
+  {
+   "word": "of",
+   "start": 204.525,
+   "end": 204.705
+  },
+  {
+   "word": "about",
+   "start": 204.705,
+   "end": 204.945
+  },
+  {
+   "word": "five",
+   "start": 204.945,
+   "end": 205.265
+  },
+  {
+   "word": "kilobytes",
+   "start": 205.265,
+   "end": 205.985
+  },
+  {
+   "word": "each",
+   "start": 205.985,
+   "end": 206.185
+  },
+  {
+   "word": "The",
+   "start": 206.985,
+   "end": 207.045
+  },
+  {
+   "word": "write",
+   "start": 207.045,
+   "end": 207.525
+  },
+  {
+   "word": "took",
+   "start": 207.525,
+   "end": 207.765
+  },
+  {
+   "word": "more",
+   "start": 207.765,
+   "end": 207.925
+  },
+  {
+   "word": "than",
+   "start": 207.925,
+   "end": 208.165
+  },
+  {
+   "word": "a",
+   "start": 208.165,
+   "end": 208.325
+  },
+  {
+   "word": "minute",
+   "start": 208.325,
+   "end": 208.615
+  },
+  {
+   "word": "instead",
+   "start": 208.835,
+   "end": 209.205
+  },
+  {
+   "word": "of",
+   "start": 209.205,
+   "end": 209.365
+  },
+  {
+   "word": "about",
+   "start": 209.365,
+   "end": 209.605
+  },
+  {
+   "word": "a",
+   "start": 209.605,
+   "end": 209.765
+  },
+  {
+   "word": "second",
+   "start": 209.765,
+   "end": 210.115
+  },
+  {
+   "word": "A",
+   "start": 211.315,
+   "end": 211.415
+  },
+  {
+   "word": "warning",
+   "start": 211.415,
+   "end": 211.815
+  },
+  {
+   "word": "about",
+   "start": 211.815,
+   "end": 212.055
+  },
+  {
+   "word": "the",
+   "start": 212.055,
+   "end": 212.215
+  },
+  {
+   "word": "word",
+   "start": 212.215,
+   "end": 212.425
+  },
+  {
+   "word": "partition",
+   "start": 212.775,
+   "end": 213.495
+  },
+  {
+   "word": "by",
+   "start": 213.495,
+   "end": 214.055
+  },
+  {
+   "word": "makes",
+   "start": 214.055,
+   "end": 214.375
+  },
+  {
+   "word": "folders",
+   "start": 214.375,
+   "end": 214.885
+  },
+  {
+   "word": "Spark",
+   "start": 215.685,
+   "end": 216.175
+  },
+  {
+   "word": "calls",
+   "start": 216.175,
+   "end": 216.335
+  },
+  {
+   "word": "those",
+   "start": 216.335,
+   "end": 216.575
+  },
+  {
+   "word": "partitions",
+   "start": 216.575,
+   "end": 217.215
+  },
+  {
+   "word": "too",
+   "start": 217.215,
+   "end": 217.545
+  },
+  {
+   "word": "but",
+   "start": 217.775,
+   "end": 217.935
+  },
+  {
+   "word": "they",
+   "start": 217.935,
+   "end": 218.095
+  },
+  {
+   "word": "are",
+   "start": 218.095,
+   "end": 218.255
+  },
+  {
+   "word": "not",
+   "start": 218.255,
+   "end": 218.495
+  },
+  {
+   "word": "the",
+   "start": 218.495,
+   "end": 218.655
+  },
+  {
+   "word": "pieces",
+   "start": 218.655,
+   "end": 219.055
+  },
+  {
+   "word": "it",
+   "start": 219.055,
+   "end": 219.215
+  },
+  {
+   "word": "works",
+   "start": 219.215,
+   "end": 219.535
+  },
+  {
+   "word": "in",
+   "start": 219.535,
+   "end": 219.605
+  },
+  {
+   "word": "Now",
+   "start": 220.605,
+   "end": 220.845
+  },
+  {
+   "word": "read",
+   "start": 220.845,
+   "end": 221.085
+  },
+  {
+   "word": "the",
+   "start": 221.085,
+   "end": 221.245
+  },
+  {
+   "word": "copy",
+   "start": 221.245,
+   "end": 221.645
+  },
+  {
+   "word": "back",
+   "start": 221.645,
+   "end": 221.815
+  },
+  {
+   "word": "Before",
+   "start": 222.515,
+   "end": 222.915
+  },
+  {
+   "word": "it",
+   "start": 222.915,
+   "end": 223.075
+  },
+  {
+   "word": "reads",
+   "start": 223.075,
+   "end": 223.315
+  },
+  {
+   "word": "a",
+   "start": 223.315,
+   "end": 223.475
+  },
+  {
+   "word": "receipt",
+   "start": 223.475,
+   "end": 224.035
+  },
+  {
+   "word": "Spark",
+   "start": 224.035,
+   "end": 224.595
+  },
+  {
+   "word": "lists",
+   "start": 224.595,
+   "end": 224.915
+  },
+  {
+   "word": "the",
+   "start": 224.915,
+   "end": 225.075
+  },
+  {
+   "word": "folders",
+   "start": 225.075,
+   "end": 225.575
+  },
+  {
+   "word": "a",
+   "start": 225.955,
+   "end": 226.035
+  },
+  {
+   "word": "job",
+   "start": 226.035,
+   "end": 226.435
+  },
+  {
+   "word": "of",
+   "start": 226.435,
+   "end": 226.595
+  },
+  {
+   "word": "two",
+   "start": 226.595,
+   "end": 226.791
+  },
+  {
+   "word": "thousand",
+   "start": 226.791,
+   "end": 227.395
+  },
+  {
+   "word": "tasks",
+   "start": 227.395,
+   "end": 228.035
+  },
+  {
+   "word": "one",
+   "start": 228.035,
+   "end": 228.275
+  },
+  {
+   "word": "for",
+   "start": 228.275,
+   "end": 228.435
+  },
+  {
+   "word": "each",
+   "start": 228.435,
+   "end": 228.755
+  },
+  {
+   "word": "folder",
+   "start": 228.755,
+   "end": 229.095
+  },
+  {
+   "word": "Then",
+   "start": 230.095,
+   "end": 230.415
+  },
+  {
+   "word": "it",
+   "start": 230.415,
+   "end": 230.575
+  },
+  {
+   "word": "counts",
+   "start": 230.575,
+   "end": 230.975
+  },
+  {
+   "word": "every",
+   "start": 230.975,
+   "end": 231.295
+  },
+  {
+   "word": "tiny",
+   "start": 231.295,
+   "end": 231.775
+  },
+  {
+   "word": "file",
+   "start": 231.775,
+   "end": 232.095
+  },
+  {
+   "word": "as",
+   "start": 232.095,
+   "end": 232.335
+  },
+  {
+   "word": "four",
+   "start": 232.335,
+   "end": 232.575
+  },
+  {
+   "word": "megabytes",
+   "start": 232.575,
+   "end": 233.455
+  },
+  {
+   "word": "the",
+   "start": 233.455,
+   "end": 233.615
+  },
+  {
+   "word": "cost",
+   "start": 233.615,
+   "end": 233.855
+  },
+  {
+   "word": "of",
+   "start": 233.855,
+   "end": 234.015
+  },
+  {
+   "word": "opening",
+   "start": 234.015,
+   "end": 234.255
+  },
+  {
+   "word": "it",
+   "start": 234.255,
+   "end": 234.425
+  },
+  {
+   "word": "So",
+   "start": 234.805,
+   "end": 234.935
+  },
+  {
+   "word": "the",
+   "start": 234.935,
+   "end": 235.095
+  },
+  {
+   "word": "ceiling",
+   "start": 235.095,
+   "end": 235.575
+  },
+  {
+   "word": "decides",
+   "start": 235.575,
+   "end": 236.135
+  },
+  {
+   "word": "again",
+   "start": 236.135,
+   "end": 236.395
+  },
+  {
+   "word": "thirty-two",
+   "start": 236.825,
+   "end": 237.335
+  },
+  {
+   "word": "files",
+   "start": 237.335,
+   "end": 237.735
+  },
+  {
+   "word": "fill",
+   "start": 237.735,
+   "end": 238.055
+  },
+  {
+   "word": "a",
+   "start": 238.055,
+   "end": 238.135
+  },
+  {
+   "word": "piece",
+   "start": 238.135,
+   "end": 238.455
+  },
+  {
+   "word": "Two",
+   "start": 239.255,
+   "end": 239.455
+  },
+  {
+   "word": "hundred",
+   "start": 239.455,
+   "end": 239.695
+  },
+  {
+   "word": "and",
+   "start": 239.695,
+   "end": 239.855
+  },
+  {
+   "word": "fifty",
+   "start": 239.855,
+   "end": 240.175
+  },
+  {
+   "word": "pieces",
+   "start": 240.175,
+   "end": 240.655
+  },
+  {
+   "word": "each",
+   "start": 240.955,
+   "end": 241.135
+  },
+  {
+   "word": "with",
+   "start": 241.135,
+   "end": 241.375
+  },
+  {
+   "word": "less",
+   "start": 241.375,
+   "end": 241.615
+  },
+  {
+   "word": "than",
+   "start": 241.615,
+   "end": 241.775
+  },
+  {
+   "word": "a",
+   "start": 241.775,
+   "end": 241.935
+  },
+  {
+   "word": "quarter",
+   "start": 241.935,
+   "end": 242.255
+  },
+  {
+   "word": "of",
+   "start": 242.255,
+   "end": 242.335
+  },
+  {
+   "word": "a",
+   "start": 242.335,
+   "end": 242.415
+  },
+  {
+   "word": "megabyte",
+   "start": 242.415,
+   "end": 243.055
+  },
+  {
+   "word": "of",
+   "start": 243.055,
+   "end": 243.135
+  },
+  {
+   "word": "receipts",
+   "start": 243.135,
+   "end": 243.625
+  },
+  {
+   "word": "Reading",
+   "start": 244.625,
+   "end": 245.085
+  },
+  {
+   "word": "and",
+   "start": 245.085,
+   "end": 245.245
+  },
+  {
+   "word": "counting",
+   "start": 245.245,
+   "end": 245.725
+  },
+  {
+   "word": "the",
+   "start": 245.725,
+   "end": 245.965
+  },
+  {
+   "word": "same",
+   "start": 245.965,
+   "end": 246.285
+  },
+  {
+   "word": "four",
+   "start": 246.285,
+   "end": 246.605
+  },
+  {
+   "word": "hundred",
+   "start": 246.605,
+   "end": 246.925
+  },
+  {
+   "word": "thousand",
+   "start": 246.925,
+   "end": 247.325
+  },
+  {
+   "word": "receipts",
+   "start": 247.325,
+   "end": 247.965
+  },
+  {
+   "word": "took",
+   "start": 247.965,
+   "end": 248.285
+  },
+  {
+   "word": "more",
+   "start": 248.285,
+   "end": 248.445
+  },
+  {
+   "word": "than",
+   "start": 248.445,
+   "end": 248.605
+  },
+  {
+   "word": "fifty",
+   "start": 248.815,
+   "end": 249.245
+  },
+  {
+   "word": "times",
+   "start": 249.245,
+   "end": 249.565
+  },
+  {
+   "word": "as",
+   "start": 249.565,
+   "end": 249.805
+  },
+  {
+   "word": "long",
+   "start": 249.805,
+   "end": 250.095
+  },
+  {
+   "word": "Too",
+   "start": 251.695,
+   "end": 251.905
+  },
+  {
+   "word": "many",
+   "start": 251.905,
+   "end": 252.145
+  },
+  {
+   "word": "pieces",
+   "start": 252.145,
+   "end": 252.545
+  },
+  {
+   "word": "can",
+   "start": 252.545,
+   "end": 252.785
+  },
+  {
+   "word": "also",
+   "start": 252.785,
+   "end": 253.105
+  },
+  {
+   "word": "come",
+   "start": 253.105,
+   "end": 253.265
+  },
+  {
+   "word": "out",
+   "start": 253.265,
+   "end": 253.425
+  },
+  {
+   "word": "of",
+   "start": 253.425,
+   "end": 253.585
+  },
+  {
+   "word": "a",
+   "start": 253.585,
+   "end": 253.665
+  },
+  {
+   "word": "shuffle",
+   "start": 253.665,
+   "end": 254.045
+  },
+  {
+   "word": "Total",
+   "start": 254.645,
+   "end": 255.045
+  },
+  {
+   "word": "2025",
+   "start": 255.045,
+   "end": 255.925
+  },
+  {
+   "word": "by",
+   "start": 255.925,
+   "end": 256.165
+  },
+  {
+   "word": "store",
+   "start": 256.165,
+   "end": 256.525
+  },
+  {
+   "word": "Each",
+   "start": 257.005,
+   "end": 257.245
+  },
+  {
+   "word": "store's",
+   "start": 257.245,
+   "end": 257.725
+  },
+  {
+   "word": "partial",
+   "start": 257.725,
+   "end": 258.125
+  },
+  {
+   "word": "totals",
+   "start": 258.125,
+   "end": 258.605
+  },
+  {
+   "word": "must",
+   "start": 258.605,
+   "end": 258.845
+  },
+  {
+   "word": "meet",
+   "start": 258.845,
+   "end": 259.085
+  },
+  {
+   "word": "in",
+   "start": 259.085,
+   "end": 259.325
+  },
+  {
+   "word": "one",
+   "start": 259.325,
+   "end": 259.565
+  },
+  {
+   "word": "place",
+   "start": 259.565,
+   "end": 260.005
+  },
+  {
+   "word": "so",
+   "start": 260.245,
+   "end": 260.365
+  },
+  {
+   "word": "they",
+   "start": 260.365,
+   "end": 260.525
+  },
+  {
+   "word": "cross",
+   "start": 260.525,
+   "end": 260.845
+  },
+  {
+   "word": "an",
+   "start": 260.845,
+   "end": 261.005
+  },
+  {
+   "word": "exchange",
+   "start": 261.005,
+   "end": 261.545
+  },
+  {
+   "word": "into",
+   "start": 261.875,
+   "end": 262.125
+  },
+  {
+   "word": "Spark's",
+   "start": 262.125,
+   "end": 262.685
+  },
+  {
+   "word": "default",
+   "start": 262.685,
+   "end": 263.085
+  },
+  {
+   "word": "of",
+   "start": 263.085,
+   "end": 263.325
+  },
+  {
+   "word": "two",
+   "start": 263.325,
+   "end": 263.325
+  },
+  {
+   "word": "hundred",
+   "start": 263.325,
+   "end": 263.965
+  },
+  {
+   "word": "shuffle",
+   "start": 263.965,
+   "end": 264.445
+  },
+  {
+   "word": "partitions",
+   "start": 264.445,
+   "end": 264.955
+  },
+  {
+   "word": "Turn",
+   "start": 265.955,
+   "end": 266.185
+  },
+  {
+   "word": "adaptive",
+   "start": 266.185,
+   "end": 266.745
+  },
+  {
+   "word": "query",
+   "start": 266.745,
+   "end": 267.145
+  },
+  {
+   "word": "execution",
+   "start": 267.145,
+   "end": 267.865
+  },
+  {
+   "word": "off",
+   "start": 267.865,
+   "end": 268.125
+  },
+  {
+   "word": "and",
+   "start": 268.345,
+   "end": 268.505
+  },
+  {
+   "word": "that",
+   "start": 268.505,
+   "end": 268.665
+  },
+  {
+   "word": "is",
+   "start": 268.665,
+   "end": 268.905
+  },
+  {
+   "word": "two",
+   "start": 268.905,
+   "end": 268.905
+  },
+  {
+   "word": "hundred",
+   "start": 268.905,
+   "end": 269.545
+  },
+  {
+   "word": "tasks",
+   "start": 269.545,
+   "end": 270.055
+  },
+  {
+   "word": "each",
+   "start": 270.345,
+   "end": 270.585
+  },
+  {
+   "word": "adding",
+   "start": 270.585,
+   "end": 270.905
+  },
+  {
+   "word": "up",
+   "start": 270.905,
+   "end": 271.065
+  },
+  {
+   "word": "about",
+   "start": 271.065,
+   "end": 271.305
+  },
+  {
+   "word": "ten",
+   "start": 271.305,
+   "end": 271.705
+  },
+  {
+   "word": "stores",
+   "start": 271.705,
+   "end": 272.165
+  },
+  {
+   "word": "and",
+   "start": 272.435,
+   "end": 272.505
+  },
+  {
+   "word": "two",
+   "start": 272.505,
+   "end": 272.505
+  },
+  {
+   "word": "hundred",
+   "start": 272.505,
+   "end": 273.145
+  },
+  {
+   "word": "files",
+   "start": 273.145,
+   "end": 273.625
+  },
+  {
+   "word": "of",
+   "start": 273.625,
+   "end": 273.785
+  },
+  {
+   "word": "about",
+   "start": 273.785,
+   "end": 274.025
+  },
+  {
+   "word": "ten",
+   "start": 274.025,
+   "end": 274.345
+  },
+  {
+   "word": "rows",
+   "start": 274.345,
+   "end": 274.825
+  },
+  {
+   "word": "each",
+   "start": 274.825,
+   "end": 275.085
+  },
+  {
+   "word": "Leave",
+   "start": 276.085,
+   "end": 276.385
+  },
+  {
+   "word": "it",
+   "start": 276.385,
+   "end": 276.545
+  },
+  {
+   "word": "on",
+   "start": 276.545,
+   "end": 276.945
+  },
+  {
+   "word": "as",
+   "start": 276.945,
+   "end": 277.185
+  },
+  {
+   "word": "it",
+   "start": 277.185,
+   "end": 277.265
+  },
+  {
+   "word": "is",
+   "start": 277.265,
+   "end": 277.425
+  },
+  {
+   "word": "by",
+   "start": 277.425,
+   "end": 277.585
+  },
+  {
+   "word": "default",
+   "start": 277.585,
+   "end": 278.065
+  },
+  {
+   "word": "and",
+   "start": 278.395,
+   "end": 278.55
+  },
+  {
+   "word": "it",
+   "start": 278.55,
+   "end": 278.63
+  },
+  {
+   "word": "checks",
+   "start": 278.63,
+   "end": 278.95
+  },
+  {
+   "word": "what",
+   "start": 278.95,
+   "end": 279.11
+  },
+  {
+   "word": "the",
+   "start": 279.11,
+   "end": 279.27
+  },
+  {
+   "word": "first",
+   "start": 279.27,
+   "end": 279.59
+  },
+  {
+   "word": "stage",
+   "start": 279.59,
+   "end": 279.91
+  },
+  {
+   "word": "wrote",
+   "start": 279.91,
+   "end": 280.31
+  },
+  {
+   "word": "before",
+   "start": 280.31,
+   "end": 280.55
+  },
+  {
+   "word": "it",
+   "start": 280.55,
+   "end": 280.79
+  },
+  {
+   "word": "plans",
+   "start": 280.79,
+   "end": 281.11
+  },
+  {
+   "word": "the",
+   "start": 281.11,
+   "end": 281.27
+  },
+  {
+   "word": "rest",
+   "start": 281.27,
+   "end": 281.565
+  },
+  {
+   "word": "Like",
+   "start": 282.265,
+   "end": 282.44
+  },
+  {
+   "word": "the",
+   "start": 282.44,
+   "end": 282.6
+  },
+  {
+   "word": "read",
+   "start": 282.6,
+   "end": 283.16
+  },
+  {
+   "word": "it",
+   "start": 283.16,
+   "end": 283.32
+  },
+  {
+   "word": "shares",
+   "start": 283.32,
+   "end": 283.64
+  },
+  {
+   "word": "the",
+   "start": 283.64,
+   "end": 283.8
+  },
+  {
+   "word": "bytes",
+   "start": 283.8,
+   "end": 284.12
+  },
+  {
+   "word": "the",
+   "start": 284.12,
+   "end": 284.28
+  },
+  {
+   "word": "shuffle",
+   "start": 284.28,
+   "end": 284.68
+  },
+  {
+   "word": "wrote",
+   "start": 284.68,
+   "end": 285.0
+  },
+  {
+   "word": "among",
+   "start": 285.0,
+   "end": 285.24
+  },
+  {
+   "word": "the",
+   "start": 285.24,
+   "end": 285.4
+  },
+  {
+   "word": "cores",
+   "start": 285.4,
+   "end": 285.785
+  },
+  {
+   "word": "but",
+   "start": 286.065,
+   "end": 286.2
+  },
+  {
+   "word": "it",
+   "start": 286.2,
+   "end": 286.36
+  },
+  {
+   "word": "never",
+   "start": 286.36,
+   "end": 286.68
+  },
+  {
+   "word": "aims",
+   "start": 286.68,
+   "end": 287.08
+  },
+  {
+   "word": "below",
+   "start": 287.08,
+   "end": 287.48
+  },
+  {
+   "word": "a",
+   "start": 287.48,
+   "end": 287.64
+  },
+  {
+   "word": "megabyte",
+   "start": 287.64,
+   "end": 288.28
+  },
+  {
+   "word": "a",
+   "start": 288.28,
+   "end": 288.44
+  },
+  {
+   "word": "partition",
+   "start": 288.44,
+   "end": 288.835
+  },
+  {
+   "word": "All",
+   "start": 289.635,
+   "end": 289.83
+  },
+  {
+   "word": "two",
+   "start": 289.83,
+   "end": 290.15
+  },
+  {
+   "word": "hundred",
+   "start": 290.15,
+   "end": 290.47
+  },
+  {
+   "word": "partitions",
+   "start": 290.47,
+   "end": 291.11
+  },
+  {
+   "word": "together",
+   "start": 291.11,
+   "end": 291.59
+  },
+  {
+   "word": "hold",
+   "start": 291.59,
+   "end": 291.91
+  },
+  {
+   "word": "about",
+   "start": 291.91,
+   "end": 292.15
+  },
+  {
+   "word": "a",
+   "start": 292.15,
+   "end": 292.31
+  },
+  {
+   "word": "hundred",
+   "start": 292.31,
+   "end": 292.63
+  },
+  {
+   "word": "and",
+   "start": 292.63,
+   "end": 292.71
+  },
+  {
+   "word": "seventy",
+   "start": 292.71,
+   "end": 293.11
+  },
+  {
+   "word": "kilobytes",
+   "start": 293.11,
+   "end": 293.735
+  },
+  {
+   "word": "so",
+   "start": 293.99,
+   "end": 294.15
+  },
+  {
+   "word": "they",
+   "start": 294.15,
+   "end": 294.31
+  },
+  {
+   "word": "become",
+   "start": 294.31,
+   "end": 294.71
+  },
+  {
+   "word": "one",
+   "start": 294.71,
+   "end": 295.035
+  },
+  {
+   "word": "one",
+   "start": 295.385,
+   "end": 295.75
+  },
+  {
+   "word": "task",
+   "start": 295.75,
+   "end": 296.085
+  },
+  {
+   "word": "and",
+   "start": 296.365,
+   "end": 296.47
+  },
+  {
+   "word": "one",
+   "start": 296.47,
+   "end": 296.79
+  },
+  {
+   "word": "file",
+   "start": 296.79,
+   "end": 297.175
+  },
+  {
+   "word": "The",
+   "start": 297.975,
+   "end": 298.195
+  },
+  {
+   "word": "same",
+   "start": 298.195,
+   "end": 298.435
+  },
+  {
+   "word": "totals",
+   "start": 298.435,
+   "end": 298.835
+  },
+  {
+   "word": "were",
+   "start": 298.835,
+   "end": 298.995
+  },
+  {
+   "word": "written",
+   "start": 298.995,
+   "end": 299.395
+  },
+  {
+   "word": "more",
+   "start": 299.395,
+   "end": 299.555
+  },
+  {
+   "word": "than",
+   "start": 299.555,
+   "end": 299.795
+  },
+  {
+   "word": "ten",
+   "start": 299.795,
+   "end": 300.195
+  },
+  {
+   "word": "times",
+   "start": 300.195,
+   "end": 300.515
+  },
+  {
+   "word": "faster",
+   "start": 300.515,
+   "end": 300.965
+  },
+  {
+   "word": "You",
+   "start": 302.565,
+   "end": 302.725
+  },
+  {
+   "word": "can",
+   "start": 302.725,
+   "end": 302.885
+  },
+  {
+   "word": "see",
+   "start": 302.885,
+   "end": 303.045
+  },
+  {
+   "word": "all",
+   "start": 303.045,
+   "end": 303.205
+  },
+  {
+   "word": "of",
+   "start": 303.205,
+   "end": 303.365
+  },
+  {
+   "word": "this",
+   "start": 303.365,
+   "end": 303.605
+  },
+  {
+   "word": "in",
+   "start": 303.605,
+   "end": 303.685
+  },
+  {
+   "word": "the",
+   "start": 303.685,
+   "end": 303.845
+  },
+  {
+   "word": "Spark",
+   "start": 303.845,
+   "end": 304.325
+  },
+  {
+   "word": "UI",
+   "start": 304.325,
+   "end": 304.825
+  },
+  {
+   "word": "In",
+   "start": 305.625,
+   "end": 305.785
+  },
+  {
+   "word": "the",
+   "start": 305.785,
+   "end": 305.945
+  },
+  {
+   "word": "Jobs",
+   "start": 305.945,
+   "end": 306.345
+  },
+  {
+   "word": "tab",
+   "start": 306.345,
+   "end": 306.675
+  },
+  {
+   "word": "reading",
+   "start": 306.865,
+   "end": 307.145
+  },
+  {
+   "word": "the",
+   "start": 307.145,
+   "end": 307.305
+  },
+  {
+   "word": "store",
+   "start": 307.305,
+   "end": 307.705
+  },
+  {
+   "word": "folders",
+   "start": 307.705,
+   "end": 308.105
+  },
+  {
+   "word": "is",
+   "start": 308.105,
+   "end": 308.265
+  },
+  {
+   "word": "a",
+   "start": 308.265,
+   "end": 308.345
+  },
+  {
+   "word": "job",
+   "start": 308.345,
+   "end": 308.585
+  },
+  {
+   "word": "of",
+   "start": 308.585,
+   "end": 308.745
+  },
+  {
+   "word": "its",
+   "start": 308.745,
+   "end": 308.905
+  },
+  {
+   "word": "own",
+   "start": 308.905,
+   "end": 309.135
+  },
+  {
+   "word": "listing",
+   "start": 309.425,
+   "end": 309.865
+  },
+  {
+   "word": "two",
+   "start": 309.865,
+   "end": 310.105
+  },
+  {
+   "word": "thousand",
+   "start": 310.105,
+   "end": 310.505
+  },
+  {
+   "word": "paths",
+   "start": 310.505,
+   "end": 311.065
+  },
+  {
+   "word": "with",
+   "start": 311.065,
+   "end": 311.305
+  },
+  {
+   "word": "two",
+   "start": 311.305,
+   "end": 311.545
+  },
+  {
+   "word": "thousand",
+   "start": 311.545,
+   "end": 312.025
+  },
+  {
+   "word": "tasks",
+   "start": 312.025,
+   "end": 312.455
+  },
+  {
+   "word": "And",
+   "start": 313.155,
+   "end": 313.245
+  },
+  {
+   "word": "the",
+   "start": 313.245,
+   "end": 313.405
+  },
+  {
+   "word": "count",
+   "start": 313.405,
+   "end": 313.725
+  },
+  {
+   "word": "ran",
+   "start": 313.725,
+   "end": 314.045
+  },
+  {
+   "word": "two",
+   "start": 314.045,
+   "end": 314.285
+  },
+  {
+   "word": "hundred",
+   "start": 314.285,
+   "end": 314.525
+  },
+  {
+   "word": "and",
+   "start": 314.525,
+   "end": 314.685
+  },
+  {
+   "word": "fifty",
+   "start": 314.685,
+   "end": 315.005
+  },
+  {
+   "word": "In",
+   "start": 316.205,
+   "end": 316.285
+  },
+  {
+   "word": "the",
+   "start": 316.285,
+   "end": 316.445
+  },
+  {
+   "word": "SQL",
+   "start": 316.445,
+   "end": 317.165
+  },
+  {
+   "word": "tab",
+   "start": 317.165,
+   "end": 317.565
+  },
+  {
+   "word": "the",
+   "start": 317.565,
+   "end": 317.725
+  },
+  {
+   "word": "count's",
+   "start": 317.725,
+   "end": 318.125
+  },
+  {
+   "word": "scan",
+   "start": 318.125,
+   "end": 318.605
+  },
+  {
+   "word": "says",
+   "start": 318.605,
+   "end": 318.845
+  },
+  {
+   "word": "how",
+   "start": 318.845,
+   "end": 319.005
+  },
+  {
+   "word": "many",
+   "start": 319.005,
+   "end": 319.245
+  },
+  {
+   "word": "files",
+   "start": 319.245,
+   "end": 319.565
+  },
+  {
+   "word": "it",
+   "start": 319.565,
+   "end": 319.725
+  },
+  {
+   "word": "read",
+   "start": 319.725,
+   "end": 319.975
+  },
+  {
+   "word": "eight",
+   "start": 320.335,
+   "end": 320.395
+  },
+  {
+   "word": "thousand",
+   "start": 320.395,
+   "end": 321.035
+  },
+  {
+   "word": "In",
+   "start": 321.835,
+   "end": 321.995
+  },
+  {
+   "word": "the",
+   "start": 321.995,
+   "end": 322.155
+  },
+  {
+   "word": "same",
+   "start": 322.155,
+   "end": 322.395
+  },
+  {
+   "word": "step",
+   "start": 322.395,
+   "end": 322.875
+  },
+  {
+   "word": "the",
+   "start": 322.875,
+   "end": 323.035
+  },
+  {
+   "word": "number",
+   "start": 323.035,
+   "end": 323.195
+  },
+  {
+   "word": "of",
+   "start": 323.195,
+   "end": 323.435
+  },
+  {
+   "word": "partitions",
+   "start": 323.435,
+   "end": 323.995
+  },
+  {
+   "word": "read",
+   "start": 323.995,
+   "end": 324.315
+  },
+  {
+   "word": "is",
+   "start": 324.315,
+   "end": 324.555
+  },
+  {
+   "word": "two",
+   "start": 324.555,
+   "end": 324.773
+  },
+  {
+   "word": "thousand",
+   "start": 324.773,
+   "end": 325.195
+  },
+  {
+   "word": "those",
+   "start": 325.555,
+   "end": 325.835
+  },
+  {
+   "word": "are",
+   "start": 325.835,
+   "end": 325.915
+  },
+  {
+   "word": "the",
+   "start": 325.915,
+   "end": 326.075
+  },
+  {
+   "word": "folders",
+   "start": 326.075,
+   "end": 326.545
+  },
+  {
+   "word": "Open",
+   "start": 327.745,
+   "end": 328.005
+  },
+  {
+   "word": "the",
+   "start": 328.005,
+   "end": 328.165
+  },
+  {
+   "word": "two",
+   "start": 328.165,
+   "end": 328.405
+  },
+  {
+   "word": "writes",
+   "start": 328.405,
+   "end": 328.885
+  },
+  {
+   "word": "of",
+   "start": 328.885,
+   "end": 328.965
+  },
+  {
+   "word": "the",
+   "start": 328.965,
+   "end": 329.125
+  },
+  {
+   "word": "totals",
+   "start": 329.125,
+   "end": 329.605
+  },
+  {
+   "word": "side",
+   "start": 329.605,
+   "end": 329.925
+  },
+  {
+   "word": "by",
+   "start": 329.925,
+   "end": 330.085
+  },
+  {
+   "word": "side",
+   "start": 330.085,
+   "end": 330.335
+  },
+  {
+   "word": "With",
+   "start": 331.035,
+   "end": 331.275
+  },
+  {
+   "word": "adaptive",
+   "start": 331.275,
+   "end": 331.835
+  },
+  {
+   "word": "query",
+   "start": 331.835,
+   "end": 332.315
+  },
+  {
+   "word": "execution",
+   "start": 332.315,
+   "end": 332.875
+  },
+  {
+   "word": "off",
+   "start": 332.875,
+   "end": 333.225
+  },
+  {
+   "word": "the",
+   "start": 333.455,
+   "end": 333.595
+  },
+  {
+   "word": "exchange",
+   "start": 333.595,
+   "end": 334.155
+  },
+  {
+   "word": "made",
+   "start": 334.155,
+   "end": 334.395
+  },
+  {
+   "word": "two",
+   "start": 334.395,
+   "end": 334.395
+  },
+  {
+   "word": "hundred",
+   "start": 334.395,
+   "end": 335.035
+  },
+  {
+   "word": "partitions",
+   "start": 335.035,
+   "end": 335.675
+  },
+  {
+   "word": "and",
+   "start": 335.885,
+   "end": 335.995
+  },
+  {
+   "word": "two",
+   "start": 335.995,
+   "end": 335.995
+  },
+  {
+   "word": "hundred",
+   "start": 335.995,
+   "end": 336.635
+  },
+  {
+   "word": "files",
+   "start": 336.635,
+   "end": 336.955
+  },
+  {
+   "word": "were",
+   "start": 336.955,
+   "end": 337.115
+  },
+  {
+   "word": "written",
+   "start": 337.115,
+   "end": 337.405
+  },
+  {
+   "word": "With",
+   "start": 338.605,
+   "end": 338.845
+  },
+  {
+   "word": "it",
+   "start": 338.845,
+   "end": 339.085
+  },
+  {
+   "word": "on",
+   "start": 339.085,
+   "end": 339.565
+  },
+  {
+   "word": "the",
+   "start": 339.565,
+   "end": 339.725
+  },
+  {
+   "word": "same",
+   "start": 339.725,
+   "end": 339.965
+  },
+  {
+   "word": "exchange",
+   "start": 339.965,
+   "end": 340.525
+  },
+  {
+   "word": "is",
+   "start": 340.525,
+   "end": 340.685
+  },
+  {
+   "word": "followed",
+   "start": 340.685,
+   "end": 341.085
+  },
+  {
+   "word": "by",
+   "start": 341.085,
+   "end": 341.245
+  },
+  {
+   "word": "a",
+   "start": 341.245,
+   "end": 341.325
+  },
+  {
+   "word": "step",
+   "start": 341.325,
+   "end": 341.645
+  },
+  {
+   "word": "called",
+   "start": 341.645,
+   "end": 341.965
+  },
+  {
+   "word": "AQE",
+   "start": 341.965,
+   "end": 342.765
+  },
+  {
+   "word": "shuffle",
+   "start": 342.765,
+   "end": 343.245
+  },
+  {
+   "word": "read",
+   "start": 343.245,
+   "end": 343.465
+  },
+  {
+   "word": "AQE",
+   "start": 343.835,
+   "end": 344.61
+  },
+  {
+   "word": "is",
+   "start": 344.61,
+   "end": 344.77
+  },
+  {
+   "word": "short",
+   "start": 344.77,
+   "end": 345.09
+  },
+  {
+   "word": "for",
+   "start": 345.09,
+   "end": 345.33
+  },
+  {
+   "word": "adaptive",
+   "start": 345.33,
+   "end": 345.97
+  },
+  {
+   "word": "query",
+   "start": 345.97,
+   "end": 346.45
+  },
+  {
+   "word": "execution",
+   "start": 346.45,
+   "end": 347.015
+  },
+  {
+   "word": "Two",
+   "start": 347.57,
+   "end": 347.81
+  },
+  {
+   "word": "hundred",
+   "start": 347.81,
+   "end": 348.13
+  },
+  {
+   "word": "partitions",
+   "start": 348.13,
+   "end": 348.77
+  },
+  {
+   "word": "went",
+   "start": 348.77,
+   "end": 349.09
+  },
+  {
+   "word": "in",
+   "start": 349.09,
+   "end": 349.375
+  },
+  {
+   "word": "one",
+   "start": 349.695,
+   "end": 350.05
+  },
+  {
+   "word": "came",
+   "start": 350.05,
+   "end": 350.29
+  },
+  {
+   "word": "out",
+   "start": 350.29,
+   "end": 350.545
+  },
+  {
+   "word": "and",
+   "start": 350.795,
+   "end": 351.01
+  },
+  {
+   "word": "one",
+   "start": 351.01,
+   "end": 351.33
+  },
+  {
+   "word": "file",
+   "start": 351.33,
+   "end": 351.73
+  },
+  {
+   "word": "was",
+   "start": 351.73,
+   "end": 351.97
+  },
+  {
+   "word": "written",
+   "start": 351.97,
+   "end": 352.275
+  },
+  {
+   "word": "So",
+   "start": 353.875,
+   "end": 354.195
+  },
+  {
+   "word": "why",
+   "start": 354.195,
+   "end": 354.435
+  },
+  {
+   "word": "do",
+   "start": 354.435,
+   "end": 354.595
+  },
+  {
+   "word": "partitions",
+   "start": 354.595,
+   "end": 355.235
+  },
+  {
+   "word": "make",
+   "start": 355.235,
+   "end": 355.555
+  },
+  {
+   "word": "or",
+   "start": 355.555,
+   "end": 355.715
+  },
+  {
+   "word": "break",
+   "start": 355.715,
+   "end": 356.115
+  },
+  {
+   "word": "Spark",
+   "start": 356.115,
+   "end": 356.675
+  },
+  {
+   "word": "performance",
+   "start": 356.675,
+   "end": 357.13
+  },
+  {
+   "word": "Because",
+   "start": 358.13,
+   "end": 358.45
+  },
+  {
+   "word": "every",
+   "start": 358.45,
+   "end": 358.77
+  },
+  {
+   "word": "partition",
+   "start": 358.77,
+   "end": 359.49
+  },
+  {
+   "word": "is",
+   "start": 359.49,
+   "end": 359.73
+  },
+  {
+   "word": "a",
+   "start": 359.73,
+   "end": 359.89
+  },
+  {
+   "word": "task",
+   "start": 359.89,
+   "end": 360.285
+  },
+  {
+   "word": "Too",
+   "start": 361.085,
+   "end": 361.405
+  },
+  {
+   "word": "few",
+   "start": 361.405,
+   "end": 361.885
+  },
+  {
+   "word": "and",
+   "start": 361.885,
+   "end": 362.125
+  },
+  {
+   "word": "cores",
+   "start": 362.125,
+   "end": 362.605
+  },
+  {
+   "word": "wait",
+   "start": 362.605,
+   "end": 362.86
+  },
+  {
+   "word": "Far",
+   "start": 363.56,
+   "end": 363.88
+  },
+  {
+   "word": "too",
+   "start": 363.88,
+   "end": 364.04
+  },
+  {
+   "word": "many",
+   "start": 364.04,
+   "end": 364.465
+  },
+  {
+   "word": "and",
+   "start": 364.805,
+   "end": 365.035
+  },
+  {
+   "word": "listing",
+   "start": 365.035,
+   "end": 365.435
+  },
+  {
+   "word": "files",
+   "start": 365.435,
+   "end": 366.075
+  },
+  {
+   "word": "opening",
+   "start": 366.075,
+   "end": 366.475
+  },
+  {
+   "word": "them",
+   "start": 366.475,
+   "end": 366.795
+  },
+  {
+   "word": "and",
+   "start": 366.795,
+   "end": 366.955
+  },
+  {
+   "word": "starting",
+   "start": 366.955,
+   "end": 367.435
+  },
+  {
+   "word": "tasks",
+   "start": 367.435,
+   "end": 368.075
+  },
+  {
+   "word": "cost",
+   "start": 368.075,
+   "end": 368.475
+  },
+  {
+   "word": "more",
+   "start": 368.475,
+   "end": 368.715
+  },
+  {
+   "word": "than",
+   "start": 368.715,
+   "end": 368.955
+  },
+  {
+   "word": "the",
+   "start": 368.955,
+   "end": 369.115
+  },
+  {
+   "word": "work",
+   "start": 369.115,
+   "end": 369.365
+  },
+  {
+   "word": "Spark",
+   "start": 370.365,
+   "end": 371.005
+  },
+  {
+   "word": "sizes",
+   "start": 371.005,
+   "end": 371.485
+  },
+  {
+   "word": "what",
+   "start": 371.485,
+   "end": 371.645
+  },
+  {
+   "word": "it",
+   "start": 371.645,
+   "end": 371.805
+  },
+  {
+   "word": "reads",
+   "start": 371.805,
+   "end": 372.235
+  },
+  {
+   "word": "the",
+   "start": 372.565,
+   "end": 372.685
+  },
+  {
+   "word": "bytes",
+   "start": 372.685,
+   "end": 373.325
+  },
+  {
+   "word": "plus",
+   "start": 373.325,
+   "end": 373.645
+  },
+  {
+   "word": "four",
+   "start": 373.645,
+   "end": 373.885
+  },
+  {
+   "word": "megabytes",
+   "start": 373.885,
+   "end": 374.605
+  },
+  {
+   "word": "for",
+   "start": 374.605,
+   "end": 374.765
+  },
+  {
+   "word": "every",
+   "start": 374.765,
+   "end": 375.085
+  },
+  {
+   "word": "file",
+   "start": 375.085,
+   "end": 375.395
+  },
+  {
+   "word": "shared",
+   "start": 375.715,
+   "end": 376.045
+  },
+  {
+   "word": "among",
+   "start": 376.045,
+   "end": 376.285
+  },
+  {
+   "word": "the",
+   "start": 376.285,
+   "end": 376.445
+  },
+  {
+   "word": "cores",
+   "start": 376.445,
+   "end": 376.805
+  },
+  {
+   "word": "between",
+   "start": 377.115,
+   "end": 377.485
+  },
+  {
+   "word": "four",
+   "start": 377.485,
+   "end": 377.805
+  },
+  {
+   "word": "and",
+   "start": 377.805,
+   "end": 378.045
+  },
+  {
+   "word": "a",
+   "start": 378.045,
+   "end": 378.205
+  },
+  {
+   "word": "hundred",
+   "start": 378.205,
+   "end": 378.445
+  },
+  {
+   "word": "and",
+   "start": 378.445,
+   "end": 378.525
+  },
+  {
+   "word": "twenty-eight",
+   "start": 378.525,
+   "end": 379.005
+  },
+  {
+   "word": "megabytes",
+   "start": 379.005,
+   "end": 379.725
+  },
+  {
+   "word": "a",
+   "start": 379.725,
+   "end": 379.805
+  },
+  {
+   "word": "piece",
+   "start": 379.805,
+   "end": 380.095
+  },
+  {
+   "word": "And",
+   "start": 380.895,
+   "end": 381.005
+  },
+  {
+   "word": "adaptive",
+   "start": 381.005,
+   "end": 381.565
+  },
+  {
+   "word": "query",
+   "start": 381.565,
+   "end": 381.965
+  },
+  {
+   "word": "execution",
+   "start": 381.965,
+   "end": 382.605
+  },
+  {
+   "word": "merges",
+   "start": 382.605,
+   "end": 383.165
+  },
+  {
+   "word": "what",
+   "start": 383.165,
+   "end": 383.325
+  },
+  {
+   "word": "a",
+   "start": 383.325,
+   "end": 383.485
+  },
+  {
+   "word": "shuffle",
+   "start": 383.485,
+   "end": 383.965
+  },
+  {
+   "word": "leaves",
+   "start": 383.965,
+   "end": 384.285
+  },
+  {
+   "word": "too",
+   "start": 384.285,
+   "end": 384.525
+  },
+  {
+   "word": "small",
+   "start": 384.525,
+   "end": 384.875
+  },
+  {
+   "word": "But",
+   "start": 385.675,
+   "end": 385.895
+  },
+  {
+   "word": "tiny",
+   "start": 385.895,
+   "end": 386.375
+  },
+  {
+   "word": "files",
+   "start": 386.375,
+   "end": 386.855
+  },
+  {
+   "word": "must",
+   "start": 386.855,
+   "end": 387.175
+  },
+  {
+   "word": "still",
+   "start": 387.175,
+   "end": 387.415
+  },
+  {
+   "word": "be",
+   "start": 387.415,
+   "end": 387.575
+  },
+  {
+   "word": "listed",
+   "start": 387.575,
+   "end": 388.055
+  },
+  {
+   "word": "and",
+   "start": 388.055,
+   "end": 388.215
+  },
+  {
+   "word": "opened",
+   "start": 388.215,
+   "end": 388.565
+  },
+  {
+   "word": "every",
+   "start": 389.015,
+   "end": 389.495
+  },
+  {
+   "word": "one",
+   "start": 389.495,
+   "end": 389.735
+  },
+  {
+   "word": "So",
+   "start": 390.435,
+   "end": 390.755
+  },
+  {
+   "word": "do",
+   "start": 390.755,
+   "end": 390.995
+  },
+  {
+   "word": "not",
+   "start": 390.995,
+   "end": 391.235
+  },
+  {
+   "word": "write",
+   "start": 391.235,
+   "end": 391.475
+  },
+  {
+   "word": "a",
+   "start": 391.475,
+   "end": 391.635
+  },
+  {
+   "word": "folder",
+   "start": 391.635,
+   "end": 391.955
+  },
+  {
+   "word": "for",
+   "start": 391.955,
+   "end": 392.195
+  },
+  {
+   "word": "each",
+   "start": 392.195,
+   "end": 392.435
+  },
+  {
+   "word": "value",
+   "start": 392.435,
+   "end": 392.755
+  },
+  {
+   "word": "of",
+   "start": 392.755,
+   "end": 392.915
+  },
+  {
+   "word": "a",
+   "start": 392.915,
+   "end": 393.075
+  },
+  {
+   "word": "column",
+   "start": 393.075,
+   "end": 393.555
+  },
+  {
+   "word": "if",
+   "start": 393.555,
+   "end": 393.715
+  },
+  {
+   "word": "that",
+   "start": 393.715,
+   "end": 393.875
+  },
+  {
+   "word": "leaves",
+   "start": 393.875,
+   "end": 394.115
+  },
+  {
+   "word": "the",
+   "start": 394.115,
+   "end": 394.275
+  },
+  {
+   "word": "files",
+   "start": 394.275,
+   "end": 394.675
+  },
+  {
+   "word": "tiny",
+   "start": 394.675,
+   "end": 394.955
+  },
+  {
+   "word": "Adaptive",
+   "start": 396.555,
+   "end": 397.195
+  },
+  {
+   "word": "query",
+   "start": 397.195,
+   "end": 397.595
+  },
+  {
+   "word": "execution",
+   "start": 397.595,
+   "end": 398.235
+  },
+  {
+   "word": "could",
+   "start": 398.235,
+   "end": 398.475
+  },
+  {
+   "word": "merge",
+   "start": 398.475,
+   "end": 398.875
+  },
+  {
+   "word": "those",
+   "start": 398.875,
+   "end": 399.115
+  },
+  {
+   "word": "two",
+   "start": 399.115,
+   "end": 399.355
+  },
+  {
+   "word": "hundred",
+   "start": 399.355,
+   "end": 399.675
+  },
+  {
+   "word": "partitions",
+   "start": 399.675,
+   "end": 400.295
+  },
+  {
+   "word": "because",
+   "start": 400.525,
+   "end": 400.795
+  },
+  {
+   "word": "the",
+   "start": 400.795,
+   "end": 400.955
+  },
+  {
+   "word": "first",
+   "start": 400.955,
+   "end": 401.275
+  },
+  {
+   "word": "stage",
+   "start": 401.275,
+   "end": 401.675
+  },
+  {
+   "word": "had",
+   "start": 401.675,
+   "end": 401.835
+  },
+  {
+   "word": "already",
+   "start": 401.835,
+   "end": 402.155
+  },
+  {
+   "word": "written",
+   "start": 402.155,
+   "end": 402.555
+  },
+  {
+   "word": "them",
+   "start": 402.555,
+   "end": 402.675
+  },
+  {
+   "word": "on",
+   "start": 402.945,
+   "end": 403.035
+  },
+  {
+   "word": "the",
+   "start": 403.035,
+   "end": 403.195
+  },
+  {
+   "word": "executors'",
+   "start": 403.195,
+   "end": 403.915
+  },
+  {
+   "word": "disks",
+   "start": 403.915,
+   "end": 404.215
+  },
+  {
+   "word": "What",
+   "start": 405.015,
+   "end": 405.175
+  },
+  {
+   "word": "is",
+   "start": 405.175,
+   "end": 405.415
+  },
+  {
+   "word": "in",
+   "start": 405.415,
+   "end": 405.655
+  },
+  {
+   "word": "those",
+   "start": 405.655,
+   "end": 405.895
+  },
+  {
+   "word": "files",
+   "start": 405.895,
+   "end": 406.435
+  },
+  {
+   "word": "Why",
+   "start": 407.135,
+   "end": 407.355
+  },
+  {
+   "word": "is",
+   "start": 407.355,
+   "end": 407.515
+  },
+  {
+   "word": "moving",
+   "start": 407.515,
+   "end": 407.915
+  },
+  {
+   "word": "them",
+   "start": 407.915,
+   "end": 408.155
+  },
+  {
+   "word": "so",
+   "start": 408.155,
+   "end": 408.315
+  },
+  {
+   "word": "expensive",
+   "start": 408.315,
+   "end": 408.955
+  },
+  {
+   "word": "And",
+   "start": 409.435,
+   "end": 409.675
+  },
+  {
+   "word": "what",
+   "start": 409.675,
+   "end": 409.915
+  },
+  {
+   "word": "happens",
+   "start": 409.915,
+   "end": 410.235
+  },
+  {
+   "word": "when",
+   "start": 410.235,
+   "end": 410.395
+  },
+  {
+   "word": "a",
+   "start": 410.395,
+   "end": 410.555
+  },
+  {
+   "word": "machine",
+   "start": 410.555,
+   "end": 410.955
+  },
+  {
+   "word": "that",
+   "start": 410.955,
+   "end": 411.115
+  },
+  {
+   "word": "holds",
+   "start": 411.115,
+   "end": 411.515
+  },
+  {
+   "word": "them",
+   "start": 411.515,
+   "end": 411.835
+  },
+  {
+   "word": "dies",
+   "start": 411.835,
+   "end": 412.275
+  },
+  {
+   "word": "That",
+   "start": 413.175,
+   "end": 413.515
+  },
+  {
+   "word": "is",
+   "start": 413.745,
+   "end": 413.745
+  },
+  {
+   "word": "the",
+   "start": 413.745,
+   "end": 413.975
+  },
+  {
+   "word": "next",
+   "start": 413.975,
+   "end": 414.295
+  },
+  {
+   "word": "episode",
+   "start": 414.295,
+   "end": 415.004
+  }
+ ]
+}
