@@ -27,7 +27,7 @@ from pyspark.sql.functions import col, regexp_extract, desc, sum as sum_, countD
 from common import spark as start, receipts, snapshot, since, scan_columns, DATA, ROOT
 
 spark = start(**{'spark.sql.shuffle.partitions': '200'})   # 200 is Spark's default; stated for the record
-pq, csv = receipts(spark)
+pq, csv = receipts(spark, first=True)   # the archive this episode drew (see common.py)
 OUT = os.path.join(DATA, 'receipts_2025')
 
 # The notebook as the film shows it (Episode 1, scenes Cells and Again).

@@ -195,7 +195,7 @@ def print_page(p):
 
 fig = {'made': time.strftime('%Y-%m-%d'), 'pyspark': pyspark.__version__}
 spark = start(**{'spark.sql.shuffle.partitions': '200'})
-pq, csv = receipts(spark)
+pq, csv = receipts(spark, first=True)   # the archive this episode drew (see common.py)
 
 print('== 1. Episode 1\'s notebook with its count, local[4]: AQE on (the default), then off')
 print('   spark.sql.adaptive.enabled is', spark.conf.get('spark.sql.adaptive.enabled'))

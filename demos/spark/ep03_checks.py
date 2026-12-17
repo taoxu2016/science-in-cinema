@@ -1,0 +1,439 @@
+"""Tutorial Episode 3 ("Why do partitions make or break Spark performance?"): what the demo really does.
+python3 -I demos/spark/ep03_checks.py          (about 15 to 20 minutes; writes public/spark03/ui.json for the film)
+Needs pyspark (and pyarrow, as for Episode 2): `pip install --break-system-packages pyspark pyarrow`.
+
+Episode 2 ended on "The count's first stage ran four tasks, because the year was read in four pieces. Who chose four?"
+This demo checks, by running them, the claims Episode 3 may make about how Spark cuts files into pieces (partitions),
+what happens with too few pieces or far too many, AQE's merging of small shuffle partitions, and coalesce() against
+repartition(). The notebook's cells are kept as text and run with exec(), so the code on screen is the code that ran;
+only the folder names in quotes are swapped for real folders under out/demo-data/ (see FOLDERS).
+
+Sections:
+ 1. Who chose four (local mode, one session per core count): the 2025 folder's files and sizes, Spark's settings, the
+    rule's own numbers, and which files each piece read. The rule (FilePartition.maxSplitBytes and getFilePartitions in
+    Spark 4.3, read from its classes with javap on 17 December 2026) is modelled in rule() and compared with what Spark
+    actually does for 1, 2, 4, 8 and 16 cores, for several spark.sql.files.maxPartitionBytes, and for all ten years.
+ 2. A cluster on one machine, as in Episode 2 (Spark's standalone manager, two executors of two cores each, so the run
+    continues Episode 2's picture). One application: warm-up runs, then the runs the film draws, each saved with its
+    jobs, stages, every task (executor, time, records) and SQL entries:
+      a. the notebook's count (Episode 2's run again): which files each of the four pieces read, and on which executor;
+      b. all ten years counted: more data than four pieces of 128 MB, so the limit decides;
+      c. too few: the write after coalesce(1) and after repartition(1), against the plain write;
+      d. far too many files: the year written by store (one folder for each of 2,000 stores), then counted;
+      e. far too many shuffle partitions: totals by store written with AQE off (200 tasks, 200 files), then on (merged).
+    Then each comparison is run again several times, alternated, for medians. Section 1 also times the write against
+    coalesce(1) in local[2], on this machine's two real cores, because the cluster's four cores share them.
+At the end it prints what the run found. When the script exists, one check for each figure it states goes here, as in
+ep02_checks.py, and the demo is run again.
+
+A caution for every timing here: this workspace has two physical cores, and the two executors' four cores share them.
+Four tasks running side by side here are at best about twice as fast as one, not four times. Counts of pieces, tasks,
+files and records are exact; a ratio of times that depends on cores running side by side understates a real cluster.
+
+Results on 17 December 2026 (PySpark 4.3.0, Java 21; three runs, identical counts; run 3 saved in public/spark03/ui.json):
+- 2025 is 8 files, 30.5 MiB. (30.5 MiB + 8 x 4 MiB) / 4 cores = 15.6 MiB a piece: two files a piece, 4 pieces. The rule
+  matched Spark in 22 of 22 comparisons: 1, 2, 4, 8, 16 cores give 1, 2, 4, 8, 8 pieces; all ten years (305 MiB, 80 files)
+  give 5 pieces on 4 cores (the 128 MiB ceiling decides); maxPartitionBytes above 128 MiB changes nothing for 2025.
+- coalesce(1): one task for the whole stage, 1 file; repartition(1): 4 tasks, an exchange of 64 MiB, 1 task. Their times
+  (1.25x and 1.39x the plain write) are distorted by the shared cores: the single task was faster than each of four.
+  On local[2] (two real cores) one piece against two was 1.06x to 1.18x: at 30 MB the write's fixed costs dominate.
+- partitionBy("store"): 2,000 folders, 8,000 files of about 5.4 KB, written in about a minute (plain: 0.9 s). Read back:
+  a listing job of 2,000 tasks ("Listing leaf files and directories for 2000 paths"), then 250 pieces of 32 files;
+  the count 115x, 119x and 136x as long as the 4-piece count in the three runs.
+- Totals by store: AQE off, 200 shuffle tasks and 200 files; AQE on, AQEShuffleRead merges the 200 into 1 (173.3 KiB in
+  all, below the 1 MiB minimum), 1 task, 1 file; 13.5x to 15x faster.
+- The scan's "number of partitions read" counts folders (1 for 2025, 2,000 for the by-store copy), not pieces.
+Rerun after any change here, and take every number in the script from what it prints."""
+import glob, json, os, re, shutil, statistics, subprocess, sys, time
+from datetime import datetime
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # works under python3 -I too
+import pyspark
+from pyspark.sql import SparkSession
+from pyspark.sql.functions import col, regexp_extract, spark_partition_id, input_file_name
+from common import receipts, snapshot, _get, DATA, ROOT
+
+MB = 1024 * 1024
+SHUFFLE_PARTITIONS = '200'                         # Spark's default, set explicitly as in Episode 2
+
+# The notebook as Episode 2 left it (read, filter, withColumn, count), and the new cells. No line longer than 44 characters.
+CELLS = [
+    'receipts = spark.read.parquet("receipts")',
+    'y2025 = receipts.filter(col("year") == 2025)',
+    'clean = y2025.withColumn(\n    "ref", regexp_extract(\n        "note", r"ref:(\\w{12})", 1))',
+    'clean.count()',
+]
+WRITE = 'clean.write.parquet("receipts_2025")'
+ALL_YEARS = 'receipts.count()'
+ONE_COALESCE = 'clean.coalesce(1).write.parquet("one_file")'
+ONE_REPARTITION = '(clean.repartition(1)\n    .write.parquet("one_file"))'
+BY_STORE_WRITE = '(y2025.write.partitionBy("store")\n    .parquet("by_store"))'
+BY_STORE_COUNT = 'spark.read.parquet("by_store").count()'
+TOTALS = 'totals = (y2025.groupBy("store")\n          .sum("amount"))'
+TOTALS_WRITE = 'totals.write.parquet("totals")'
+for c in CELLS + [WRITE, ALL_YEARS, ONE_COALESCE, ONE_REPARTITION, BY_STORE_WRITE, BY_STORE_COUNT, TOTALS, TOTALS_WRITE]:
+    assert max(len(l) for l in c.split('\n')) <= 44, c
+
+FOLDERS = {'"receipts_2025"': 'ep03_receipts_2025', '"one_file"': 'ep03_one_file', '"by_store"': 'ep03_by_store',
+           '"totals"': 'ep03_totals'}
+
+
+def real_code(code, pq):
+    real = code.replace('"receipts"', repr(pq))
+    for k, v in FOLDERS.items(): real = real.replace(k, repr(os.path.join(DATA, v)))
+    return real
+
+
+def written_to(code):
+    for k, v in FOLDERS.items():
+        if k in code and 'write' in code: return os.path.join(DATA, v)
+    return None
+
+
+def files_in(folder):
+    return sorted(glob.glob(os.path.join(folder, '**', '*.parquet'), recursive=True))
+
+
+# ---- Spark's rule for cutting files into pieces (Spark 4.3: FilePartition.maxSplitBytes, then getFilePartitions) ----
+def rule(sizes, cores, max_bytes=128 * MB, open_cost=4 * MB):
+    """sizes: every file's length in bytes. Returns the piece size Spark aims for, and the pieces (lists of byte counts).
+    maxSplitBytes = min(maxPartitionBytes, max(openCostInBytes, bytesPerCore)), where bytesPerCore is the total of
+    (each file's length + openCostInBytes) divided by spark.sql.files.minPartitionNum, which by default is the default
+    parallelism (the cores). Files longer than that are cut into splits of that size (Parquet can be cut). The splits,
+    largest first, are packed in turn: a piece is closed when the next split would take its bytes over maxSplitBytes, and
+    every split adds its length plus openCostInBytes to the piece's count. (spark.sql.files.maxPartitionNum is unset by
+    default, so it changes nothing here.)"""
+    total = sum(s + open_cost for s in sizes)
+    per_core = total // cores
+    split = min(max_bytes, max(open_cost, per_core))
+    chunks = []
+    for s in sizes:
+        off = 0
+        while off < s: chunks.append(min(split, s - off)); off += split
+    chunks.sort(reverse=True)
+    pieces, cur, now = [], [], 0
+    for c in chunks:
+        if cur and now + c > split: pieces.append(cur); cur, now = [], 0
+        cur.append(c); now += c + open_cost
+    if cur: pieces.append(cur)
+    return {'totalWithOpenCost': total, 'perCore': per_core, 'split': split, 'pieces': len(pieces),
+            'piecesFiles': [len(p) for p in pieces], 'piecesBytes': [sum(p) for p in pieces]}
+
+
+def local(cores, **conf):
+    b = SparkSession.builder.master(f'local[{cores}]').appName('spark-series-demo')
+    for k, v in conf.items(): b = b.config(k, v)
+    s = b.getOrCreate(); s.sparkContext.setLogLevel('ERROR'); return s
+
+
+def year_files(pq, years):
+    return sorted((os.path.getsize(f) for y in years for f in glob.glob(f'{pq}/year={y}/*.parquet')), reverse=True)
+
+
+def pieces_and_files(df):
+    """Which file each piece read, and how many rows it read from each."""
+    rows = (df.select(spark_partition_id().alias('piece'), input_file_name().alias('file'))
+            .groupBy('piece', 'file').count().orderBy('piece', 'file').collect())
+    return [{'piece': r['piece'], 'file': os.path.basename(r['file']), 'bytes': os.path.getsize(r['file'].replace('file://', '')),
+             'rows': r['count']} for r in rows]
+
+
+# ---- The Spark UI's figures for what a cell ran (as in ep02_checks.py) ----
+def ui_duration(ms):
+    """A duration as the Spark UI prints it (UIUtils.formatDuration): 18 ms, 0.1 s, 0.9 s, 3 s, 1.5 min."""
+    if ms is None: return None
+    if ms < 100: return f'{int(ms)} ms'
+    s = ms / 1000
+    if s < 1: return f'{s:.1f} s'
+    if s < 60: return f'{s:.0f} s'
+    m = s / 60
+    return f'{m:.1f} min' if m < 10 else f'{m:.0f} min' if m < 60 else f'{m / 60:.1f} h'
+
+
+def ms_between(a, b):
+    if not a or not b: return None
+    f = lambda x: datetime.strptime(x.replace('GMT', '+0000'), '%Y-%m-%dT%H:%M:%S.%f%z')
+    return round((f(b) - f(a)).total_seconds() * 1000)
+
+
+def namespace(spark):
+    return {'spark': spark, 'col': col, 'regexp_extract': regexp_extract}
+
+
+def run_cell(code, ns, pq):
+    """Run one cell as a notebook would: its time, and the ids of every job, stage and SQL entry it added."""
+    out = written_to(code)
+    if out: shutil.rmtree(out, ignore_errors=True)
+    real = real_code(code, pq)
+    j0, s0, q0 = snapshot(); t = time.time()
+    try: value = eval(real, ns)
+    except SyntaxError: exec(real, ns); value = None
+    seconds = round(time.time() - t, 3)
+    time.sleep(1.5)                                             # let the UI catch up
+    jobs = sorted([j for j in _get('jobs') if j['jobId'] not in j0], key=lambda j: j['jobId'])
+    sql = [q for q in _get('sql?length=10000') if q['id'] not in q0]
+    return {'code': code, 'seconds': seconds, 'value': value if isinstance(value, int) else None,
+            'jobIds': [j['jobId'] for j in jobs], 'sqlIds': [q['id'] for q in sql],
+            'files': len(files_in(out)) if out else None}
+
+
+def run(spark, pq, cells, ns=None):
+    ns = ns if ns is not None else namespace(spark)
+    return [run_cell(code, ns, pq) for code in cells], ns
+
+
+def ui_page(cells):
+    """Everything the Spark UI shows for these cells' jobs, stages and SQL entries, and nothing else: the Jobs tab's rows,
+    the Stages tab's rows (run and skipped), every task with the executor that ran it, its time and its records, the
+    stage page's table by executor, and the SQL entries with their plans and every step's metrics."""
+    job_ids = {i for c in cells for i in c['jobIds']}
+    sql_ids = {i for c in cells for i in c['sqlIds']}
+    jobs = sorted([j for j in _get('jobs') if j['jobId'] in job_ids], key=lambda j: j['jobId'])
+    stage_ids = {i for j in jobs for i in j['stageIds']}
+    stages = sorted([x for x in _get('stages') if x['stageId'] in stage_ids], key=lambda x: x['stageId'])
+    tasks, by_executor = {}, {}
+    for x in stages:
+        if x['status'] != 'COMPLETE': continue
+        tl = _get(f'stages/{x["stageId"]}/{x["attemptId"]}/taskList?length=100000')
+        def m(t, *path):
+            v = t.get('taskMetrics', {})
+            for p in path: v = v.get(p, {}) if isinstance(v, dict) else {}
+            return v if isinstance(v, (int, float)) else None
+        tasks[str(x['stageId'])] = [{'task': t['taskId'], 'index': t['index'], 'executor': t['executorId'],
+                                     'launch': t['launchTime'], 'ms': t.get('duration'),
+                                     'runMs': m(t, 'executorRunTime'),
+                                     'records': m(t, 'inputMetrics', 'recordsRead'),
+                                     'shuffleRead': m(t, 'shuffleReadMetrics', 'recordsRead'),
+                                     'shuffleWrite': m(t, 'shuffleWriteMetrics', 'recordsWritten'),
+                                     'outRecords': m(t, 'outputMetrics', 'recordsWritten')}
+                                    for t in sorted(tl, key=lambda t: t['index'])]
+        det = _get(f'stages/{x["stageId"]}/{x["attemptId"]}')
+        by_executor[str(x['stageId'])] = {
+            k: {'taskTimeMs': v.get('taskTime'), 'succeeded': v.get('succeededTasks'),
+                'outputRecords': v.get('outputRecords'), 'shuffleReadRecords': v.get('shuffleReadRecords'),
+                'shuffleWriteRecords': v.get('shuffleWriteRecords')}
+            for k, v in sorted(det.get('executorSummary', {}).items())}
+    sql = sorted([q for q in _get('sql?length=10000&details=true&planDescription=true') if q['id'] in sql_ids], key=lambda q: q['id'])
+    return {
+        'cells': [{'code': c['code'], 'seconds': c['seconds'], **({'value': c['value']} if c['value'] is not None else {}),
+                   **({'files': c['files']} if c['files'] is not None else {})} for c in cells],
+        'jobs': [{'id': j['jobId'], 'description': j['name'], 'uiDescription': j.get('description'),   # e.g. the listing job's
+                  'stageIds': sorted(j['stageIds']),
+                  'durationMs': ms_between(j.get('submissionTime'), j.get('completionTime')),
+                  'duration': ui_duration(ms_between(j.get('submissionTime'), j.get('completionTime'))),
+                  'stages': j['numCompletedStages'], 'stagesSkipped': j['numSkippedStages'],
+                  'tasks': j['numCompletedTasks'], 'tasksSkipped': j['numSkippedTasks']} for j in jobs],
+        'stages': [{'id': x['stageId'], 'attempt': x['attemptId'], 'status': x['status'], 'description': x['name'],
+                    'tasks': x['numTasks'], 'complete': x['numCompleteTasks'],
+                    'durationMs': ms_between(x.get('submissionTime'), x.get('completionTime')),
+                    'duration': ui_duration(ms_between(x.get('submissionTime'), x.get('completionTime'))),
+                    'executorRunTimeMs': x.get('executorRunTime'),
+                    'inputRecords': x.get('inputRecords', 0), 'outputRecords': x.get('outputRecords', 0),
+                    'shuffleReadRecords': x.get('shuffleReadRecords', 0), 'shuffleWriteRecords': x.get('shuffleWriteRecords', 0),
+                    'shuffleReadBytes': x.get('shuffleReadBytes', 0), 'shuffleWriteBytes': x.get('shuffleWriteBytes', 0)}
+                   for x in stages],
+        'tasks': tasks, 'byExecutor': by_executor,
+        'sql': [{'id': q['id'], 'description': q['description'], 'durationMs': q['duration'], 'duration': ui_duration(q['duration']),
+                 'jobs': q.get('successJobIds', []),
+                 'nodes': [{'id': n['nodeId'], 'name': n['nodeName'], 'metrics': {m['name']: m['value'] for m in n['metrics']},
+                            'desc': n.get('desc', '')} for n in q['nodes']],
+                 'edges': [[e['fromId'], e['toId']] for e in q.get('edges', [])], 'plan': q.get('planDescription', '')}
+                for q in sql]}
+
+
+def print_page(label, p):
+    print(f'-- {label}')
+    for c in p['cells']:
+        print(f'   cell {c["code"].splitlines()[0][:46]:<46} {c["seconds"]:.2f} s' + (f' | value {c["value"]:,}' if 'value' in c else '')
+              + (f' | {c["files"]:,} files' if 'files' in c else ''))
+    for j in p['jobs']:
+        print(f'   job {j["id"]} ({(j["uiDescription"] or j["description"]).split(" at ")[0][:60]}): {j["duration"]} | stages {j["stageIds"]} ({j["stages"]} run, {j["stagesSkipped"]} skipped) | tasks {j["tasks"]} (+{j["tasksSkipped"]} skipped)')
+    for x in p['stages']:
+        ts = p['tasks'].get(str(x['id']), [])
+        ms = [t['ms'] for t in ts if t['ms'] is not None]
+        spread = f' | task ms min {min(ms)} median {statistics.median(ms):.0f} max {max(ms)} sum {sum(ms)}' if ms else ''
+        print(f'   stage {x["id"]} {x["status"]}: {x["tasks"]} tasks | {x["duration"]} | in {x["inputRecords"]:,} | out {x["outputRecords"]:,}'
+              f' | shuffle write {x["shuffleWriteRecords"]:,} read {x["shuffleReadRecords"]:,}{spread}')
+        if 0 < len(ts) <= 8:
+            print('     ' + ', '.join(f'#{t["index"]} ex {t["executor"]} {t["ms"]} ms {t["records"] or t["shuffleRead"] or 0:,} rec' for t in ts))
+    for q in p['sql']:
+        print(f'   SQL {q["id"]}: {q["description"][:40]} | {q["duration"]} | ' + ' > '.join(n['name'] for n in q['nodes']))
+        for n in q['nodes']:
+            if n['name'].startswith('Scan') or n['name'].startswith('AQEShuffleRead') or n['name'].startswith('Exchange') \
+                    or n['name'].startswith('Execute InsertInto') or n['name'].startswith('Coalesce'):
+                keep = {k: v for k, v in n['metrics'].items() if any(w in k for w in ('files', 'partitions', 'rows', 'number of', 'size'))}
+                print(f'     {n["name"]}: {keep}')
+
+
+fig = {'made': time.strftime('%Y-%m-%d'), 'pyspark': pyspark.__version__, 'shufflePartitions': int(SHUFFLE_PARTITIONS)}
+
+print('== 1. Who chose four? Local mode, one session for each core count')
+s = local(4); pq, _ = receipts(s)
+def setting(s, k):
+    try: return s.conf.get(k)                     # Spark's own default when the key is not set
+    except Exception: return None                 # a key with no default (unset)
+conf = {k: setting(s, k) for k in ('spark.sql.files.maxPartitionBytes', 'spark.sql.files.openCostInBytes',
+                                         'spark.sql.files.minPartitionNum', 'spark.sql.files.maxPartitionNum',
+                                         'spark.sql.adaptive.enabled', 'spark.sql.adaptive.coalescePartitions.enabled',
+                                         'spark.sql.adaptive.coalescePartitions.parallelismFirst',
+                                         'spark.sql.adaptive.coalescePartitions.minPartitionSize',
+                                         'spark.sql.adaptive.advisoryPartitionSizeInBytes', 'spark.sql.shuffle.partitions')}
+for k, v in conf.items(): print(f'   {k} = {v}')
+fig['settings'] = conf
+y25 = year_files(pq, [2025]); every = year_files(pq, range(2016, 2026))
+fig['year2025'] = {'files': len(y25), 'bytes': y25, 'total': sum(y25)}
+fig['allYears'] = {'files': len(every), 'total': sum(every)}
+print(f'   2025: {len(y25)} files, {sum(y25):,} bytes ({sum(y25) / MB:.1f} MiB), each {min(y25) / MB:.2f} to {max(y25) / MB:.2f} MiB')
+print(f'   all ten years: {len(every)} files, {sum(every):,} bytes ({sum(every) / MB:.1f} MiB)')
+r4 = rule(y25, 4)
+print(f'   the rule for 2025 on 4 cores: ({sum(y25):,} + {len(y25)} x 4 MiB) / 4 = {r4["perCore"]:,} bytes a core'
+      f' ({r4["perCore"] / MB:.1f} MiB); min(128 MiB, max(4 MiB, that)) = {r4["split"] / MB:.1f} MiB; pieces {r4["piecesFiles"]} files')
+fig['rule2025'] = r4
+d = s.read.parquet(pq).filter(col('year') == 2025)
+fig['localPieces'] = pieces_and_files(d)
+for x in fig['localPieces']: print(f'   piece {x["piece"]}: {x["file"][:20]} {x["bytes"]:,} bytes, {x["rows"]:,} rows')
+s.stop(); time.sleep(1)
+
+fig['byCores'] = []
+for n in (1, 2, 4, 8, 16):
+    s = local(n)
+    a, b = s.read.parquet(pq).filter(col('year') == 2025).rdd.getNumPartitions(), s.read.parquet(pq).rdd.getNumPartitions()
+    ra, rb = rule(y25, n), rule(every, n)
+    fig['byCores'].append({'cores': n, 'defaultParallelism': s.sparkContext.defaultParallelism, 'pieces2025': a, 'rule2025': ra['pieces'],
+                           'split2025': ra['split'], 'piecesAll': b, 'ruleAll': rb['pieces'], 'splitAll': rb['split']})
+    print(f'   {n:>2} cores: 2025 in {a} pieces (rule {ra["pieces"]}, {ra["split"] / MB:.1f} MiB), all years in {b} (rule {rb["pieces"]}, {rb["split"] / MB:.1f} MiB)')
+    s.stop(); time.sleep(1)
+fig['byMaxBytes'] = []
+for mb in (1, 8, 64, 128, 256, 1024):
+    s = local(4, **{'spark.sql.files.maxPartitionBytes': f'{mb}m'})
+    a, b = s.read.parquet(pq).filter(col('year') == 2025).rdd.getNumPartitions(), s.read.parquet(pq).rdd.getNumPartitions()
+    ra, rb = rule(y25, 4, mb * MB), rule(every, 4, mb * MB)
+    fig['byMaxBytes'].append({'maxPartitionMiB': mb, 'pieces2025': a, 'rule2025': ra['pieces'], 'piecesAll': b, 'ruleAll': rb['pieces']})
+    print(f'   maxPartitionBytes {mb:>4} MiB, 4 cores: 2025 in {a} pieces (rule {ra["pieces"]}), all years in {b} (rule {rb["pieces"]})')
+    s.stop(); time.sleep(1)
+print('   too few, on real cores: local[2] (this machine has two), 2025 read in 2 pieces; the write, then after coalesce(1)')
+s = local(2); ns2 = namespace(s); fewer = {'plain': [], 'coalesce1': []}
+for code in CELLS[:3]: exec(real_code(code, pq), ns2)
+fig['localTwo'] = {'pieces': ns2['clean'].rdd.getNumPartitions(), 'coalescePieces': ns2['clean'].coalesce(1).rdd.getNumPartitions()}
+for r in range(6):                                                # alternated; the first round is left out
+    for how, code in (('plain', WRITE), ('coalesce1', ONE_COALESCE)):
+        shutil.rmtree(written_to(code), ignore_errors=True); t = time.time(); exec(real_code(code, pq), ns2)
+        fewer[how].append(round(time.time() - t, 3))
+fig['localTwo']['times'] = fewer
+fig['localTwo']['median'] = {k: statistics.median(v[1:]) for k, v in fewer.items()}
+fig['localTwo']['ratio'] = round(fig['localTwo']['median']['coalesce1'] / fig['localTwo']['median']['plain'], 2)
+print(f'   pieces {fig["localTwo"]["pieces"]}, after coalesce(1) {fig["localTwo"]["coalescePieces"]}; write {fewer["plain"]}, after coalesce(1) {fewer["coalesce1"]};'
+      f' medians {fig["localTwo"]["median"]["plain"]:.2f} s and {fig["localTwo"]["median"]["coalesce1"]:.2f} s ({fig["localTwo"]["ratio"]}x)')
+s.stop(); time.sleep(1)
+fig['ruleMatches'] = all(x['pieces2025'] == x['rule2025'] and x['piecesAll'] == x['ruleAll'] for x in fig['byCores'] + fig['byMaxBytes'])
+print('   the rule matches Spark in every case:', fig['ruleMatches'])
+
+print('== 2. A cluster on one machine: Spark\'s standalone cluster manager, one master and two workers of two cores')
+HOME = os.path.dirname(pyspark.__file__)
+env = {**os.environ, 'SPARK_HOME': HOME}
+logs = os.path.join(ROOT, 'out'); os.makedirs(logs, exist_ok=True)
+cls = os.path.join(HOME, 'bin', 'spark-class')
+procs = [subprocess.Popen([cls, 'org.apache.spark.deploy.master.Master', '--host', '127.0.0.1', '--port', '7077', '--webui-port', '8080'],
+                          env=env, stdout=open(os.path.join(logs, 'ep03-master.log'), 'w'), stderr=subprocess.STDOUT)]
+time.sleep(8)
+for i in (1, 2):
+    procs.append(subprocess.Popen([cls, 'org.apache.spark.deploy.worker.Worker', '--cores', '2', '--memory', '1g',
+                                   '--webui-port', str(8080 + i), 'spark://127.0.0.1:7077'],
+                                  env=env, stdout=open(os.path.join(logs, f'ep03-worker{i}.log'), 'w'), stderr=subprocess.STDOUT))
+time.sleep(10)
+events = os.path.join(ROOT, 'out', 'spark-events-ep03'); os.makedirs(events, exist_ok=True)
+try:
+    spark = (SparkSession.builder.master('spark://127.0.0.1:7077').appName('spark-series-demo')
+             .config('spark.eventLog.enabled', 'true').config('spark.eventLog.dir', 'file://' + events)
+             .config('spark.sql.shuffle.partitions', SHUFFLE_PARTITIONS)
+             .config('spark.scheduler.minRegisteredResourcesRatio', '1.0')         # wait for both executors before planning
+             .config('spark.scheduler.maxRegisteredResourcesWaitingTime', '60s')
+             .getOrCreate())
+    spark.sparkContext.setLogLevel('ERROR')
+    while len([e for e in _get('allexecutors') if e['id'] != 'driver']) < 2: time.sleep(1)
+    fig['defaultParallelism'] = spark.sparkContext.defaultParallelism
+    fig['executors'] = [{'id': e['id'], 'cores': e['totalCores']} for e in _get('allexecutors')]
+    print('   defaultParallelism', fig['defaultParallelism'], '| executors', [(e['id'], e['cores']) for e in fig['executors']])
+    # Warm-up: new executors are several times slower on their first runs (Episode 2).
+    for r in range(6):
+        out, _ = run(spark, pq, CELLS + [WRITE])
+        print(f'   warm-up {r + 1}: count {out[3]["seconds"]:.2f} s, write {out[4]["seconds"]:.2f} s')
+
+    print('-- a. the notebook\'s count, as Episode 2 drew it')
+    cells, ns = run(spark, pq, CELLS)
+    fig['count'] = ui_page(cells); print_page('the count', fig['count'])
+    fig['count']['pieces'] = pieces_and_files(ns['y2025'])
+    fig['count']['numPartitions'] = ns['clean'].rdd.getNumPartitions()
+    for x in fig['count']['pieces']: print(f'   piece {x["piece"]}: {x["file"][:20]} {x["bytes"]:,} bytes, {x["rows"]:,} rows')
+
+    print('-- b. all ten years counted')
+    fig['allYearsCount'] = ui_page(run(spark, pq, [ALL_YEARS], ns)[0]); print_page('receipts.count()', fig['allYearsCount'])
+    fig['allYearsCount']['numPartitions'] = ns['receipts'].rdd.getNumPartitions()
+
+    print('-- c. too few: the plain write, then coalesce(1), then repartition(1)')
+    fig['writePlain'] = ui_page(run(spark, pq, [WRITE], ns)[0]); print_page('plain write', fig['writePlain'])
+    fig['writeCoalesce1'] = ui_page(run(spark, pq, [ONE_COALESCE], ns)[0]); print_page('coalesce(1)', fig['writeCoalesce1'])
+    fig['writeRepartition1'] = ui_page(run(spark, pq, [ONE_REPARTITION], ns)[0]); print_page('repartition(1)', fig['writeRepartition1'])
+
+    print('-- d. far too many files: the year written by store, then counted')
+    fig['byStoreWrite'] = ui_page(run(spark, pq, [BY_STORE_WRITE], ns)[0]); print_page('write by store', fig['byStoreWrite'])
+    bs = os.path.join(DATA, FOLDERS['"by_store"']); bsf = files_in(bs)
+    sizes = sorted((os.path.getsize(f) for f in bsf), reverse=True)
+    fig['byStoreFiles'] = {'files': len(bsf), 'folders': len(glob.glob(os.path.join(bs, 'store=*'))), 'total': sum(sizes),
+                           'mean': round(sum(sizes) / len(sizes)), 'min': min(sizes), 'max': max(sizes), 'rule': rule(sizes, 4)}
+    print(f'   by store: {len(bsf):,} files in {fig["byStoreFiles"]["folders"]:,} folders, {sum(sizes):,} bytes, mean {sum(sizes) / len(sizes):,.0f} bytes;'
+          f' the rule: {fig["byStoreFiles"]["rule"]["pieces"]} pieces of {fig["byStoreFiles"]["rule"]["split"] / MB:.0f} MiB')
+    fig['byStoreCount'] = ui_page(run(spark, pq, [BY_STORE_COUNT], ns)[0]); print_page('count by store', fig['byStoreCount'])
+    fig['byStoreCount']['numPartitions'] = spark.read.parquet(bs).rdd.getNumPartitions()
+
+    print('-- e. far too many shuffle partitions: totals by store, AQE off, then on')
+    spark.conf.set('spark.sql.adaptive.enabled', 'false')
+    fig['totalsAqeOff'] = ui_page(run(spark, pq, [TOTALS, TOTALS_WRITE], ns)[0]); print_page('totals, AQE off', fig['totalsAqeOff'])
+    spark.conf.set('spark.sql.adaptive.enabled', 'true')
+    fig['totalsAqeOn'] = ui_page(run(spark, pq, [TOTALS, TOTALS_WRITE], ns)[0]); print_page('totals, AQE on', fig['totalsAqeOn'])
+    tot = os.path.join(DATA, FOLDERS['"totals"'])
+    fig['totalsRows'] = spark.read.parquet(tot).count()
+    print('   rows in the totals:', fig['totalsRows'])
+
+    print('-- the comparisons again, alternated, for medians (the first round is left out)')
+    reps = {k: [] for k in ('count', 'allYears', 'plain', 'coalesce1', 'repartition1', 'byStoreCount', 'totalsOff', 'totalsOn')}
+    for r in range(5):
+        reps['count'].append(run(spark, pq, [CELLS[3]], ns)[0][0]['seconds'])
+        reps['allYears'].append(run(spark, pq, [ALL_YEARS], ns)[0][0]['seconds'])
+        reps['plain'].append(run(spark, pq, [WRITE], ns)[0][0]['seconds'])
+        reps['coalesce1'].append(run(spark, pq, [ONE_COALESCE], ns)[0][0]['seconds'])
+        reps['repartition1'].append(run(spark, pq, [ONE_REPARTITION], ns)[0][0]['seconds'])
+        reps['byStoreCount'].append(run(spark, pq, [BY_STORE_COUNT], ns)[0][0]['seconds'])
+        spark.conf.set('spark.sql.adaptive.enabled', 'false')
+        reps['totalsOff'].append(run(spark, pq, [TOTALS, TOTALS_WRITE], ns)[0][1]['seconds'])
+        spark.conf.set('spark.sql.adaptive.enabled', 'true')
+        reps['totalsOn'].append(run(spark, pq, [TOTALS, TOTALS_WRITE], ns)[0][1]['seconds'])
+        print(f'   round {r + 1}: ' + ', '.join(f'{k} {v[-1]:.2f}' for k, v in reps.items()))
+    fig['repeats'] = reps
+    fig['medians'] = {k: statistics.median(v[1:]) for k, v in reps.items()}
+    print('   medians: ' + ', '.join(f'{k} {v:.2f} s' for k, v in fig['medians'].items()))
+    spark.stop()
+finally:
+    for p in procs: p.terminate()
+    time.sleep(3)
+
+# ---- What the run found (one line for each finding the treatment may use) ----
+M = fig['medians']
+def stage_tasks(page): return [x['tasks'] for x in page['stages'] if x['status'] == 'COMPLETE']
+def task_ms(page, i=0):
+    run_ = [x for x in page['stages'] if x['status'] == 'COMPLETE']
+    return [t['ms'] for t in page['tasks'].get(str(run_[i]['id']), [])] if len(run_) > i else []
+print('== What the run found')
+print(f'   2025 on the cluster: {fig["count"]["numPartitions"]} pieces; the count\'s first stage {stage_tasks(fig["count"])} tasks;'
+      f' files per piece {[sum(1 for x in fig["count"]["pieces"] if x["piece"] == p) for p in range(fig["count"]["numPartitions"])]}')
+print(f'   all ten years: {fig["allYearsCount"]["numPartitions"]} pieces, stages {stage_tasks(fig["allYearsCount"])} tasks')
+print(f'   write: plain {stage_tasks(fig["writePlain"])} tasks {task_ms(fig["writePlain"])} ms; coalesce(1) {stage_tasks(fig["writeCoalesce1"])}'
+      f' {task_ms(fig["writeCoalesce1"])} ms; repartition(1) {stage_tasks(fig["writeRepartition1"])}')
+print(f'   medians: plain {M["plain"]:.2f} s, coalesce(1) {M["coalesce1"]:.2f} s ({M["coalesce1"] / M["plain"]:.2f}x), repartition(1) {M["repartition1"]:.2f} s ({M["repartition1"] / M["plain"]:.2f}x)')
+print(f'   by store: {fig["byStoreFiles"]["files"]:,} files, {fig["byStoreCount"]["numPartitions"]} pieces; count {M["byStoreCount"]:.2f} s against {M["count"]:.2f} s'
+      f' ({M["byStoreCount"] / M["count"]:.0f}x)')
+print(f'   totals: AQE off {stage_tasks(fig["totalsAqeOff"])} tasks, {fig["totalsAqeOff"]["cells"][-1].get("files")} files, {M["totalsOff"]:.2f} s;'
+      f' AQE on {stage_tasks(fig["totalsAqeOn"])} tasks, {fig["totalsAqeOn"]["cells"][-1].get("files")} files, {M["totalsOn"]:.2f} s ({M["totalsOff"] / M["totalsOn"]:.1f}x)')
+
+path = os.path.join(ROOT, 'public', 'spark03', 'ui.json'); os.makedirs(os.path.dirname(path), exist_ok=True)
+json.dump(fig, open(path, 'w'), indent=1, default=str)
+print('wrote', os.path.relpath(path, ROOT))

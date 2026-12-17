@@ -22,16 +22,29 @@ def spark(cores=4, **conf):
     s = b.getOrCreate(); s.sparkContext.setLogLevel('ERROR'); return s
 
 
-def receipts(s, rows=4_000_000):
+def receipts(s, rows=4_000_000, first=False):
     """Episode 0's archive in small: receipts with a store number (2,000 stores), an amount, a long free-text note,
     and a year (2016 to 2025). Parquet split by year, one folder a year (Episode 0's "one drawer for each year"),
     from 8 files, plus a 300,000-row CSV copy.
     Changed 16 December 2026 (Episode 1's decision 1): it was one folder, so a filter on the year read all ten years.
-    The folder has a new name, so an old unsplit copy is never reused by mistake."""
-    pq, csv = os.path.join(DATA, 'receipts_by_year'), os.path.join(DATA, 'receipts_csv')
+    The folder has a new name, so an old unsplit copy is never reused by mistake.
+    Changed 17 December 2026 (before Episode 3): the store came from id % 2000 and the year from id % 10, so any one year
+    held only 200 of the 2,000 stores (those ending in its digit). The store now comes from id // 10, so every year holds
+    all 2,000 stores, 200 receipts each. Again a new folder name (receipts_by_year_v2), and the CSV copy is remade from
+    it. The 2025 folder is still 8 files of about 4 MB, read as 4 pieces on 4 cores, as Episodes 1 and 2 drew it.
+    first=True makes and reads the first archive (receipts_by_year, store from id % 2000), which Episodes 1 and 2 drew:
+    their demos pass it, so each still reproduces its own film. It matters for timings: on the fixed archive the plain
+    write is about 0.05 to 0.15 s slower (more distinct store names in each file), so Episode 2's UDF ratio, measured
+    1.6x to 1.7x on the first archive, came out 1.4x to 1.5x on the fixed one (17 December 2026)."""
+    if first:
+        pq, csv = os.path.join(DATA, 'receipts_by_year'), os.path.join(DATA, 'receipts_csv')
+        store = F.col('id') % 2000
+    else:
+        pq, csv = os.path.join(DATA, 'receipts_by_year_v2'), os.path.join(DATA, 'receipts_csv_v2')
+        store = F.floor(F.col('id') / 10) % 2000
     if not os.path.exists(pq):
         df = (s.range(rows)
-              .withColumn('store', F.concat(F.lit('S-'), (F.col('id') % 2000).cast('string')))
+              .withColumn('store', F.concat(F.lit('S-'), store.cast('string')))
               .withColumn('amount', (F.rand(1) * 100).cast('decimal(8,2)'))
               .withColumn('note', F.concat(F.lit('order '), F.col('id').cast('string'), F.lit(' ref:'), F.sha2(F.col('id').cast('string'), 256)))
               .withColumn('year', (F.col('id') % 10 + 2016).cast('int')))

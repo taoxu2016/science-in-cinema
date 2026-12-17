@@ -15,7 +15,7 @@ from common import spark as start, receipts, snapshot, since, ROOT
 CELL = 'raw = spark.read.csv(\n    "receipts.csv",\n    header=True, inferSchema=True)'   # no line longer than 44 characters
 
 spark = start()
-pq, csv = receipts(spark)
+pq, csv = receipts(spark, first=True)   # the archive this episode drew (see common.py)
 runs = []
 for r in range(1, 5):                     # the first run is cold; the film draws the last
     ns = {'spark': spark}
