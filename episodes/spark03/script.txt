@@ -34,7 +34,7 @@ Then it shares that out among the cores. Four cores: about sixteen megabytes a p
 
 <break time="0.8s" />
 
-Then it fills each piece with files, until the next would overflow it. Two files fill a piece. Four pieces, one for each core.
+Then it fills the pieces one file at a time. A file goes in if its own bytes still fit, and only then do its four megabytes count. Two files fill a piece. Four pieces, one for each core.
 
 <break time="1.6s" />
 
@@ -62,7 +62,7 @@ You can also ask for it. To write one file instead of four, it is tempting to ad
 
 <break time="1.0s" />
 
-Coalesce merges pieces without a shuffle, so the merge reaches all the way back to the read: the whole stage becomes one task. One core reads, cleans and writes all four hundred thousand receipts, while three wait.
+Coalesce merges pieces without a shuffle, so the merge reaches back to the start of the stage, here the read: the whole stage becomes one task. One core reads, cleans and writes all four hundred thousand receipts, while three wait.
 
 <break time="1.0s" />
 
@@ -114,7 +114,7 @@ Turn adaptive query execution off, and that is two hundred tasks, each adding up
 
 <break time="1.0s" />
 
-Leave it on, as it is by default, and it checks what the first stage wrote before it plans the rest. Like the read, it shares the bytes among the cores, but it never aims below a megabyte a partition.
+Leave it on, as it is by default, and it checks what the first stage wrote before it plans the rest. Like the read, it shares the bytes the shuffle wrote among the cores, but it never aims below a megabyte a partition.
 
 <break time="0.8s" />
 
@@ -126,11 +126,11 @@ You can see all of this in the Spark UI.
 
 <break time="0.8s" />
 
-In the Jobs tab, reading the store folders is a job of its own: listing two thousand paths, with two thousand tasks.
+In the Jobs tab, reading the store folders is a job of its own: listing two thousand paths, with two thousand tasks. And the count ran two hundred and fifty.
 
 <break time="1.2s" />
 
-In the SQL tab, the count's scan says how many files it read: eight thousand. Its stage ran two hundred and fifty tasks.
+In the SQL tab, the count's scan says how many files it read: eight thousand. In the same step, the number of partitions read is two thousand: those are the folders.
 
 <break time="1.2s" />
 
@@ -146,15 +146,15 @@ So why do partitions make or break Spark performance?
 
 <break time="1.0s" />
 
-Because every partition is a task. Too few, and cores wait. Far too many, and listing, opening and starting them costs more than the work.
+Because every partition is a task. Too few, and cores wait. Far too many, and listing files, opening them and starting tasks cost more than the work.
 
 <break time="1.0s" />
 
-Spark sizes what it reads: the bytes, shared among the cores, at most a hundred and twenty-eight megabytes a piece. And adaptive query execution merges what a shuffle leaves too small.
+Spark sizes what it reads: the bytes, plus four megabytes for every file, shared among the cores, between four and a hundred and twenty-eight megabytes a piece. And adaptive query execution merges what a shuffle leaves too small.
 
 <break time="0.8s" />
 
-But tiny files must still be listed and opened, every one. So do not write a folder for each value of a column with thousands of values.
+But tiny files must still be listed and opened, every one. So do not write a folder for each value of a column, if that leaves the files tiny.
 
 <break time="1.6s" />
 

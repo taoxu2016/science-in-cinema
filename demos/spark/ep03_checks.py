@@ -30,22 +30,28 @@ A caution for every timing here: this workspace has two physical cores, and the 
 Four tasks running side by side here are at best about twice as fast as one, not four times. Counts of pieces, tasks,
 files and records are exact; a ratio of times that depends on cores running side by side understates a real cluster.
 
-Results on 17 December 2026 (PySpark 4.3.0, Java 21; five runs, identical counts; the last saved in public/spark03/ui.json,
-which the film draws; it passed 27 of 27 checks against script draft 1):
-- 2025 is 8 files, 30.5 MiB. (30.5 MiB + 8 x 4 MiB) / 4 cores = 15.6 MiB a piece: two files a piece, 4 pieces. The rule
-  matched Spark in 22 of 22 comparisons: 1, 2, 4, 8, 16 cores give 1, 2, 4, 8, 8 pieces; all ten years (305 MiB, 80 files)
-  give 5 pieces of 16 files on 4 cores (the 128 MiB ceiling decides), the fifth task starting when a core frees.
-- coalesce(1): no shuffle, one task for the whole stage, 1 file; repartition(1): 4 tasks, an exchange of all 400,000 rows,
-  1 task. Their times (1.12x to 1.39x the plain write) are distorted by the shared cores (one task was faster than each of
-  four); on local[2], two real cores, one piece against two was 1.03x to 1.18x. The script states no time for them.
+Results on 17 December 2026 (PySpark 4.3.0, Java 21; six runs, identical counts; the last saved in public/spark03/ui.json,
+which the film draws; it passed 29 of 29 checks against script draft 2):
+- 2025 is 8 files, 30.5 MiB. (30.5 MiB + 8 x 4 MiB) / 4 cores = 15.6 MiB a piece: two files a piece, 4 pieces. Spark's
+  loop (FilePartition.getFilePartitions) lets a file in if its own bytes still fit, and adds its 4 MiB opening cost after;
+  read with the cost counted first, the rule would give 6 pieces for 2025 and 259 for the by-store copy (an outside review
+  of draft 1 found the 259). The rule matched Spark in 22 of 22 comparisons: 1, 2, 4, 8, 16 cores give 1, 2, 4, 8, 8
+  pieces; all ten years (305 MiB, 80 files, the smallest 3.787 MiB) give 5 pieces of 16 on 4 cores (the 128 MiB ceiling
+  decides), the fifth task starting when a core frees.
+- coalesce(1): no shuffle, one task for the whole stage, 1 file; repartition(1): 4 tasks, an exchange of all 400,000 rows
+  ("SinglePartition"), 1 task. Their times (1.12x to 1.31x and 1.25x to 1.42x the plain write) are distorted by the shared cores (one task
+  was faster than each of four); on local[2], two real cores, one piece against two was 1.03x to 1.18x. The script states
+  no time for them.
 - partitionBy("store"): 2,000 folders of 4 files, 8,000 files of about 5.4 KB, written in 64 to 76 s (plain: about 1 s).
   Read back: a listing job of 2,000 tasks ("Listing leaf files and directories for 2000 paths"), then 250 pieces of 32
-  files. Read and count, against the 2025 cells' read, filter, withColumn and count: 60x in the drawn run, 59x to 65x in
-  medians, 54x to 72x round by round ("more than fifty times"). The first two runs compared the by-store cell with the
-  count cell alone (115x to 136x): unfair, because only one side included its read.
-- Totals by store: AQE off, 200 shuffle tasks and 200 files; AQE on, AQEShuffleRead merges the 200 into 1 (173.3 KiB in
-  all; AQE aims at the bytes divided by the cores, never below 1 MiB: CoalesceShufflePartitions and ShufflePartitionsUtil
-  in Spark 4.3), 1 task, 1 file; 11.4x to 18x faster drawn, 11.8x to 15x in medians, across five runs.
+  files; the scan's "number of partitions read" is 2,000, the folders. Read and count, against the 2025 cells' read,
+  filter, withColumn and count: 60x to 67x in the drawn runs, 59x to 81x in medians, 54x to 89x round by round ("more than
+  fifty times"). The first two runs compared the by-store cell with the count cell alone (115x to 136x): unfair, because
+  only one side included its read.
+- Totals by store: AQE off, 200 shuffle tasks and 200 files; AQE on, AQEShuffleRead merges the 200 into 1, 1 task, 1 file;
+  11.4x to 18x faster drawn, 11.8x to 15x in medians, across six runs. AQE aims at the bytes divided by the cores, never
+  below 1 MiB (CoalesceShufflePartitions, ShufflePartitionsUtil in Spark 4.3). It reads the map tasks' reported sizes, each
+  rounded up to a power of 1.1 (MapStatus): 173.3 KiB, where 169,668 bytes were written.
 - The scan's "number of partitions read" counts folders (1 for 2025, 2,000 for the by-store copy), not pieces.
 Rerun after any change here, and take every number in the script from what it prints."""
 import glob, json, os, re, shutil, statistics, subprocess, sys, time
@@ -451,7 +457,7 @@ print(f'   by store: {fig["byStoreFiles"]["files"]:,} files, {fig["byStoreCount"
 print(f'   totals: AQE off {stage_tasks(fig["totalsAqeOff"])} tasks, {fig["totalsAqeOff"]["cells"][-1].get("files")} files, {M["totalsOff"]:.2f} s;'
       f' AQE on {stage_tasks(fig["totalsAqeOn"])} tasks, {fig["totalsAqeOn"]["cells"][-1].get("files")} files, {M["totalsOn"]:.2f} s ({M["totalsOff"] / M["totalsOn"]:.1f}x)')
 
-# ---- Does the run say what the script says? One check for every figure the narration states (script draft 1, 17 December
+# ---- Does the run say what the script says? One check for every figure the narration states (script draft 2, 17 December
 # 2026; the scene each claim belongs to is in brackets). The cores and ceiling claims come from section 1's local sessions.
 from datetime import datetime as _dt
 def _t(x): return _dt.strptime(x.replace('GMT', '+0000'), '%Y-%m-%dT%H:%M:%S.%f%z').timestamp()
@@ -484,13 +490,19 @@ checks = [
      f'each file counts as about eight megabytes, the year as about sixty ({R4["totalWithOpenCost"] / MB:.1f} MiB) [Pieces]'),
     (15 * MB <= R4['split'] <= 17 * MB, f'four cores: about sixteen megabytes a piece ({R4["split"] / MB:.1f} MiB) [Pieces]'),
     (filesPerPiece == [2, 2, 2, 2], 'two files fill a piece: four pieces [Pieces]'),
+    (fig['ruleMatches'], 'the packing as said (a file goes in if its own bytes still fit, and only then do its four megabytes count) '
+                         'gives the pieces Spark made in all 22 comparisons [Pieces]'),
     (cores[8]['pieces2025'] == 8 and rule(y25, 8)['piecesFiles'] == [1] * 8, 'eight cores: eight pieces, one file each [Pieces]'),
     (cores[16]['pieces2025'] == 8 and cores[16]['split2025'] == 4 * MB and max(y25) < 4 * MB,
      'sixteen cores: still eight; Spark aims at four megabytes, no file is bigger, none is cut [Pieces]'),
     (R4['perCore'] < 128 * MB < ten['perCore'] and ten['split'] == 128 * MB, 'the 128 MB ceiling decides only when there is more than that for each core [Pieces]'),
     (len(every) == 80 and A['numPartitions'] == 5 and ten['piecesFiles'] == [16] * 5 and A.get('filesPerPiece') == [16] * 5,
      'all ten years, eighty files: five pieces of sixteen files each [Pieces]'),
-    (len(at) == 5 and _t(at[4]['launch']) >= min(ends[:4]) - 0.01 and ends[4] > max(ends[:4]),
+    # The fifth starts only when a core frees: at least one executor run time after the first four started. (A task's UI
+    # duration also holds the driver's bookkeeping after the core is free, so the fifth can start a few ms before the
+    # first four's UI ends: in the drawn run 0.293 s against 0.302 s. This form had 38 to 56 ms to spare in every run.)
+    (len(at) == 5 and _t(at[4]['launch']) - max(_t(t['launch']) for t in at[:4]) >= min(t['runMs'] for t in at[:4]) / 1000
+     and ends[4] > max(ends[:4]),
      'four cores take a piece, then one takes a second turn while three wait [Pieces]'),
     (stage_tasks(WP) == [4] and wfiles(WP) == '4', 'the plain write: four tasks, four files [Few]'),
     (stage_tasks(W1) == [1] and run4(W1)[0]['inputRecords'] == 400_000 and run4(W1)[0]['outputRecords'] == 400_000
@@ -508,6 +520,8 @@ checks = [
     (tiny['piecesFiles'] == [32] * 250 and BC['numPartitions'] == 250 and 250 in stage_tasks(BC), 'thirty-two files a piece: 250 pieces, 250 tasks [Files, Proof]'),
     (max(tiny['piecesBytes']) < MB / 4, f'each piece holds less than a quarter of a megabyte of receipts (at most {max(tiny["piecesBytes"]):,} B) [Files]'),
     (scan is not None and scan['metrics'].get('number of files read') == '8,000', 'the count\'s scan: number of files read 8,000 [Proof]'),
+    (scan is not None and scan['metrics'].get('number of partitions read') == '2,000' and fig['byStoreFiles']['folders'] == 2000,
+     'the same step: number of partitions read 2,000, the store folders [Proof]'),
     (run4(OFF)[0]['shuffleWriteRecords'] == 8000 and run4(ON)[0]['shuffleWriteRecords'] == 8000,
      'each store\'s partial totals cross the exchange: 4 tasks x 2,000 stores = 8,000 records [Merge]'),
     (stage_tasks(OFF) == [4, 200] and wfiles(OFF) == '200' and run4(OFF)[1]['outputRecords'] == 2000 and offx['metrics'].get('number of partitions') == '200',
