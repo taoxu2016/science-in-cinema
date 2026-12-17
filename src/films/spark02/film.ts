@@ -9,6 +9,7 @@ import {stagesCamera, stagesState} from './stages';
 import {twiceCamera, twiceState} from './twice';
 import {twoCamera, twoState} from './two';
 import {spark02Times, type Spark02Times} from './times';
+import {HEADS, thumbAt} from './thumbs';
 
 // Spark series, Episode 2: "What actually happens when Spark executes your code?" (driver, executors, jobs, stages,
 // tasks). Built with the Spark kit (src/story/spark) in Episode 1's look: the notebook pinned to the left, the model on
@@ -20,7 +21,7 @@ import {spark02Times, type Spark02Times} from './times';
 // first and starts on Driver's last picture, written into stage.ts as a contract; Driver arrives at it exactly. Two starts
 // on Episode 1's last picture (EP1_END). Proof's pages show only what the saved run's UI shows (ui.json, its job 26 DAG
 // from the event log by demos/spark/ep02_dag.py). Each scene's file has its cues, a camera and a state function;
-// bench/meet.mjs spark02 checks every join.
+// bench/meet.mjs spark02 checks every join. Thumbnails: thumbs.ts (node bench/thumbs.mjs spark02).
 export type {Spark02Times};
 
 export const SCENES: Scene<Spark02Times>[] = [
@@ -42,4 +43,5 @@ export const SPARK02: Film<Spark02Times> = {
   script: 'episodes/spark02/script.txt',
   times: spark02Times,
   scenes: SCENES,
+  thumbs: {at: thumbAt, heads: HEADS},
 };
