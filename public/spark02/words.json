@@ -1,0 +1,5198 @@
+{
+ "mode": "recording",
+ "duration": 382.461,
+ "paragraphs": [
+  {
+   "text": "Episode 1 ended here, on the Jobs tab of the Spark UI, with a puzzle. Our notebook ran one count, and it shows up as two jobs.",
+   "start": 0.35,
+   "end": 9.31
+  },
+  {
+   "text": "The first job ran four tasks. The second ran one task, and lists four more as skipped.",
+   "start": 10.51,
+   "end": 16.39
+  },
+  {
+   "text": "One action, two jobs. Did Spark count twice?",
+   "start": 17.59,
+   "end": 21.24
+  },
+  {
+   "text": "To answer that, we need five words the Spark UI is written in: driver, executor, job, stage and task. And we will see what changes when your own Python joins in.",
+   "start": 22.24,
+   "end": 33.66
+  },
+  {
+   "text": "It is natural to read each job as one run. You asked for a count, Spark ran it, and that is a job. Two jobs, two runs.",
+   "start": 35.26,
+   "end": 43.84
+  },
+  {
+   "text": "If that were true, the count would have gone back to the files twice. Watch it again.",
+   "start": 44.64,
+   "end": 49.275
+  },
+  {
+   "text": "It opens 2025's drawer, once. Four cores each count the rows in one piece, and each piece leaves one small number.",
+   "start": 50.075,
+   "end": 58.56
+  },
+  {
+   "text": "That is the first job.",
+   "start": 59.16,
+   "end": 60.675
+  },
+  {
+   "text": "The second never touches the files. It brings the four numbers together, and adds them: four hundred thousand.",
+   "start": 61.275,
+   "end": 67.515
+  },
+  {
+   "text": "So Spark did not count twice. It counted once, in two parts. Who split it in two, and why?",
+   "start": 68.515,
+   "end": 75.175
+  },
+  {
+   "text": "Start with who. When you run a cell, your code goes to one program: the driver.",
+   "start": 76.775,
+   "end": 81.905
+  },
+  {
+   "text": "The driver holds the plan. Every plan you saw in Episode 1 lived in the driver.",
+   "start": 82.505,
+   "end": 87.81
+  },
+  {
+   "text": "But the driver does not read receipts. It hands out the work.",
+   "start": 88.41,
+   "end": 91.905
+  },
+  {
+   "text": "The work is done by executors: programs with cores, which read, count and write.",
+   "start": 92.505,
+   "end": 98.0
+  },
+  {
+   "text": "In Episode 1, Spark ran in local mode, where the driver and its executor live in one program, on one machine.",
+   "start": 98.8,
+   "end": 105.74
+  },
+  {
+   "text": "On a real cluster, the executors run on other machines, started by a cluster manager: Spark's own, YARN, Kubernetes, or, on Databricks, the platform itself.",
+   "start": 106.54,
+   "end": 116.74
+  },
+  {
+   "text": "For this episode, we ran the same notebook with Spark's own manager, on our one machine: two executors, with two cores each. The driver runs no tasks itself.",
+   "start": 117.54,
+   "end": 128.075
+  },
+  {
+   "text": "Same notebook, same answers. And the count is still two jobs.",
+   "start": 129.075,
+   "end": 133.4
+  },
+  {
+   "text": "Now, what the driver hands out. Take the count's plan: count the rows in each piece, then add the counts together.",
+   "start": 135.0,
+   "end": 141.765
+  },
+  {
+   "text": "Each piece is a partition, as in Episode 1. The work for one partition is a task.",
+   "start": 142.765,
+   "end": 148.16
+  },
+  {
+   "text": "The driver sends the four tasks to the executors, two to each.",
+   "start": 148.76,
+   "end": 152.53
+  },
+  {
+   "text": "Each task counts the rows in its piece: one small number each.",
+   "start": 153.13,
+   "end": 157.11
+  },
+  {
+   "text": "Now the four numbers have to meet. Each task writes its number down, and one more task fetches all four, and adds them.",
+   "start": 157.71,
+   "end": 164.85
+  },
+  {
+   "text": "That move, from the tasks that made the data to the task that needs it, is a shuffle, as in Episode 0. In Spark's plans, a shuffle is called an exchange.",
+   "start": 165.65,
+   "end": 175.48
+  },
+  {
+   "text": "Spark cuts the plan at every shuffle, and each part is a stage. Here, a stage of four tasks, then a stage of one.",
+   "start": 176.48,
+   "end": 184.165
+  },
+  {
+   "text": "The tasks in a stage run side by side, and the next stage waits for all of them.",
+   "start": 184.765,
+   "end": 189.395
+  },
+  {
+   "text": "That is why the count has two parts.",
+   "start": 190.395,
+   "end": 192.395
+  },
+  {
+   "text": "Now, why two jobs?",
+   "start": 193.995,
+   "end": 195.685
+  },
+  {
+   "text": "By default, Spark uses adaptive query execution. It runs a plan up to each shuffle, checks what came out, and only then plans the rest, with real sizes instead of guesses.",
+   "start": 196.485,
+   "end": 208.095
+  },
+  {
+   "text": "So the count's first stage ran as a job of its own.",
+   "start": 208.895,
+   "end": 211.785
+  },
+  {
+   "text": "The driver checked what that stage had written, planned the second stage, and ran it as the second job.",
+   "start": 212.385,
+   "end": 217.955
+  },
+  {
+   "text": "That job lists the first stage too, because it needs that stage's numbers. They were already written, so the stage is skipped.",
+   "start": 218.555,
+   "end": 225.375
+  },
+  {
+   "text": "Two jobs, one trip to the files.",
+   "start": 226.375,
+   "end": 228.545
+  },
+  {
+   "text": "Turn adaptive query execution off, and the same count is one job, with the same two stages.",
+   "start": 229.745,
+   "end": 235.595
+  },
+  {
+   "text": "And the write needs no shuffle at all: one job, one stage, four tasks, and four new files.",
+   "start": 236.395,
+   "end": 242.925
+  },
+  {
+   "text": "Your cells are Python. Spark's engine is not: the driver and the executors run on the Java virtual machine.",
+   "start": 244.525,
+   "end": 251.66
+  },
+  {
+   "text": "So your Python only describes the plan, and every step in it runs in Java, even the regular expression in cell three.",
+   "start": 252.26,
+   "end": 259.3
+  },
+  {
+   "text": "Now write that step as your own Python function: a user-defined function, or UDF.",
+   "start": 260.3,
+   "end": 265.4
+  },
+  {
+   "text": "Java cannot run it. So each executor starts Python workers beside it.",
+   "start": 266.8,
+   "end": 271.47
+  },
+  {
+   "text": "Every note goes out to them, in batches, and every reference comes back.",
+   "start": 272.07,
+   "end": 276.26
+  },
+  {
+   "text": "The answers are the same, for every receipt. But the write took about two-thirds longer.",
+   "start": 277.06,
+   "end": 282.12
+  },
+  {
+   "text": "That is the price of leaving Java: every note crosses to Python, goes through your function, and its reference crosses back.",
+   "start": 282.92,
+   "end": 289.795
+  },
+  {
+   "text": "When one of Spark's built-in functions can do the job, use it.",
+   "start": 290.395,
+   "end": 293.8
+  },
+  {
+   "text": "You can check all of this in the Spark UI.",
+   "start": 295.4,
+   "end": 297.6
+  },
+  {
+   "text": "Its Executors tab lists the driver, with no cores, and two executors, with two cores each.",
+   "start": 298.4,
+   "end": 304.4
+  },
+  {
+   "text": "In the Jobs tab, open the count's second job. Its picture shows two stages, joined at the exchange, and the first is marked skipped.",
+   "start": 305.6,
+   "end": 313.91
+  },
+  {
+   "text": "Skipped is good news. It is work that was already done.",
+   "start": 315.31,
+   "end": 318.73
+  },
+  {
+   "text": "So when one action shows up as two jobs, do not read it as two runs. Look for the exchange between the stages.",
+   "start": 319.53,
+   "end": 326.73
+  },
+  {
+   "text": "Open the first job's stage, and it lists each executor's share: two tasks each, and four records written between them.",
+   "start": 327.73,
+   "end": 334.68
+  },
+  {
+   "text": "And the UDF's entry, in the SQL tab, shows its extra step, with how much went out to Python, and how much came back.",
+   "start": 335.88,
+   "end": 342.82
+  },
+  {
+   "text": "So what actually happens when Spark executes your code?",
+   "start": 344.42,
+   "end": 347.565
+  },
+  {
+   "text": "The driver plans, and cuts the plan into stages at every shuffle.",
+   "start": 348.565,
+   "end": 352.56
+  },
+  {
+   "text": "Each stage is a set of tasks, one for each partition, and the executors run them, one at a time on each core.",
+   "start": 353.16,
+   "end": 360.135
+  },
+  {
+   "text": "And jobs are how the driver sends the stages out, so one action can be more than one job.",
+   "start": 360.735,
+   "end": 366.405
+  },
+  {
+   "text": "The count's first stage ran four tasks, because the year was read in four pieces.",
+   "start": 368.005,
+   "end": 372.775
+  },
+  {
+   "text": "Who chose four? And what happens with too few pieces, or far too many? That is the next episode.",
+   "start": 373.575,
+   "end": 380.64
+  }
+ ],
+ "words": [
+  {
+   "word": "Episode",
+   "start": 0.35,
+   "end": 0.99
+  },
+  {
+   "word": "1",
+   "start": 0.99,
+   "end": 1.31
+  },
+  {
+   "word": "ended",
+   "start": 1.31,
+   "end": 1.79
+  },
+  {
+   "word": "here",
+   "start": 1.79,
+   "end": 2.01
+  },
+  {
+   "word": "on",
+   "start": 2.35,
+   "end": 2.43
+  },
+  {
+   "word": "the",
+   "start": 2.43,
+   "end": 2.59
+  },
+  {
+   "word": "Jobs",
+   "start": 2.59,
+   "end": 3.07
+  },
+  {
+   "word": "tab",
+   "start": 3.07,
+   "end": 3.31
+  },
+  {
+   "word": "of",
+   "start": 3.31,
+   "end": 3.39
+  },
+  {
+   "word": "the",
+   "start": 3.39,
+   "end": 3.47
+  },
+  {
+   "word": "Spark",
+   "start": 3.47,
+   "end": 3.95
+  },
+  {
+   "word": "UI",
+   "start": 3.95,
+   "end": 4.24
+  },
+  {
+   "word": "with",
+   "start": 4.43,
+   "end": 4.59
+  },
+  {
+   "word": "a",
+   "start": 4.59,
+   "end": 4.75
+  },
+  {
+   "word": "puzzle",
+   "start": 4.75,
+   "end": 5.08
+  },
+  {
+   "word": "Our",
+   "start": 5.47,
+   "end": 5.71
+  },
+  {
+   "word": "notebook",
+   "start": 5.71,
+   "end": 6.27
+  },
+  {
+   "word": "ran",
+   "start": 6.27,
+   "end": 6.59
+  },
+  {
+   "word": "one",
+   "start": 6.59,
+   "end": 6.91
+  },
+  {
+   "word": "count",
+   "start": 6.91,
+   "end": 7.25
+  },
+  {
+   "word": "and",
+   "start": 7.46,
+   "end": 7.55
+  },
+  {
+   "word": "it",
+   "start": 7.55,
+   "end": 7.71
+  },
+  {
+   "word": "shows",
+   "start": 7.71,
+   "end": 8.03
+  },
+  {
+   "word": "up",
+   "start": 8.03,
+   "end": 8.19
+  },
+  {
+   "word": "as",
+   "start": 8.19,
+   "end": 8.43
+  },
+  {
+   "word": "two",
+   "start": 8.43,
+   "end": 8.83
+  },
+  {
+   "word": "jobs",
+   "start": 8.83,
+   "end": 9.31
+  },
+  {
+   "word": "The",
+   "start": 10.51,
+   "end": 10.67
+  },
+  {
+   "word": "first",
+   "start": 10.67,
+   "end": 10.91
+  },
+  {
+   "word": "job",
+   "start": 10.91,
+   "end": 11.31
+  },
+  {
+   "word": "ran",
+   "start": 11.31,
+   "end": 11.63
+  },
+  {
+   "word": "four",
+   "start": 11.63,
+   "end": 11.95
+  },
+  {
+   "word": "tasks",
+   "start": 11.95,
+   "end": 12.45
+  },
+  {
+   "word": "The",
+   "start": 12.83,
+   "end": 12.91
+  },
+  {
+   "word": "second",
+   "start": 12.91,
+   "end": 13.39
+  },
+  {
+   "word": "ran",
+   "start": 13.39,
+   "end": 13.71
+  },
+  {
+   "word": "one",
+   "start": 13.71,
+   "end": 14.03
+  },
+  {
+   "word": "task",
+   "start": 14.03,
+   "end": 14.39
+  },
+  {
+   "word": "and",
+   "start": 14.64,
+   "end": 14.75
+  },
+  {
+   "word": "lists",
+   "start": 14.75,
+   "end": 15.15
+  },
+  {
+   "word": "four",
+   "start": 15.15,
+   "end": 15.47
+  },
+  {
+   "word": "more",
+   "start": 15.47,
+   "end": 15.71
+  },
+  {
+   "word": "as",
+   "start": 15.71,
+   "end": 15.95
+  },
+  {
+   "word": "skipped",
+   "start": 15.95,
+   "end": 16.39
+  },
+  {
+   "word": "One",
+   "start": 17.59,
+   "end": 17.91
+  },
+  {
+   "word": "action",
+   "start": 17.91,
+   "end": 18.4
+  },
+  {
+   "word": "two",
+   "start": 18.68,
+   "end": 18.95
+  },
+  {
+   "word": "jobs",
+   "start": 18.95,
+   "end": 19.41
+  },
+  {
+   "word": "Did",
+   "start": 19.92,
+   "end": 19.99
+  },
+  {
+   "word": "Spark",
+   "start": 19.99,
+   "end": 20.55
+  },
+  {
+   "word": "count",
+   "start": 20.55,
+   "end": 20.79
+  },
+  {
+   "word": "twice",
+   "start": 20.79,
+   "end": 21.24
+  },
+  {
+   "word": "To",
+   "start": 22.24,
+   "end": 22.37
+  },
+  {
+   "word": "answer",
+   "start": 22.37,
+   "end": 22.69
+  },
+  {
+   "word": "that",
+   "start": 22.69,
+   "end": 23.09
+  },
+  {
+   "word": "we",
+   "start": 23.09,
+   "end": 23.25
+  },
+  {
+   "word": "need",
+   "start": 23.25,
+   "end": 23.49
+  },
+  {
+   "word": "five",
+   "start": 23.49,
+   "end": 23.81
+  },
+  {
+   "word": "words",
+   "start": 23.81,
+   "end": 24.21
+  },
+  {
+   "word": "the",
+   "start": 24.21,
+   "end": 24.37
+  },
+  {
+   "word": "Spark",
+   "start": 24.37,
+   "end": 24.77
+  },
+  {
+   "word": "UI",
+   "start": 24.77,
+   "end": 25.09
+  },
+  {
+   "word": "is",
+   "start": 25.09,
+   "end": 25.25
+  },
+  {
+   "word": "written",
+   "start": 25.25,
+   "end": 25.57
+  },
+  {
+   "word": "in",
+   "start": 25.57,
+   "end": 25.65
+  },
+  {
+   "word": "driver",
+   "start": 26.13,
+   "end": 26.69
+  },
+  {
+   "word": "executor",
+   "start": 26.99,
+   "end": 27.65
+  },
+  {
+   "word": "job",
+   "start": 27.97,
+   "end": 28.48
+  },
+  {
+   "word": "stage",
+   "start": 28.74,
+   "end": 29.32
+  },
+  {
+   "word": "and",
+   "start": 29.58,
+   "end": 29.81
+  },
+  {
+   "word": "task",
+   "start": 29.81,
+   "end": 30.18
+  },
+  {
+   "word": "And",
+   "start": 30.67,
+   "end": 30.77
+  },
+  {
+   "word": "we",
+   "start": 30.77,
+   "end": 30.93
+  },
+  {
+   "word": "will",
+   "start": 30.93,
+   "end": 31.09
+  },
+  {
+   "word": "see",
+   "start": 31.09,
+   "end": 31.25
+  },
+  {
+   "word": "what",
+   "start": 31.25,
+   "end": 31.49
+  },
+  {
+   "word": "changes",
+   "start": 31.49,
+   "end": 31.97
+  },
+  {
+   "word": "when",
+   "start": 31.97,
+   "end": 32.13
+  },
+  {
+   "word": "your",
+   "start": 32.13,
+   "end": 32.37
+  },
+  {
+   "word": "own",
+   "start": 32.37,
+   "end": 32.53
+  },
+  {
+   "word": "Python",
+   "start": 32.53,
+   "end": 33.09
+  },
+  {
+   "word": "joins",
+   "start": 33.09,
+   "end": 33.49
+  },
+  {
+   "word": "in",
+   "start": 33.49,
+   "end": 33.66
+  },
+  {
+   "word": "It",
+   "start": 35.26,
+   "end": 35.42
+  },
+  {
+   "word": "is",
+   "start": 35.42,
+   "end": 35.58
+  },
+  {
+   "word": "natural",
+   "start": 35.58,
+   "end": 35.98
+  },
+  {
+   "word": "to",
+   "start": 35.98,
+   "end": 36.22
+  },
+  {
+   "word": "read",
+   "start": 36.22,
+   "end": 36.46
+  },
+  {
+   "word": "each",
+   "start": 36.46,
+   "end": 36.78
+  },
+  {
+   "word": "job",
+   "start": 36.78,
+   "end": 37.18
+  },
+  {
+   "word": "as",
+   "start": 37.18,
+   "end": 37.58
+  },
+  {
+   "word": "one",
+   "start": 37.58,
+   "end": 37.82
+  },
+  {
+   "word": "run",
+   "start": 37.82,
+   "end": 38.19
+  },
+  {
+   "word": "You",
+   "start": 38.6,
+   "end": 38.7
+  },
+  {
+   "word": "asked",
+   "start": 38.7,
+   "end": 38.94
+  },
+  {
+   "word": "for",
+   "start": 38.94,
+   "end": 39.18
+  },
+  {
+   "word": "a",
+   "start": 39.18,
+   "end": 39.26
+  },
+  {
+   "word": "count",
+   "start": 39.26,
+   "end": 39.56
+  },
+  {
+   "word": "Spark",
+   "start": 39.84,
+   "end": 40.3
+  },
+  {
+   "word": "ran",
+   "start": 40.3,
+   "end": 40.54
+  },
+  {
+   "word": "it",
+   "start": 40.54,
+   "end": 40.78
+  },
+  {
+   "word": "and",
+   "start": 40.78,
+   "end": 40.94
+  },
+  {
+   "word": "that",
+   "start": 40.94,
+   "end": 41.1
+  },
+  {
+   "word": "is",
+   "start": 41.1,
+   "end": 41.26
+  },
+  {
+   "word": "a",
+   "start": 41.26,
+   "end": 41.34
+  },
+  {
+   "word": "job",
+   "start": 41.34,
+   "end": 41.63
+  },
+  {
+   "word": "Two",
+   "start": 42.18,
+   "end": 42.465
+  },
+  {
+   "word": "jobs",
+   "start": 42.465,
+   "end": 42.82
+  },
+  {
+   "word": "two",
+   "start": 43.13,
+   "end": 43.425
+  },
+  {
+   "word": "runs",
+   "start": 43.425,
+   "end": 43.84
+  },
+  {
+   "word": "If",
+   "start": 44.64,
+   "end": 44.8
+  },
+  {
+   "word": "that",
+   "start": 44.8,
+   "end": 44.96
+  },
+  {
+   "word": "were",
+   "start": 44.96,
+   "end": 45.2
+  },
+  {
+   "word": "true",
+   "start": 45.2,
+   "end": 45.68
+  },
+  {
+   "word": "the",
+   "start": 45.68,
+   "end": 45.84
+  },
+  {
+   "word": "count",
+   "start": 45.84,
+   "end": 46.16
+  },
+  {
+   "word": "would",
+   "start": 46.16,
+   "end": 46.32
+  },
+  {
+   "word": "have",
+   "start": 46.32,
+   "end": 46.48
+  },
+  {
+   "word": "gone",
+   "start": 46.48,
+   "end": 46.72
+  },
+  {
+   "word": "back",
+   "start": 46.72,
+   "end": 46.88
+  },
+  {
+   "word": "to",
+   "start": 46.88,
+   "end": 47.04
+  },
+  {
+   "word": "the",
+   "start": 47.04,
+   "end": 47.2
+  },
+  {
+   "word": "files",
+   "start": 47.2,
+   "end": 47.68
+  },
+  {
+   "word": "twice",
+   "start": 47.68,
+   "end": 48.115
+  },
+  {
+   "word": "Watch",
+   "start": 48.615,
+   "end": 48.8
+  },
+  {
+   "word": "it",
+   "start": 48.8,
+   "end": 49.04
+  },
+  {
+   "word": "again",
+   "start": 49.04,
+   "end": 49.275
+  },
+  {
+   "word": "It",
+   "start": 50.075,
+   "end": 50.235
+  },
+  {
+   "word": "opens",
+   "start": 50.235,
+   "end": 50.635
+  },
+  {
+   "word": "2025's",
+   "start": 50.635,
+   "end": 51.755
+  },
+  {
+   "word": "drawer",
+   "start": 51.755,
+   "end": 52.0
+  },
+  {
+   "word": "once",
+   "start": 52.37,
+   "end": 52.89
+  },
+  {
+   "word": "Four",
+   "start": 53.39,
+   "end": 53.675
+  },
+  {
+   "word": "cores",
+   "start": 53.675,
+   "end": 54.235
+  },
+  {
+   "word": "each",
+   "start": 54.235,
+   "end": 54.475
+  },
+  {
+   "word": "count",
+   "start": 54.475,
+   "end": 54.715
+  },
+  {
+   "word": "the",
+   "start": 54.715,
+   "end": 54.875
+  },
+  {
+   "word": "rows",
+   "start": 54.875,
+   "end": 55.275
+  },
+  {
+   "word": "in",
+   "start": 55.275,
+   "end": 55.435
+  },
+  {
+   "word": "one",
+   "start": 55.435,
+   "end": 55.675
+  },
+  {
+   "word": "piece",
+   "start": 55.675,
+   "end": 56.09
+  },
+  {
+   "word": "and",
+   "start": 56.39,
+   "end": 56.555
+  },
+  {
+   "word": "each",
+   "start": 56.555,
+   "end": 56.795
+  },
+  {
+   "word": "piece",
+   "start": 56.795,
+   "end": 57.195
+  },
+  {
+   "word": "leaves",
+   "start": 57.195,
+   "end": 57.595
+  },
+  {
+   "word": "one",
+   "start": 57.595,
+   "end": 57.915
+  },
+  {
+   "word": "small",
+   "start": 57.915,
+   "end": 58.315
+  },
+  {
+   "word": "number",
+   "start": 58.315,
+   "end": 58.56
+  },
+  {
+   "word": "That",
+   "start": 59.16,
+   "end": 59.48
+  },
+  {
+   "word": "is",
+   "start": 59.48,
+   "end": 59.72
+  },
+  {
+   "word": "the",
+   "start": 59.72,
+   "end": 59.96
+  },
+  {
+   "word": "first",
+   "start": 59.96,
+   "end": 60.28
+  },
+  {
+   "word": "job",
+   "start": 60.28,
+   "end": 60.675
+  },
+  {
+   "word": "The",
+   "start": 61.275,
+   "end": 61.455
+  },
+  {
+   "word": "second",
+   "start": 61.455,
+   "end": 62.015
+  },
+  {
+   "word": "never",
+   "start": 62.015,
+   "end": 62.255
+  },
+  {
+   "word": "touches",
+   "start": 62.255,
+   "end": 62.735
+  },
+  {
+   "word": "the",
+   "start": 62.735,
+   "end": 62.895
+  },
+  {
+   "word": "files",
+   "start": 62.895,
+   "end": 63.305
+  },
+  {
+   "word": "It",
+   "start": 63.655,
+   "end": 63.775
+  },
+  {
+   "word": "brings",
+   "start": 63.775,
+   "end": 64.095
+  },
+  {
+   "word": "the",
+   "start": 64.095,
+   "end": 64.255
+  },
+  {
+   "word": "four",
+   "start": 64.255,
+   "end": 64.495
+  },
+  {
+   "word": "numbers",
+   "start": 64.495,
+   "end": 64.895
+  },
+  {
+   "word": "together",
+   "start": 64.895,
+   "end": 65.295
+  },
+  {
+   "word": "and",
+   "start": 65.295,
+   "end": 65.535
+  },
+  {
+   "word": "adds",
+   "start": 65.535,
+   "end": 65.855
+  },
+  {
+   "word": "them",
+   "start": 65.855,
+   "end": 66.035
+  },
+  {
+   "word": "four",
+   "start": 66.555,
+   "end": 66.735
+  },
+  {
+   "word": "hundred",
+   "start": 66.735,
+   "end": 67.135
+  },
+  {
+   "word": "thousand",
+   "start": 67.135,
+   "end": 67.515
+  },
+  {
+   "word": "So",
+   "start": 68.515,
+   "end": 68.675
+  },
+  {
+   "word": "Spark",
+   "start": 68.675,
+   "end": 69.235
+  },
+  {
+   "word": "did",
+   "start": 69.235,
+   "end": 69.475
+  },
+  {
+   "word": "not",
+   "start": 69.475,
+   "end": 69.635
+  },
+  {
+   "word": "count",
+   "start": 69.635,
+   "end": 70.035
+  },
+  {
+   "word": "twice",
+   "start": 70.035,
+   "end": 70.435
+  },
+  {
+   "word": "It",
+   "start": 70.755,
+   "end": 70.835
+  },
+  {
+   "word": "counted",
+   "start": 70.835,
+   "end": 71.235
+  },
+  {
+   "word": "once",
+   "start": 71.235,
+   "end": 71.795
+  },
+  {
+   "word": "in",
+   "start": 71.795,
+   "end": 72.035
+  },
+  {
+   "word": "two",
+   "start": 72.035,
+   "end": 72.355
+  },
+  {
+   "word": "parts",
+   "start": 72.355,
+   "end": 72.785
+  },
+  {
+   "word": "Who",
+   "start": 73.315,
+   "end": 73.475
+  },
+  {
+   "word": "split",
+   "start": 73.475,
+   "end": 73.795
+  },
+  {
+   "word": "it",
+   "start": 73.795,
+   "end": 73.955
+  },
+  {
+   "word": "in",
+   "start": 73.955,
+   "end": 74.115
+  },
+  {
+   "word": "two",
+   "start": 74.115,
+   "end": 74.345
+  },
+  {
+   "word": "and",
+   "start": 74.665,
+   "end": 74.835
+  },
+  {
+   "word": "why",
+   "start": 74.835,
+   "end": 75.175
+  },
+  {
+   "word": "Start",
+   "start": 76.775,
+   "end": 77.095
+  },
+  {
+   "word": "with",
+   "start": 77.095,
+   "end": 77.335
+  },
+  {
+   "word": "who",
+   "start": 77.335,
+   "end": 77.645
+  },
+  {
+   "word": "When",
+   "start": 77.975,
+   "end": 78.215
+  },
+  {
+   "word": "you",
+   "start": 78.215,
+   "end": 78.375
+  },
+  {
+   "word": "run",
+   "start": 78.375,
+   "end": 78.535
+  },
+  {
+   "word": "a",
+   "start": 78.535,
+   "end": 78.695
+  },
+  {
+   "word": "cell",
+   "start": 78.695,
+   "end": 79.175
+  },
+  {
+   "word": "your",
+   "start": 79.175,
+   "end": 79.415
+  },
+  {
+   "word": "code",
+   "start": 79.415,
+   "end": 79.735
+  },
+  {
+   "word": "goes",
+   "start": 79.735,
+   "end": 79.975
+  },
+  {
+   "word": "to",
+   "start": 79.975,
+   "end": 80.135
+  },
+  {
+   "word": "one",
+   "start": 80.135,
+   "end": 80.455
+  },
+  {
+   "word": "program",
+   "start": 80.455,
+   "end": 81.005
+  },
+  {
+   "word": "the",
+   "start": 81.295,
+   "end": 81.55
+  },
+  {
+   "word": "driver",
+   "start": 81.55,
+   "end": 81.905
+  },
+  {
+   "word": "The",
+   "start": 82.505,
+   "end": 82.665
+  },
+  {
+   "word": "driver",
+   "start": 82.665,
+   "end": 83.225
+  },
+  {
+   "word": "holds",
+   "start": 83.225,
+   "end": 83.625
+  },
+  {
+   "word": "the",
+   "start": 83.625,
+   "end": 83.785
+  },
+  {
+   "word": "plan",
+   "start": 83.785,
+   "end": 84.15
+  },
+  {
+   "word": "Every",
+   "start": 84.585,
+   "end": 84.905
+  },
+  {
+   "word": "plan",
+   "start": 84.905,
+   "end": 85.385
+  },
+  {
+   "word": "you",
+   "start": 85.385,
+   "end": 85.545
+  },
+  {
+   "word": "saw",
+   "start": 85.545,
+   "end": 85.705
+  },
+  {
+   "word": "in",
+   "start": 85.705,
+   "end": 85.865
+  },
+  {
+   "word": "Episode",
+   "start": 85.865,
+   "end": 86.425
+  },
+  {
+   "word": "1",
+   "start": 86.425,
+   "end": 86.745
+  },
+  {
+   "word": "lived",
+   "start": 86.745,
+   "end": 87.145
+  },
+  {
+   "word": "in",
+   "start": 87.145,
+   "end": 87.305
+  },
+  {
+   "word": "the",
+   "start": 87.305,
+   "end": 87.385
+  },
+  {
+   "word": "driver",
+   "start": 87.385,
+   "end": 87.81
+  },
+  {
+   "word": "But",
+   "start": 88.41,
+   "end": 88.57
+  },
+  {
+   "word": "the",
+   "start": 88.57,
+   "end": 88.73
+  },
+  {
+   "word": "driver",
+   "start": 88.73,
+   "end": 89.21
+  },
+  {
+   "word": "does",
+   "start": 89.21,
+   "end": 89.45
+  },
+  {
+   "word": "not",
+   "start": 89.45,
+   "end": 89.61
+  },
+  {
+   "word": "read",
+   "start": 89.61,
+   "end": 89.85
+  },
+  {
+   "word": "receipts",
+   "start": 89.85,
+   "end": 90.485
+  },
+  {
+   "word": "It",
+   "start": 90.745,
+   "end": 90.89
+  },
+  {
+   "word": "hands",
+   "start": 90.89,
+   "end": 91.29
+  },
+  {
+   "word": "out",
+   "start": 91.29,
+   "end": 91.53
+  },
+  {
+   "word": "the",
+   "start": 91.53,
+   "end": 91.77
+  },
+  {
+   "word": "work",
+   "start": 91.77,
+   "end": 91.905
+  },
+  {
+   "word": "The",
+   "start": 92.505,
+   "end": 92.745
+  },
+  {
+   "word": "work",
+   "start": 92.745,
+   "end": 93.065
+  },
+  {
+   "word": "is",
+   "start": 93.065,
+   "end": 93.305
+  },
+  {
+   "word": "done",
+   "start": 93.305,
+   "end": 93.545
+  },
+  {
+   "word": "by",
+   "start": 93.545,
+   "end": 93.785
+  },
+  {
+   "word": "executors",
+   "start": 93.785,
+   "end": 94.51
+  },
+  {
+   "word": "programs",
+   "start": 94.86,
+   "end": 95.385
+  },
+  {
+   "word": "with",
+   "start": 95.385,
+   "end": 95.545
+  },
+  {
+   "word": "cores",
+   "start": 95.545,
+   "end": 96.105
+  },
+  {
+   "word": "which",
+   "start": 96.105,
+   "end": 96.345
+  },
+  {
+   "word": "read",
+   "start": 96.345,
+   "end": 96.74
+  },
+  {
+   "word": "count",
+   "start": 96.97,
+   "end": 97.3
+  },
+  {
+   "word": "and",
+   "start": 97.52,
+   "end": 97.705
+  },
+  {
+   "word": "write",
+   "start": 97.705,
+   "end": 98.0
+  },
+  {
+   "word": "In",
+   "start": 98.8,
+   "end": 98.895
+  },
+  {
+   "word": "Episode",
+   "start": 98.895,
+   "end": 99.375
+  },
+  {
+   "word": "1",
+   "start": 99.375,
+   "end": 99.775
+  },
+  {
+   "word": "Spark",
+   "start": 99.775,
+   "end": 100.335
+  },
+  {
+   "word": "ran",
+   "start": 100.335,
+   "end": 100.575
+  },
+  {
+   "word": "in",
+   "start": 100.575,
+   "end": 100.735
+  },
+  {
+   "word": "local",
+   "start": 100.735,
+   "end": 101.135
+  },
+  {
+   "word": "mode",
+   "start": 101.135,
+   "end": 101.615
+  },
+  {
+   "word": "where",
+   "start": 101.615,
+   "end": 101.775
+  },
+  {
+   "word": "the",
+   "start": 101.775,
+   "end": 101.855
+  },
+  {
+   "word": "driver",
+   "start": 101.855,
+   "end": 102.335
+  },
+  {
+   "word": "and",
+   "start": 102.335,
+   "end": 102.495
+  },
+  {
+   "word": "its",
+   "start": 102.495,
+   "end": 102.655
+  },
+  {
+   "word": "executor",
+   "start": 102.655,
+   "end": 103.295
+  },
+  {
+   "word": "live",
+   "start": 103.295,
+   "end": 103.615
+  },
+  {
+   "word": "in",
+   "start": 103.615,
+   "end": 103.775
+  },
+  {
+   "word": "one",
+   "start": 103.775,
+   "end": 104.095
+  },
+  {
+   "word": "program",
+   "start": 104.095,
+   "end": 104.735
+  },
+  {
+   "word": "on",
+   "start": 104.735,
+   "end": 104.975
+  },
+  {
+   "word": "one",
+   "start": 104.975,
+   "end": 105.215
+  },
+  {
+   "word": "machine",
+   "start": 105.215,
+   "end": 105.74
+  },
+  {
+   "word": "On",
+   "start": 106.54,
+   "end": 106.605
+  },
+  {
+   "word": "a",
+   "start": 106.605,
+   "end": 106.765
+  },
+  {
+   "word": "real",
+   "start": 106.765,
+   "end": 107.005
+  },
+  {
+   "word": "cluster",
+   "start": 107.005,
+   "end": 107.645
+  },
+  {
+   "word": "the",
+   "start": 107.645,
+   "end": 107.805
+  },
+  {
+   "word": "executors",
+   "start": 107.805,
+   "end": 108.525
+  },
+  {
+   "word": "run",
+   "start": 108.525,
+   "end": 108.765
+  },
+  {
+   "word": "on",
+   "start": 108.765,
+   "end": 108.925
+  },
+  {
+   "word": "other",
+   "start": 108.925,
+   "end": 109.165
+  },
+  {
+   "word": "machines",
+   "start": 109.165,
+   "end": 109.965
+  },
+  {
+   "word": "started",
+   "start": 109.965,
+   "end": 110.365
+  },
+  {
+   "word": "by",
+   "start": 110.365,
+   "end": 110.525
+  },
+  {
+   "word": "a",
+   "start": 110.525,
+   "end": 110.605
+  },
+  {
+   "word": "cluster",
+   "start": 110.605,
+   "end": 111.005
+  },
+  {
+   "word": "manager",
+   "start": 111.005,
+   "end": 111.43
+  },
+  {
+   "word": "Spark's",
+   "start": 111.84,
+   "end": 112.365
+  },
+  {
+   "word": "own",
+   "start": 112.365,
+   "end": 112.65
+  },
+  {
+   "word": "YARN",
+   "start": 112.93,
+   "end": 113.44
+  },
+  {
+   "word": "Kubernetes",
+   "start": 113.66,
+   "end": 114.445
+  },
+  {
+   "word": "or",
+   "start": 114.445,
+   "end": 114.765
+  },
+  {
+   "word": "on",
+   "start": 114.765,
+   "end": 114.925
+  },
+  {
+   "word": "Databricks",
+   "start": 114.925,
+   "end": 115.805
+  },
+  {
+   "word": "the",
+   "start": 115.805,
+   "end": 115.965
+  },
+  {
+   "word": "platform",
+   "start": 115.965,
+   "end": 116.445
+  },
+  {
+   "word": "itself",
+   "start": 116.445,
+   "end": 116.74
+  },
+  {
+   "word": "For",
+   "start": 117.54,
+   "end": 117.7
+  },
+  {
+   "word": "this",
+   "start": 117.7,
+   "end": 117.94
+  },
+  {
+   "word": "episode",
+   "start": 117.94,
+   "end": 118.58
+  },
+  {
+   "word": "we",
+   "start": 118.58,
+   "end": 118.82
+  },
+  {
+   "word": "ran",
+   "start": 118.82,
+   "end": 119.14
+  },
+  {
+   "word": "the",
+   "start": 119.14,
+   "end": 119.3
+  },
+  {
+   "word": "same",
+   "start": 119.3,
+   "end": 119.46
+  },
+  {
+   "word": "notebook",
+   "start": 119.46,
+   "end": 120.02
+  },
+  {
+   "word": "with",
+   "start": 120.02,
+   "end": 120.18
+  },
+  {
+   "word": "Spark's",
+   "start": 120.18,
+   "end": 120.74
+  },
+  {
+   "word": "own",
+   "start": 120.74,
+   "end": 120.98
+  },
+  {
+   "word": "manager",
+   "start": 120.98,
+   "end": 121.375
+  },
+  {
+   "word": "on",
+   "start": 121.575,
+   "end": 121.78
+  },
+  {
+   "word": "our",
+   "start": 121.78,
+   "end": 122.1
+  },
+  {
+   "word": "one",
+   "start": 122.1,
+   "end": 122.42
+  },
+  {
+   "word": "machine",
+   "start": 122.42,
+   "end": 122.845
+  },
+  {
+   "word": "two",
+   "start": 123.3,
+   "end": 123.54
+  },
+  {
+   "word": "executors",
+   "start": 123.54,
+   "end": 124.34
+  },
+  {
+   "word": "with",
+   "start": 124.34,
+   "end": 124.58
+  },
+  {
+   "word": "two",
+   "start": 124.58,
+   "end": 124.82
+  },
+  {
+   "word": "cores",
+   "start": 124.82,
+   "end": 125.3
+  },
+  {
+   "word": "each",
+   "start": 125.3,
+   "end": 125.565
+  },
+  {
+   "word": "The",
+   "start": 126.035,
+   "end": 126.12
+  },
+  {
+   "word": "driver",
+   "start": 126.12,
+   "end": 126.68
+  },
+  {
+   "word": "runs",
+   "start": 126.68,
+   "end": 127.0
+  },
+  {
+   "word": "no",
+   "start": 127.0,
+   "end": 127.24
+  },
+  {
+   "word": "tasks",
+   "start": 127.24,
+   "end": 127.8
+  },
+  {
+   "word": "itself",
+   "start": 127.8,
+   "end": 128.075
+  },
+  {
+   "word": "Same",
+   "start": 129.075,
+   "end": 129.315
+  },
+  {
+   "word": "notebook",
+   "start": 129.315,
+   "end": 129.77
+  },
+  {
+   "word": "same",
+   "start": 130.115,
+   "end": 130.435
+  },
+  {
+   "word": "answers",
+   "start": 130.435,
+   "end": 130.9
+  },
+  {
+   "word": "And",
+   "start": 131.29,
+   "end": 131.395
+  },
+  {
+   "word": "the",
+   "start": 131.395,
+   "end": 131.555
+  },
+  {
+   "word": "count",
+   "start": 131.555,
+   "end": 131.955
+  },
+  {
+   "word": "is",
+   "start": 131.955,
+   "end": 132.195
+  },
+  {
+   "word": "still",
+   "start": 132.195,
+   "end": 132.595
+  },
+  {
+   "word": "two",
+   "start": 132.595,
+   "end": 132.915
+  },
+  {
+   "word": "jobs",
+   "start": 132.915,
+   "end": 133.4
+  },
+  {
+   "word": "Now",
+   "start": 135.0,
+   "end": 135.4
+  },
+  {
+   "word": "what",
+   "start": 135.4,
+   "end": 135.64
+  },
+  {
+   "word": "the",
+   "start": 135.64,
+   "end": 135.8
+  },
+  {
+   "word": "driver",
+   "start": 135.8,
+   "end": 136.28
+  },
+  {
+   "word": "hands",
+   "start": 136.28,
+   "end": 136.76
+  },
+  {
+   "word": "out",
+   "start": 136.76,
+   "end": 136.855
+  },
+  {
+   "word": "Take",
+   "start": 137.32,
+   "end": 137.56
+  },
+  {
+   "word": "the",
+   "start": 137.56,
+   "end": 137.72
+  },
+  {
+   "word": "count's",
+   "start": 137.72,
+   "end": 138.28
+  },
+  {
+   "word": "plan",
+   "start": 138.28,
+   "end": 138.565
+  },
+  {
+   "word": "count",
+   "start": 139.015,
+   "end": 139.16
+  },
+  {
+   "word": "the",
+   "start": 139.16,
+   "end": 139.32
+  },
+  {
+   "word": "rows",
+   "start": 139.32,
+   "end": 139.64
+  },
+  {
+   "word": "in",
+   "start": 139.64,
+   "end": 139.8
+  },
+  {
+   "word": "each",
+   "start": 139.8,
+   "end": 139.96
+  },
+  {
+   "word": "piece",
+   "start": 139.96,
+   "end": 140.44
+  },
+  {
+   "word": "then",
+   "start": 140.44,
+   "end": 140.68
+  },
+  {
+   "word": "add",
+   "start": 140.68,
+   "end": 140.92
+  },
+  {
+   "word": "the",
+   "start": 140.92,
+   "end": 141.08
+  },
+  {
+   "word": "counts",
+   "start": 141.08,
+   "end": 141.48
+  },
+  {
+   "word": "together",
+   "start": 141.48,
+   "end": 141.765
+  },
+  {
+   "word": "Each",
+   "start": 142.765,
+   "end": 143.085
+  },
+  {
+   "word": "piece",
+   "start": 143.085,
+   "end": 143.405
+  },
+  {
+   "word": "is",
+   "start": 143.405,
+   "end": 143.565
+  },
+  {
+   "word": "a",
+   "start": 143.565,
+   "end": 143.725
+  },
+  {
+   "word": "partition",
+   "start": 143.725,
+   "end": 144.445
+  },
+  {
+   "word": "as",
+   "start": 144.445,
+   "end": 144.605
+  },
+  {
+   "word": "in",
+   "start": 144.605,
+   "end": 144.765
+  },
+  {
+   "word": "Episode",
+   "start": 144.765,
+   "end": 145.245
+  },
+  {
+   "word": "1",
+   "start": 145.245,
+   "end": 145.49
+  },
+  {
+   "word": "The",
+   "start": 145.805,
+   "end": 145.965
+  },
+  {
+   "word": "work",
+   "start": 145.965,
+   "end": 146.365
+  },
+  {
+   "word": "for",
+   "start": 146.365,
+   "end": 146.525
+  },
+  {
+   "word": "one",
+   "start": 146.525,
+   "end": 146.845
+  },
+  {
+   "word": "partition",
+   "start": 146.845,
+   "end": 147.405
+  },
+  {
+   "word": "is",
+   "start": 147.405,
+   "end": 147.645
+  },
+  {
+   "word": "a",
+   "start": 147.645,
+   "end": 147.805
+  },
+  {
+   "word": "task",
+   "start": 147.805,
+   "end": 148.16
+  },
+  {
+   "word": "The",
+   "start": 148.76,
+   "end": 148.81
+  },
+  {
+   "word": "driver",
+   "start": 148.81,
+   "end": 149.37
+  },
+  {
+   "word": "sends",
+   "start": 149.37,
+   "end": 149.69
+  },
+  {
+   "word": "the",
+   "start": 149.69,
+   "end": 149.85
+  },
+  {
+   "word": "four",
+   "start": 149.85,
+   "end": 150.09
+  },
+  {
+   "word": "tasks",
+   "start": 150.09,
+   "end": 150.57
+  },
+  {
+   "word": "to",
+   "start": 150.57,
+   "end": 150.73
+  },
+  {
+   "word": "the",
+   "start": 150.73,
+   "end": 150.89
+  },
+  {
+   "word": "executors",
+   "start": 150.89,
+   "end": 151.53
+  },
+  {
+   "word": "two",
+   "start": 151.78,
+   "end": 152.09
+  },
+  {
+   "word": "to",
+   "start": 152.09,
+   "end": 152.25
+  },
+  {
+   "word": "each",
+   "start": 152.25,
+   "end": 152.53
+  },
+  {
+   "word": "Each",
+   "start": 153.13,
+   "end": 153.34
+  },
+  {
+   "word": "task",
+   "start": 153.34,
+   "end": 153.82
+  },
+  {
+   "word": "counts",
+   "start": 153.82,
+   "end": 154.22
+  },
+  {
+   "word": "the",
+   "start": 154.22,
+   "end": 154.3
+  },
+  {
+   "word": "rows",
+   "start": 154.3,
+   "end": 154.7
+  },
+  {
+   "word": "in",
+   "start": 154.7,
+   "end": 154.86
+  },
+  {
+   "word": "its",
+   "start": 154.86,
+   "end": 155.18
+  },
+  {
+   "word": "piece",
+   "start": 155.18,
+   "end": 155.57
+  },
+  {
+   "word": "one",
+   "start": 155.79,
+   "end": 156.14
+  },
+  {
+   "word": "small",
+   "start": 156.14,
+   "end": 156.46
+  },
+  {
+   "word": "number",
+   "start": 156.46,
+   "end": 156.78
+  },
+  {
+   "word": "each",
+   "start": 156.78,
+   "end": 157.11
+  },
+  {
+   "word": "Now",
+   "start": 157.71,
+   "end": 158.03
+  },
+  {
+   "word": "the",
+   "start": 158.03,
+   "end": 158.19
+  },
+  {
+   "word": "four",
+   "start": 158.19,
+   "end": 158.43
+  },
+  {
+   "word": "numbers",
+   "start": 158.43,
+   "end": 158.83
+  },
+  {
+   "word": "have",
+   "start": 158.83,
+   "end": 159.07
+  },
+  {
+   "word": "to",
+   "start": 159.07,
+   "end": 159.23
+  },
+  {
+   "word": "meet",
+   "start": 159.23,
+   "end": 159.52
+  },
+  {
+   "word": "Each",
+   "start": 159.95,
+   "end": 160.19
+  },
+  {
+   "word": "task",
+   "start": 160.19,
+   "end": 160.67
+  },
+  {
+   "word": "writes",
+   "start": 160.67,
+   "end": 160.99
+  },
+  {
+   "word": "its",
+   "start": 160.99,
+   "end": 161.23
+  },
+  {
+   "word": "number",
+   "start": 161.23,
+   "end": 161.47
+  },
+  {
+   "word": "down",
+   "start": 161.47,
+   "end": 161.87
+  },
+  {
+   "word": "and",
+   "start": 161.87,
+   "end": 162.11
+  },
+  {
+   "word": "one",
+   "start": 162.11,
+   "end": 162.35
+  },
+  {
+   "word": "more",
+   "start": 162.35,
+   "end": 162.67
+  },
+  {
+   "word": "task",
+   "start": 162.67,
+   "end": 162.99
+  },
+  {
+   "word": "fetches",
+   "start": 162.99,
+   "end": 163.55
+  },
+  {
+   "word": "all",
+   "start": 163.55,
+   "end": 163.79
+  },
+  {
+   "word": "four",
+   "start": 163.79,
+   "end": 164.11
+  },
+  {
+   "word": "and",
+   "start": 164.11,
+   "end": 164.35
+  },
+  {
+   "word": "adds",
+   "start": 164.35,
+   "end": 164.75
+  },
+  {
+   "word": "them",
+   "start": 164.75,
+   "end": 164.85
+  },
+  {
+   "word": "That",
+   "start": 165.65,
+   "end": 165.89
+  },
+  {
+   "word": "move",
+   "start": 165.89,
+   "end": 166.33
+  },
+  {
+   "word": "from",
+   "start": 166.62,
+   "end": 166.77
+  },
+  {
+   "word": "the",
+   "start": 166.77,
+   "end": 166.93
+  },
+  {
+   "word": "tasks",
+   "start": 166.93,
+   "end": 167.33
+  },
+  {
+   "word": "that",
+   "start": 167.33,
+   "end": 167.57
+  },
+  {
+   "word": "made",
+   "start": 167.57,
+   "end": 167.73
+  },
+  {
+   "word": "the",
+   "start": 167.73,
+   "end": 167.89
+  },
+  {
+   "word": "data",
+   "start": 167.89,
+   "end": 168.29
+  },
+  {
+   "word": "to",
+   "start": 168.29,
+   "end": 168.45
+  },
+  {
+   "word": "the",
+   "start": 168.45,
+   "end": 168.61
+  },
+  {
+   "word": "task",
+   "start": 168.61,
+   "end": 168.93
+  },
+  {
+   "word": "that",
+   "start": 168.93,
+   "end": 169.09
+  },
+  {
+   "word": "needs",
+   "start": 169.09,
+   "end": 169.33
+  },
+  {
+   "word": "it",
+   "start": 169.33,
+   "end": 169.56
+  },
+  {
+   "word": "is",
+   "start": 169.87,
+   "end": 170.035
+  },
+  {
+   "word": "a",
+   "start": 170.035,
+   "end": 170.195
+  },
+  {
+   "word": "shuffle",
+   "start": 170.195,
+   "end": 170.52
+  },
+  {
+   "word": "as",
+   "start": 170.755,
+   "end": 170.915
+  },
+  {
+   "word": "in",
+   "start": 170.915,
+   "end": 171.075
+  },
+  {
+   "word": "Episode",
+   "start": 171.075,
+   "end": 171.555
+  },
+  {
+   "word": "0",
+   "start": 171.555,
+   "end": 171.89
+  },
+  {
+   "word": "In",
+   "start": 172.195,
+   "end": 172.435
+  },
+  {
+   "word": "Spark's",
+   "start": 172.435,
+   "end": 172.995
+  },
+  {
+   "word": "plans",
+   "start": 172.995,
+   "end": 173.475
+  },
+  {
+   "word": "a",
+   "start": 173.475,
+   "end": 173.635
+  },
+  {
+   "word": "shuffle",
+   "start": 173.635,
+   "end": 174.195
+  },
+  {
+   "word": "is",
+   "start": 174.195,
+   "end": 174.355
+  },
+  {
+   "word": "called",
+   "start": 174.355,
+   "end": 174.595
+  },
+  {
+   "word": "an",
+   "start": 174.595,
+   "end": 174.835
+  },
+  {
+   "word": "exchange",
+   "start": 174.835,
+   "end": 175.48
+  },
+  {
+   "word": "Spark",
+   "start": 176.48,
+   "end": 177.04
+  },
+  {
+   "word": "cuts",
+   "start": 177.04,
+   "end": 177.36
+  },
+  {
+   "word": "the",
+   "start": 177.36,
+   "end": 177.52
+  },
+  {
+   "word": "plan",
+   "start": 177.52,
+   "end": 177.84
+  },
+  {
+   "word": "at",
+   "start": 177.84,
+   "end": 178.0
+  },
+  {
+   "word": "every",
+   "start": 178.0,
+   "end": 178.24
+  },
+  {
+   "word": "shuffle",
+   "start": 178.24,
+   "end": 178.88
+  },
+  {
+   "word": "and",
+   "start": 178.88,
+   "end": 179.04
+  },
+  {
+   "word": "each",
+   "start": 179.04,
+   "end": 179.28
+  },
+  {
+   "word": "part",
+   "start": 179.28,
+   "end": 179.6
+  },
+  {
+   "word": "is",
+   "start": 179.6,
+   "end": 179.76
+  },
+  {
+   "word": "a",
+   "start": 179.76,
+   "end": 180.0
+  },
+  {
+   "word": "stage",
+   "start": 180.0,
+   "end": 180.455
+  },
+  {
+   "word": "Here",
+   "start": 180.88,
+   "end": 181.36
+  },
+  {
+   "word": "a",
+   "start": 181.36,
+   "end": 181.52
+  },
+  {
+   "word": "stage",
+   "start": 181.52,
+   "end": 181.84
+  },
+  {
+   "word": "of",
+   "start": 181.84,
+   "end": 182.0
+  },
+  {
+   "word": "four",
+   "start": 182.0,
+   "end": 182.32
+  },
+  {
+   "word": "tasks",
+   "start": 182.32,
+   "end": 182.805
+  },
+  {
+   "word": "then",
+   "start": 183.015,
+   "end": 183.28
+  },
+  {
+   "word": "a",
+   "start": 183.28,
+   "end": 183.44
+  },
+  {
+   "word": "stage",
+   "start": 183.44,
+   "end": 183.76
+  },
+  {
+   "word": "of",
+   "start": 183.76,
+   "end": 183.92
+  },
+  {
+   "word": "one",
+   "start": 183.92,
+   "end": 184.165
+  },
+  {
+   "word": "The",
+   "start": 184.765,
+   "end": 184.92
+  },
+  {
+   "word": "tasks",
+   "start": 184.92,
+   "end": 185.32
+  },
+  {
+   "word": "in",
+   "start": 185.32,
+   "end": 185.48
+  },
+  {
+   "word": "a",
+   "start": 185.48,
+   "end": 185.64
+  },
+  {
+   "word": "stage",
+   "start": 185.64,
+   "end": 186.04
+  },
+  {
+   "word": "run",
+   "start": 186.04,
+   "end": 186.44
+  },
+  {
+   "word": "side",
+   "start": 186.44,
+   "end": 186.68
+  },
+  {
+   "word": "by",
+   "start": 186.68,
+   "end": 186.92
+  },
+  {
+   "word": "side",
+   "start": 186.92,
+   "end": 187.225
+  },
+  {
+   "word": "and",
+   "start": 187.465,
+   "end": 187.56
+  },
+  {
+   "word": "the",
+   "start": 187.56,
+   "end": 187.72
+  },
+  {
+   "word": "next",
+   "start": 187.72,
+   "end": 187.96
+  },
+  {
+   "word": "stage",
+   "start": 187.96,
+   "end": 188.36
+  },
+  {
+   "word": "waits",
+   "start": 188.36,
+   "end": 188.68
+  },
+  {
+   "word": "for",
+   "start": 188.68,
+   "end": 188.84
+  },
+  {
+   "word": "all",
+   "start": 188.84,
+   "end": 189.08
+  },
+  {
+   "word": "of",
+   "start": 189.08,
+   "end": 189.24
+  },
+  {
+   "word": "them",
+   "start": 189.24,
+   "end": 189.395
+  },
+  {
+   "word": "That",
+   "start": 190.395,
+   "end": 190.545
+  },
+  {
+   "word": "is",
+   "start": 190.545,
+   "end": 190.705
+  },
+  {
+   "word": "why",
+   "start": 190.705,
+   "end": 190.865
+  },
+  {
+   "word": "the",
+   "start": 190.865,
+   "end": 191.025
+  },
+  {
+   "word": "count",
+   "start": 191.025,
+   "end": 191.425
+  },
+  {
+   "word": "has",
+   "start": 191.425,
+   "end": 191.665
+  },
+  {
+   "word": "two",
+   "start": 191.665,
+   "end": 191.985
+  },
+  {
+   "word": "parts",
+   "start": 191.985,
+   "end": 192.395
+  },
+  {
+   "word": "Now",
+   "start": 193.995,
+   "end": 194.325
+  },
+  {
+   "word": "why",
+   "start": 194.515,
+   "end": 194.875
+  },
+  {
+   "word": "two",
+   "start": 194.875,
+   "end": 195.195
+  },
+  {
+   "word": "jobs",
+   "start": 195.195,
+   "end": 195.685
+  },
+  {
+   "word": "By",
+   "start": 196.485,
+   "end": 196.725
+  },
+  {
+   "word": "default",
+   "start": 196.725,
+   "end": 197.445
+  },
+  {
+   "word": "Spark",
+   "start": 197.445,
+   "end": 198.005
+  },
+  {
+   "word": "uses",
+   "start": 198.005,
+   "end": 198.325
+  },
+  {
+   "word": "adaptive",
+   "start": 198.325,
+   "end": 198.965
+  },
+  {
+   "word": "query",
+   "start": 198.965,
+   "end": 199.365
+  },
+  {
+   "word": "execution",
+   "start": 199.365,
+   "end": 199.935
+  },
+  {
+   "word": "It",
+   "start": 200.245,
+   "end": 200.485
+  },
+  {
+   "word": "runs",
+   "start": 200.485,
+   "end": 200.725
+  },
+  {
+   "word": "a",
+   "start": 200.725,
+   "end": 200.885
+  },
+  {
+   "word": "plan",
+   "start": 200.885,
+   "end": 201.285
+  },
+  {
+   "word": "up",
+   "start": 201.285,
+   "end": 201.445
+  },
+  {
+   "word": "to",
+   "start": 201.445,
+   "end": 201.605
+  },
+  {
+   "word": "each",
+   "start": 201.605,
+   "end": 201.845
+  },
+  {
+   "word": "shuffle",
+   "start": 201.845,
+   "end": 202.315
+  },
+  {
+   "word": "checks",
+   "start": 202.605,
+   "end": 202.885
+  },
+  {
+   "word": "what",
+   "start": 202.885,
+   "end": 203.125
+  },
+  {
+   "word": "came",
+   "start": 203.125,
+   "end": 203.365
+  },
+  {
+   "word": "out",
+   "start": 203.365,
+   "end": 203.495
+  },
+  {
+   "word": "and",
+   "start": 203.835,
+   "end": 204.085
+  },
+  {
+   "word": "only",
+   "start": 204.085,
+   "end": 204.405
+  },
+  {
+   "word": "then",
+   "start": 204.405,
+   "end": 204.805
+  },
+  {
+   "word": "plans",
+   "start": 204.805,
+   "end": 205.205
+  },
+  {
+   "word": "the",
+   "start": 205.205,
+   "end": 205.365
+  },
+  {
+   "word": "rest",
+   "start": 205.365,
+   "end": 205.675
+  },
+  {
+   "word": "with",
+   "start": 206.005,
+   "end": 206.245
+  },
+  {
+   "word": "real",
+   "start": 206.245,
+   "end": 206.565
+  },
+  {
+   "word": "sizes",
+   "start": 206.565,
+   "end": 207.125
+  },
+  {
+   "word": "instead",
+   "start": 207.125,
+   "end": 207.445
+  },
+  {
+   "word": "of",
+   "start": 207.445,
+   "end": 207.605
+  },
+  {
+   "word": "guesses",
+   "start": 207.605,
+   "end": 208.095
+  },
+  {
+   "word": "So",
+   "start": 208.895,
+   "end": 209.055
+  },
+  {
+   "word": "the",
+   "start": 209.055,
+   "end": 209.215
+  },
+  {
+   "word": "count's",
+   "start": 209.215,
+   "end": 209.775
+  },
+  {
+   "word": "first",
+   "start": 209.775,
+   "end": 210.015
+  },
+  {
+   "word": "stage",
+   "start": 210.015,
+   "end": 210.415
+  },
+  {
+   "word": "ran",
+   "start": 210.415,
+   "end": 210.655
+  },
+  {
+   "word": "as",
+   "start": 210.655,
+   "end": 210.815
+  },
+  {
+   "word": "a",
+   "start": 210.815,
+   "end": 210.975
+  },
+  {
+   "word": "job",
+   "start": 210.975,
+   "end": 211.215
+  },
+  {
+   "word": "of",
+   "start": 211.215,
+   "end": 211.375
+  },
+  {
+   "word": "its",
+   "start": 211.375,
+   "end": 211.535
+  },
+  {
+   "word": "own",
+   "start": 211.535,
+   "end": 211.785
+  },
+  {
+   "word": "The",
+   "start": 212.385,
+   "end": 212.475
+  },
+  {
+   "word": "driver",
+   "start": 212.475,
+   "end": 213.035
+  },
+  {
+   "word": "checked",
+   "start": 213.035,
+   "end": 213.355
+  },
+  {
+   "word": "what",
+   "start": 213.355,
+   "end": 213.515
+  },
+  {
+   "word": "that",
+   "start": 213.515,
+   "end": 213.675
+  },
+  {
+   "word": "stage",
+   "start": 213.675,
+   "end": 213.995
+  },
+  {
+   "word": "had",
+   "start": 213.995,
+   "end": 214.155
+  },
+  {
+   "word": "written",
+   "start": 214.155,
+   "end": 214.465
+  },
+  {
+   "word": "planned",
+   "start": 214.805,
+   "end": 215.115
+  },
+  {
+   "word": "the",
+   "start": 215.115,
+   "end": 215.355
+  },
+  {
+   "word": "second",
+   "start": 215.355,
+   "end": 215.675
+  },
+  {
+   "word": "stage",
+   "start": 215.675,
+   "end": 216.065
+  },
+  {
+   "word": "and",
+   "start": 216.335,
+   "end": 216.475
+  },
+  {
+   "word": "ran",
+   "start": 216.475,
+   "end": 216.715
+  },
+  {
+   "word": "it",
+   "start": 216.715,
+   "end": 216.955
+  },
+  {
+   "word": "as",
+   "start": 216.955,
+   "end": 217.115
+  },
+  {
+   "word": "the",
+   "start": 217.115,
+   "end": 217.275
+  },
+  {
+   "word": "second",
+   "start": 217.275,
+   "end": 217.595
+  },
+  {
+   "word": "job",
+   "start": 217.595,
+   "end": 217.955
+  },
+  {
+   "word": "That",
+   "start": 218.555,
+   "end": 218.785
+  },
+  {
+   "word": "job",
+   "start": 218.785,
+   "end": 219.105
+  },
+  {
+   "word": "lists",
+   "start": 219.105,
+   "end": 219.505
+  },
+  {
+   "word": "the",
+   "start": 219.505,
+   "end": 219.665
+  },
+  {
+   "word": "first",
+   "start": 219.665,
+   "end": 219.985
+  },
+  {
+   "word": "stage",
+   "start": 219.985,
+   "end": 220.385
+  },
+  {
+   "word": "too",
+   "start": 220.385,
+   "end": 220.785
+  },
+  {
+   "word": "because",
+   "start": 220.785,
+   "end": 221.025
+  },
+  {
+   "word": "it",
+   "start": 221.025,
+   "end": 221.185
+  },
+  {
+   "word": "needs",
+   "start": 221.185,
+   "end": 221.505
+  },
+  {
+   "word": "that",
+   "start": 221.505,
+   "end": 221.745
+  },
+  {
+   "word": "stage's",
+   "start": 221.745,
+   "end": 222.305
+  },
+  {
+   "word": "numbers",
+   "start": 222.305,
+   "end": 222.605
+  },
+  {
+   "word": "They",
+   "start": 223.015,
+   "end": 223.105
+  },
+  {
+   "word": "were",
+   "start": 223.105,
+   "end": 223.265
+  },
+  {
+   "word": "already",
+   "start": 223.265,
+   "end": 223.665
+  },
+  {
+   "word": "written",
+   "start": 223.665,
+   "end": 224.045
+  },
+  {
+   "word": "so",
+   "start": 224.245,
+   "end": 224.385
+  },
+  {
+   "word": "the",
+   "start": 224.385,
+   "end": 224.545
+  },
+  {
+   "word": "stage",
+   "start": 224.545,
+   "end": 224.865
+  },
+  {
+   "word": "is",
+   "start": 224.865,
+   "end": 225.025
+  },
+  {
+   "word": "skipped",
+   "start": 225.025,
+   "end": 225.375
+  },
+  {
+   "word": "Two",
+   "start": 226.375,
+   "end": 226.695
+  },
+  {
+   "word": "jobs",
+   "start": 226.695,
+   "end": 227.115
+  },
+  {
+   "word": "one",
+   "start": 227.355,
+   "end": 227.575
+  },
+  {
+   "word": "trip",
+   "start": 227.575,
+   "end": 227.895
+  },
+  {
+   "word": "to",
+   "start": 227.895,
+   "end": 228.055
+  },
+  {
+   "word": "the",
+   "start": 228.055,
+   "end": 228.215
+  },
+  {
+   "word": "files",
+   "start": 228.215,
+   "end": 228.545
+  },
+  {
+   "word": "Turn",
+   "start": 229.745,
+   "end": 230.065
+  },
+  {
+   "word": "adaptive",
+   "start": 230.065,
+   "end": 230.625
+  },
+  {
+   "word": "query",
+   "start": 230.625,
+   "end": 231.025
+  },
+  {
+   "word": "execution",
+   "start": 231.025,
+   "end": 231.505
+  },
+  {
+   "word": "off",
+   "start": 231.505,
+   "end": 231.915
+  },
+  {
+   "word": "and",
+   "start": 232.105,
+   "end": 232.33
+  },
+  {
+   "word": "the",
+   "start": 232.33,
+   "end": 232.49
+  },
+  {
+   "word": "same",
+   "start": 232.49,
+   "end": 232.73
+  },
+  {
+   "word": "count",
+   "start": 232.73,
+   "end": 233.13
+  },
+  {
+   "word": "is",
+   "start": 233.13,
+   "end": 233.37
+  },
+  {
+   "word": "one",
+   "start": 233.37,
+   "end": 233.61
+  },
+  {
+   "word": "job",
+   "start": 233.61,
+   "end": 234.17
+  },
+  {
+   "word": "with",
+   "start": 234.17,
+   "end": 234.33
+  },
+  {
+   "word": "the",
+   "start": 234.33,
+   "end": 234.49
+  },
+  {
+   "word": "same",
+   "start": 234.49,
+   "end": 234.81
+  },
+  {
+   "word": "two",
+   "start": 234.81,
+   "end": 235.05
+  },
+  {
+   "word": "stages",
+   "start": 235.05,
+   "end": 235.595
+  },
+  {
+   "word": "And",
+   "start": 236.395,
+   "end": 236.42
+  },
+  {
+   "word": "the",
+   "start": 236.42,
+   "end": 236.58
+  },
+  {
+   "word": "write",
+   "start": 236.58,
+   "end": 237.06
+  },
+  {
+   "word": "needs",
+   "start": 237.06,
+   "end": 237.3
+  },
+  {
+   "word": "no",
+   "start": 237.3,
+   "end": 237.46
+  },
+  {
+   "word": "shuffle",
+   "start": 237.46,
+   "end": 238.02
+  },
+  {
+   "word": "at",
+   "start": 238.02,
+   "end": 238.18
+  },
+  {
+   "word": "all",
+   "start": 238.18,
+   "end": 238.235
+  },
+  {
+   "word": "one",
+   "start": 238.66,
+   "end": 238.98
+  },
+  {
+   "word": "job",
+   "start": 238.98,
+   "end": 239.405
+  },
+  {
+   "word": "one",
+   "start": 239.655,
+   "end": 240.02
+  },
+  {
+   "word": "stage",
+   "start": 240.02,
+   "end": 240.455
+  },
+  {
+   "word": "four",
+   "start": 240.795,
+   "end": 241.06
+  },
+  {
+   "word": "tasks",
+   "start": 241.06,
+   "end": 241.62
+  },
+  {
+   "word": "and",
+   "start": 241.62,
+   "end": 241.86
+  },
+  {
+   "word": "four",
+   "start": 241.86,
+   "end": 242.18
+  },
+  {
+   "word": "new",
+   "start": 242.18,
+   "end": 242.5
+  },
+  {
+   "word": "files",
+   "start": 242.5,
+   "end": 242.925
+  },
+  {
+   "word": "Your",
+   "start": 244.525,
+   "end": 244.765
+  },
+  {
+   "word": "cells",
+   "start": 244.765,
+   "end": 245.245
+  },
+  {
+   "word": "are",
+   "start": 245.245,
+   "end": 245.485
+  },
+  {
+   "word": "Python",
+   "start": 245.485,
+   "end": 246.03
+  },
+  {
+   "word": "Spark's",
+   "start": 246.365,
+   "end": 247.005
+  },
+  {
+   "word": "engine",
+   "start": 247.005,
+   "end": 247.485
+  },
+  {
+   "word": "is",
+   "start": 247.485,
+   "end": 247.725
+  },
+  {
+   "word": "not",
+   "start": 247.725,
+   "end": 247.96
+  },
+  {
+   "word": "the",
+   "start": 248.41,
+   "end": 248.445
+  },
+  {
+   "word": "driver",
+   "start": 248.445,
+   "end": 249.005
+  },
+  {
+   "word": "and",
+   "start": 249.005,
+   "end": 249.085
+  },
+  {
+   "word": "the",
+   "start": 249.085,
+   "end": 249.245
+  },
+  {
+   "word": "executors",
+   "start": 249.245,
+   "end": 249.965
+  },
+  {
+   "word": "run",
+   "start": 249.965,
+   "end": 250.125
+  },
+  {
+   "word": "on",
+   "start": 250.125,
+   "end": 250.285
+  },
+  {
+   "word": "the",
+   "start": 250.285,
+   "end": 250.445
+  },
+  {
+   "word": "Java",
+   "start": 250.445,
+   "end": 250.845
+  },
+  {
+   "word": "virtual",
+   "start": 250.845,
+   "end": 251.245
+  },
+  {
+   "word": "machine",
+   "start": 251.245,
+   "end": 251.66
+  },
+  {
+   "word": "So",
+   "start": 252.26,
+   "end": 252.44
+  },
+  {
+   "word": "your",
+   "start": 252.44,
+   "end": 252.6
+  },
+  {
+   "word": "Python",
+   "start": 252.6,
+   "end": 253.24
+  },
+  {
+   "word": "only",
+   "start": 253.24,
+   "end": 253.48
+  },
+  {
+   "word": "describes",
+   "start": 253.48,
+   "end": 254.04
+  },
+  {
+   "word": "the",
+   "start": 254.04,
+   "end": 254.2
+  },
+  {
+   "word": "plan",
+   "start": 254.2,
+   "end": 254.65
+  },
+  {
+   "word": "and",
+   "start": 254.91,
+   "end": 255.08
+  },
+  {
+   "word": "every",
+   "start": 255.08,
+   "end": 255.4
+  },
+  {
+   "word": "step",
+   "start": 255.4,
+   "end": 255.72
+  },
+  {
+   "word": "in",
+   "start": 255.72,
+   "end": 255.8
+  },
+  {
+   "word": "it",
+   "start": 255.8,
+   "end": 256.04
+  },
+  {
+   "word": "runs",
+   "start": 256.04,
+   "end": 256.28
+  },
+  {
+   "word": "in",
+   "start": 256.28,
+   "end": 256.44
+  },
+  {
+   "word": "Java",
+   "start": 256.44,
+   "end": 256.86
+  },
+  {
+   "word": "even",
+   "start": 257.16,
+   "end": 257.4
+  },
+  {
+   "word": "the",
+   "start": 257.4,
+   "end": 257.56
+  },
+  {
+   "word": "regular",
+   "start": 257.56,
+   "end": 257.96
+  },
+  {
+   "word": "expression",
+   "start": 257.96,
+   "end": 258.52
+  },
+  {
+   "word": "in",
+   "start": 258.52,
+   "end": 258.68
+  },
+  {
+   "word": "cell",
+   "start": 258.68,
+   "end": 259.08
+  },
+  {
+   "word": "three",
+   "start": 259.08,
+   "end": 259.3
+  },
+  {
+   "word": "Now",
+   "start": 260.3,
+   "end": 260.62
+  },
+  {
+   "word": "write",
+   "start": 260.62,
+   "end": 260.86
+  },
+  {
+   "word": "that",
+   "start": 260.86,
+   "end": 261.02
+  },
+  {
+   "word": "step",
+   "start": 261.02,
+   "end": 261.34
+  },
+  {
+   "word": "as",
+   "start": 261.34,
+   "end": 261.58
+  },
+  {
+   "word": "your",
+   "start": 261.58,
+   "end": 261.74
+  },
+  {
+   "word": "own",
+   "start": 261.74,
+   "end": 261.98
+  },
+  {
+   "word": "Python",
+   "start": 261.98,
+   "end": 262.54
+  },
+  {
+   "word": "function",
+   "start": 262.54,
+   "end": 262.89
+  },
+  {
+   "word": "a",
+   "start": 263.2,
+   "end": 263.34
+  },
+  {
+   "word": "user-defined",
+   "start": 263.34,
+   "end": 264.14
+  },
+  {
+   "word": "function",
+   "start": 264.14,
+   "end": 264.54
+  },
+  {
+   "word": "or",
+   "start": 264.54,
+   "end": 264.94
+  },
+  {
+   "word": "UDF",
+   "start": 264.94,
+   "end": 265.4
+  },
+  {
+   "word": "Java",
+   "start": 266.8,
+   "end": 267.36
+  },
+  {
+   "word": "cannot",
+   "start": 267.36,
+   "end": 267.84
+  },
+  {
+   "word": "run",
+   "start": 267.84,
+   "end": 268.08
+  },
+  {
+   "word": "it",
+   "start": 268.08,
+   "end": 268.19
+  },
+  {
+   "word": "So",
+   "start": 268.56,
+   "end": 268.72
+  },
+  {
+   "word": "each",
+   "start": 268.72,
+   "end": 269.04
+  },
+  {
+   "word": "executor",
+   "start": 269.04,
+   "end": 269.76
+  },
+  {
+   "word": "starts",
+   "start": 269.76,
+   "end": 270.08
+  },
+  {
+   "word": "Python",
+   "start": 270.08,
+   "end": 270.56
+  },
+  {
+   "word": "workers",
+   "start": 270.56,
+   "end": 271.04
+  },
+  {
+   "word": "beside",
+   "start": 271.04,
+   "end": 271.36
+  },
+  {
+   "word": "it",
+   "start": 271.36,
+   "end": 271.47
+  },
+  {
+   "word": "Every",
+   "start": 272.07,
+   "end": 272.295
+  },
+  {
+   "word": "note",
+   "start": 272.295,
+   "end": 272.695
+  },
+  {
+   "word": "goes",
+   "start": 272.695,
+   "end": 272.855
+  },
+  {
+   "word": "out",
+   "start": 272.855,
+   "end": 273.015
+  },
+  {
+   "word": "to",
+   "start": 273.015,
+   "end": 273.175
+  },
+  {
+   "word": "them",
+   "start": 273.175,
+   "end": 273.5
+  },
+  {
+   "word": "in",
+   "start": 273.71,
+   "end": 273.895
+  },
+  {
+   "word": "batches",
+   "start": 273.895,
+   "end": 274.41
+  },
+  {
+   "word": "and",
+   "start": 274.69,
+   "end": 274.855
+  },
+  {
+   "word": "every",
+   "start": 274.855,
+   "end": 275.175
+  },
+  {
+   "word": "reference",
+   "start": 275.175,
+   "end": 275.815
+  },
+  {
+   "word": "comes",
+   "start": 275.815,
+   "end": 276.135
+  },
+  {
+   "word": "back",
+   "start": 276.135,
+   "end": 276.26
+  },
+  {
+   "word": "The",
+   "start": 277.06,
+   "end": 277.195
+  },
+  {
+   "word": "answers",
+   "start": 277.195,
+   "end": 277.675
+  },
+  {
+   "word": "are",
+   "start": 277.675,
+   "end": 277.835
+  },
+  {
+   "word": "the",
+   "start": 277.835,
+   "end": 277.995
+  },
+  {
+   "word": "same",
+   "start": 277.995,
+   "end": 278.395
+  },
+  {
+   "word": "for",
+   "start": 278.395,
+   "end": 278.635
+  },
+  {
+   "word": "every",
+   "start": 278.635,
+   "end": 278.955
+  },
+  {
+   "word": "receipt",
+   "start": 278.955,
+   "end": 279.46
+  },
+  {
+   "word": "But",
+   "start": 279.835,
+   "end": 279.995
+  },
+  {
+   "word": "the",
+   "start": 279.995,
+   "end": 280.155
+  },
+  {
+   "word": "write",
+   "start": 280.155,
+   "end": 280.635
+  },
+  {
+   "word": "took",
+   "start": 280.635,
+   "end": 280.875
+  },
+  {
+   "word": "about",
+   "start": 280.875,
+   "end": 281.035
+  },
+  {
+   "word": "two-thirds",
+   "start": 281.035,
+   "end": 281.835
+  },
+  {
+   "word": "longer",
+   "start": 281.835,
+   "end": 282.12
+  },
+  {
+   "word": "That",
+   "start": 282.92,
+   "end": 283.16
+  },
+  {
+   "word": "is",
+   "start": 283.16,
+   "end": 283.4
+  },
+  {
+   "word": "the",
+   "start": 283.4,
+   "end": 283.48
+  },
+  {
+   "word": "price",
+   "start": 283.48,
+   "end": 283.8
+  },
+  {
+   "word": "of",
+   "start": 283.8,
+   "end": 283.96
+  },
+  {
+   "word": "leaving",
+   "start": 283.96,
+   "end": 284.36
+  },
+  {
+   "word": "Java",
+   "start": 284.36,
+   "end": 284.735
+  },
+  {
+   "word": "every",
+   "start": 285.085,
+   "end": 285.32
+  },
+  {
+   "word": "note",
+   "start": 285.32,
+   "end": 285.72
+  },
+  {
+   "word": "crosses",
+   "start": 285.72,
+   "end": 286.12
+  },
+  {
+   "word": "to",
+   "start": 286.12,
+   "end": 286.28
+  },
+  {
+   "word": "Python",
+   "start": 286.28,
+   "end": 286.815
+  },
+  {
+   "word": "goes",
+   "start": 287.025,
+   "end": 287.24
+  },
+  {
+   "word": "through",
+   "start": 287.24,
+   "end": 287.4
+  },
+  {
+   "word": "your",
+   "start": 287.4,
+   "end": 287.64
+  },
+  {
+   "word": "function",
+   "start": 287.64,
+   "end": 288.035
+  },
+  {
+   "word": "and",
+   "start": 288.325,
+   "end": 288.44
+  },
+  {
+   "word": "its",
+   "start": 288.44,
+   "end": 288.6
+  },
+  {
+   "word": "reference",
+   "start": 288.6,
+   "end": 289.16
+  },
+  {
+   "word": "crosses",
+   "start": 289.16,
+   "end": 289.64
+  },
+  {
+   "word": "back",
+   "start": 289.64,
+   "end": 289.795
+  },
+  {
+   "word": "When",
+   "start": 290.395,
+   "end": 290.635
+  },
+  {
+   "word": "one",
+   "start": 290.635,
+   "end": 290.715
+  },
+  {
+   "word": "of",
+   "start": 290.715,
+   "end": 290.875
+  },
+  {
+   "word": "Spark's",
+   "start": 290.875,
+   "end": 291.435
+  },
+  {
+   "word": "built-in",
+   "start": 291.435,
+   "end": 291.915
+  },
+  {
+   "word": "functions",
+   "start": 291.915,
+   "end": 292.315
+  },
+  {
+   "word": "can",
+   "start": 292.315,
+   "end": 292.475
+  },
+  {
+   "word": "do",
+   "start": 292.475,
+   "end": 292.635
+  },
+  {
+   "word": "the",
+   "start": 292.635,
+   "end": 292.715
+  },
+  {
+   "word": "job",
+   "start": 292.715,
+   "end": 293.12
+  },
+  {
+   "word": "use",
+   "start": 293.36,
+   "end": 293.72
+  },
+  {
+   "word": "it",
+   "start": 293.72,
+   "end": 293.8
+  },
+  {
+   "word": "You",
+   "start": 295.4,
+   "end": 295.56
+  },
+  {
+   "word": "can",
+   "start": 295.56,
+   "end": 295.72
+  },
+  {
+   "word": "check",
+   "start": 295.72,
+   "end": 295.96
+  },
+  {
+   "word": "all",
+   "start": 295.96,
+   "end": 296.2
+  },
+  {
+   "word": "of",
+   "start": 296.2,
+   "end": 296.28
+  },
+  {
+   "word": "this",
+   "start": 296.28,
+   "end": 296.52
+  },
+  {
+   "word": "in",
+   "start": 296.52,
+   "end": 296.6
+  },
+  {
+   "word": "the",
+   "start": 296.6,
+   "end": 296.76
+  },
+  {
+   "word": "Spark",
+   "start": 296.76,
+   "end": 297.32
+  },
+  {
+   "word": "UI",
+   "start": 297.32,
+   "end": 297.6
+  },
+  {
+   "word": "Its",
+   "start": 298.4,
+   "end": 298.64
+  },
+  {
+   "word": "Executors",
+   "start": 298.64,
+   "end": 299.44
+  },
+  {
+   "word": "tab",
+   "start": 299.44,
+   "end": 299.68
+  },
+  {
+   "word": "lists",
+   "start": 299.68,
+   "end": 300.08
+  },
+  {
+   "word": "the",
+   "start": 300.08,
+   "end": 300.24
+  },
+  {
+   "word": "driver",
+   "start": 300.24,
+   "end": 300.88
+  },
+  {
+   "word": "with",
+   "start": 300.88,
+   "end": 301.04
+  },
+  {
+   "word": "no",
+   "start": 301.04,
+   "end": 301.28
+  },
+  {
+   "word": "cores",
+   "start": 301.28,
+   "end": 301.69
+  },
+  {
+   "word": "and",
+   "start": 302.0,
+   "end": 302.16
+  },
+  {
+   "word": "two",
+   "start": 302.16,
+   "end": 302.48
+  },
+  {
+   "word": "executors",
+   "start": 302.48,
+   "end": 303.28
+  },
+  {
+   "word": "with",
+   "start": 303.28,
+   "end": 303.44
+  },
+  {
+   "word": "two",
+   "start": 303.44,
+   "end": 303.68
+  },
+  {
+   "word": "cores",
+   "start": 303.68,
+   "end": 304.08
+  },
+  {
+   "word": "each",
+   "start": 304.08,
+   "end": 304.4
+  },
+  {
+   "word": "In",
+   "start": 305.6,
+   "end": 305.66
+  },
+  {
+   "word": "the",
+   "start": 305.66,
+   "end": 305.82
+  },
+  {
+   "word": "Jobs",
+   "start": 305.82,
+   "end": 306.3
+  },
+  {
+   "word": "tab",
+   "start": 306.3,
+   "end": 306.6
+  },
+  {
+   "word": "open",
+   "start": 306.78,
+   "end": 307.02
+  },
+  {
+   "word": "the",
+   "start": 307.02,
+   "end": 307.18
+  },
+  {
+   "word": "count's",
+   "start": 307.18,
+   "end": 307.66
+  },
+  {
+   "word": "second",
+   "start": 307.66,
+   "end": 308.06
+  },
+  {
+   "word": "job",
+   "start": 308.06,
+   "end": 308.4
+  },
+  {
+   "word": "Its",
+   "start": 308.7,
+   "end": 308.94
+  },
+  {
+   "word": "picture",
+   "start": 308.94,
+   "end": 309.42
+  },
+  {
+   "word": "shows",
+   "start": 309.42,
+   "end": 309.74
+  },
+  {
+   "word": "two",
+   "start": 309.74,
+   "end": 310.06
+  },
+  {
+   "word": "stages",
+   "start": 310.06,
+   "end": 310.7
+  },
+  {
+   "word": "joined",
+   "start": 310.7,
+   "end": 311.1
+  },
+  {
+   "word": "at",
+   "start": 311.1,
+   "end": 311.26
+  },
+  {
+   "word": "the",
+   "start": 311.26,
+   "end": 311.34
+  },
+  {
+   "word": "exchange",
+   "start": 311.34,
+   "end": 311.88
+  },
+  {
+   "word": "and",
+   "start": 312.15,
+   "end": 312.3
+  },
+  {
+   "word": "the",
+   "start": 312.3,
+   "end": 312.46
+  },
+  {
+   "word": "first",
+   "start": 312.46,
+   "end": 312.78
+  },
+  {
+   "word": "is",
+   "start": 312.78,
+   "end": 312.94
+  },
+  {
+   "word": "marked",
+   "start": 312.94,
+   "end": 313.42
+  },
+  {
+   "word": "skipped",
+   "start": 313.42,
+   "end": 313.91
+  },
+  {
+   "word": "Skipped",
+   "start": 315.31,
+   "end": 315.92
+  },
+  {
+   "word": "is",
+   "start": 315.92,
+   "end": 316.16
+  },
+  {
+   "word": "good",
+   "start": 316.16,
+   "end": 316.4
+  },
+  {
+   "word": "news",
+   "start": 316.4,
+   "end": 316.8
+  },
+  {
+   "word": "It",
+   "start": 317.07,
+   "end": 317.12
+  },
+  {
+   "word": "is",
+   "start": 317.12,
+   "end": 317.36
+  },
+  {
+   "word": "work",
+   "start": 317.36,
+   "end": 317.6
+  },
+  {
+   "word": "that",
+   "start": 317.6,
+   "end": 317.76
+  },
+  {
+   "word": "was",
+   "start": 317.76,
+   "end": 318.0
+  },
+  {
+   "word": "already",
+   "start": 318.0,
+   "end": 318.48
+  },
+  {
+   "word": "done",
+   "start": 318.48,
+   "end": 318.73
+  },
+  {
+   "word": "So",
+   "start": 319.53,
+   "end": 319.71
+  },
+  {
+   "word": "when",
+   "start": 319.71,
+   "end": 319.87
+  },
+  {
+   "word": "one",
+   "start": 319.87,
+   "end": 320.11
+  },
+  {
+   "word": "action",
+   "start": 320.11,
+   "end": 320.51
+  },
+  {
+   "word": "shows",
+   "start": 320.51,
+   "end": 320.83
+  },
+  {
+   "word": "up",
+   "start": 320.83,
+   "end": 320.99
+  },
+  {
+   "word": "as",
+   "start": 320.99,
+   "end": 321.23
+  },
+  {
+   "word": "two",
+   "start": 321.23,
+   "end": 321.47
+  },
+  {
+   "word": "jobs",
+   "start": 321.47,
+   "end": 321.96
+  },
+  {
+   "word": "do",
+   "start": 322.15,
+   "end": 322.43
+  },
+  {
+   "word": "not",
+   "start": 322.43,
+   "end": 322.67
+  },
+  {
+   "word": "read",
+   "start": 322.67,
+   "end": 322.91
+  },
+  {
+   "word": "it",
+   "start": 322.91,
+   "end": 323.07
+  },
+  {
+   "word": "as",
+   "start": 323.07,
+   "end": 323.31
+  },
+  {
+   "word": "two",
+   "start": 323.31,
+   "end": 323.63
+  },
+  {
+   "word": "runs",
+   "start": 323.63,
+   "end": 324.15
+  },
+  {
+   "word": "Look",
+   "start": 324.49,
+   "end": 324.67
+  },
+  {
+   "word": "for",
+   "start": 324.67,
+   "end": 324.83
+  },
+  {
+   "word": "the",
+   "start": 324.83,
+   "end": 325.07
+  },
+  {
+   "word": "exchange",
+   "start": 325.07,
+   "end": 325.71
+  },
+  {
+   "word": "between",
+   "start": 325.71,
+   "end": 326.03
+  },
+  {
+   "word": "the",
+   "start": 326.03,
+   "end": 326.19
+  },
+  {
+   "word": "stages",
+   "start": 326.19,
+   "end": 326.73
+  },
+  {
+   "word": "Open",
+   "start": 327.73,
+   "end": 327.93
+  },
+  {
+   "word": "the",
+   "start": 327.93,
+   "end": 328.17
+  },
+  {
+   "word": "first",
+   "start": 328.17,
+   "end": 328.41
+  },
+  {
+   "word": "job's",
+   "start": 328.41,
+   "end": 328.89
+  },
+  {
+   "word": "stage",
+   "start": 328.89,
+   "end": 329.29
+  },
+  {
+   "word": "and",
+   "start": 329.29,
+   "end": 329.45
+  },
+  {
+   "word": "it",
+   "start": 329.45,
+   "end": 329.61
+  },
+  {
+   "word": "lists",
+   "start": 329.61,
+   "end": 330.01
+  },
+  {
+   "word": "each",
+   "start": 330.01,
+   "end": 330.33
+  },
+  {
+   "word": "executor's",
+   "start": 330.33,
+   "end": 331.13
+  },
+  {
+   "word": "share",
+   "start": 331.13,
+   "end": 331.37
+  },
+  {
+   "word": "two",
+   "start": 331.72,
+   "end": 332.01
+  },
+  {
+   "word": "tasks",
+   "start": 332.01,
+   "end": 332.41
+  },
+  {
+   "word": "each",
+   "start": 332.41,
+   "end": 332.71
+  },
+  {
+   "word": "and",
+   "start": 332.94,
+   "end": 333.13
+  },
+  {
+   "word": "four",
+   "start": 333.13,
+   "end": 333.37
+  },
+  {
+   "word": "records",
+   "start": 333.37,
+   "end": 333.85
+  },
+  {
+   "word": "written",
+   "start": 333.85,
+   "end": 334.17
+  },
+  {
+   "word": "between",
+   "start": 334.17,
+   "end": 334.41
+  },
+  {
+   "word": "them",
+   "start": 334.41,
+   "end": 334.68
+  },
+  {
+   "word": "And",
+   "start": 335.88,
+   "end": 335.945
+  },
+  {
+   "word": "the",
+   "start": 335.945,
+   "end": 336.105
+  },
+  {
+   "word": "UDF's",
+   "start": 336.105,
+   "end": 336.825
+  },
+  {
+   "word": "entry",
+   "start": 336.825,
+   "end": 337.145
+  },
+  {
+   "word": "in",
+   "start": 337.145,
+   "end": 337.305
+  },
+  {
+   "word": "the",
+   "start": 337.305,
+   "end": 337.465
+  },
+  {
+   "word": "SQL",
+   "start": 337.465,
+   "end": 338.105
+  },
+  {
+   "word": "tab",
+   "start": 338.105,
+   "end": 338.34
+  },
+  {
+   "word": "shows",
+   "start": 338.55,
+   "end": 338.825
+  },
+  {
+   "word": "its",
+   "start": 338.825,
+   "end": 339.145
+  },
+  {
+   "word": "extra",
+   "start": 339.145,
+   "end": 339.545
+  },
+  {
+   "word": "step",
+   "start": 339.545,
+   "end": 339.87
+  },
+  {
+   "word": "with",
+   "start": 340.1,
+   "end": 340.265
+  },
+  {
+   "word": "how",
+   "start": 340.265,
+   "end": 340.425
+  },
+  {
+   "word": "much",
+   "start": 340.425,
+   "end": 340.585
+  },
+  {
+   "word": "went",
+   "start": 340.585,
+   "end": 340.825
+  },
+  {
+   "word": "out",
+   "start": 340.825,
+   "end": 340.905
+  },
+  {
+   "word": "to",
+   "start": 340.905,
+   "end": 341.065
+  },
+  {
+   "word": "Python",
+   "start": 341.065,
+   "end": 341.705
+  },
+  {
+   "word": "and",
+   "start": 341.705,
+   "end": 341.865
+  },
+  {
+   "word": "how",
+   "start": 341.865,
+   "end": 342.025
+  },
+  {
+   "word": "much",
+   "start": 342.025,
+   "end": 342.345
+  },
+  {
+   "word": "came",
+   "start": 342.345,
+   "end": 342.665
+  },
+  {
+   "word": "back",
+   "start": 342.665,
+   "end": 342.82
+  },
+  {
+   "word": "So",
+   "start": 344.42,
+   "end": 344.74
+  },
+  {
+   "word": "what",
+   "start": 344.74,
+   "end": 345.14
+  },
+  {
+   "word": "actually",
+   "start": 345.14,
+   "end": 345.54
+  },
+  {
+   "word": "happens",
+   "start": 345.54,
+   "end": 345.94
+  },
+  {
+   "word": "when",
+   "start": 345.94,
+   "end": 346.18
+  },
+  {
+   "word": "Spark",
+   "start": 346.18,
+   "end": 346.66
+  },
+  {
+   "word": "executes",
+   "start": 346.66,
+   "end": 347.14
+  },
+  {
+   "word": "your",
+   "start": 347.14,
+   "end": 347.3
+  },
+  {
+   "word": "code",
+   "start": 347.3,
+   "end": 347.565
+  },
+  {
+   "word": "The",
+   "start": 348.565,
+   "end": 348.725
+  },
+  {
+   "word": "driver",
+   "start": 348.725,
+   "end": 349.285
+  },
+  {
+   "word": "plans",
+   "start": 349.285,
+   "end": 349.845
+  },
+  {
+   "word": "and",
+   "start": 349.845,
+   "end": 350.005
+  },
+  {
+   "word": "cuts",
+   "start": 350.005,
+   "end": 350.325
+  },
+  {
+   "word": "the",
+   "start": 350.325,
+   "end": 350.485
+  },
+  {
+   "word": "plan",
+   "start": 350.485,
+   "end": 350.885
+  },
+  {
+   "word": "into",
+   "start": 350.885,
+   "end": 351.125
+  },
+  {
+   "word": "stages",
+   "start": 351.125,
+   "end": 351.605
+  },
+  {
+   "word": "at",
+   "start": 351.605,
+   "end": 351.845
+  },
+  {
+   "word": "every",
+   "start": 351.845,
+   "end": 352.085
+  },
+  {
+   "word": "shuffle",
+   "start": 352.085,
+   "end": 352.56
+  },
+  {
+   "word": "Each",
+   "start": 353.16,
+   "end": 353.48
+  },
+  {
+   "word": "stage",
+   "start": 353.48,
+   "end": 353.8
+  },
+  {
+   "word": "is",
+   "start": 353.8,
+   "end": 354.04
+  },
+  {
+   "word": "a",
+   "start": 354.04,
+   "end": 354.2
+  },
+  {
+   "word": "set",
+   "start": 354.2,
+   "end": 354.36
+  },
+  {
+   "word": "of",
+   "start": 354.36,
+   "end": 354.52
+  },
+  {
+   "word": "tasks",
+   "start": 354.52,
+   "end": 355.24
+  },
+  {
+   "word": "one",
+   "start": 355.24,
+   "end": 355.48
+  },
+  {
+   "word": "for",
+   "start": 355.48,
+   "end": 355.64
+  },
+  {
+   "word": "each",
+   "start": 355.64,
+   "end": 355.88
+  },
+  {
+   "word": "partition",
+   "start": 355.88,
+   "end": 356.465
+  },
+  {
+   "word": "and",
+   "start": 356.855,
+   "end": 356.98
+  },
+  {
+   "word": "the",
+   "start": 356.98,
+   "end": 357.14
+  },
+  {
+   "word": "executors",
+   "start": 357.14,
+   "end": 357.86
+  },
+  {
+   "word": "run",
+   "start": 357.86,
+   "end": 358.02
+  },
+  {
+   "word": "them",
+   "start": 358.02,
+   "end": 358.175
+  },
+  {
+   "word": "one",
+   "start": 358.42,
+   "end": 358.66
+  },
+  {
+   "word": "at",
+   "start": 358.66,
+   "end": 358.82
+  },
+  {
+   "word": "a",
+   "start": 358.82,
+   "end": 358.98
+  },
+  {
+   "word": "time",
+   "start": 358.98,
+   "end": 359.3
+  },
+  {
+   "word": "on",
+   "start": 359.3,
+   "end": 359.54
+  },
+  {
+   "word": "each",
+   "start": 359.54,
+   "end": 359.78
+  },
+  {
+   "word": "core",
+   "start": 359.78,
+   "end": 360.135
+  },
+  {
+   "word": "And",
+   "start": 360.735,
+   "end": 360.94
+  },
+  {
+   "word": "jobs",
+   "start": 360.94,
+   "end": 361.34
+  },
+  {
+   "word": "are",
+   "start": 361.34,
+   "end": 361.5
+  },
+  {
+   "word": "how",
+   "start": 361.5,
+   "end": 361.66
+  },
+  {
+   "word": "the",
+   "start": 361.66,
+   "end": 361.82
+  },
+  {
+   "word": "driver",
+   "start": 361.82,
+   "end": 362.3
+  },
+  {
+   "word": "sends",
+   "start": 362.3,
+   "end": 362.62
+  },
+  {
+   "word": "the",
+   "start": 362.62,
+   "end": 362.7
+  },
+  {
+   "word": "stages",
+   "start": 362.7,
+   "end": 363.26
+  },
+  {
+   "word": "out",
+   "start": 363.26,
+   "end": 363.335
+  },
+  {
+   "word": "so",
+   "start": 363.82,
+   "end": 364.14
+  },
+  {
+   "word": "one",
+   "start": 364.14,
+   "end": 364.38
+  },
+  {
+   "word": "action",
+   "start": 364.38,
+   "end": 364.86
+  },
+  {
+   "word": "can",
+   "start": 364.86,
+   "end": 365.1
+  },
+  {
+   "word": "be",
+   "start": 365.1,
+   "end": 365.26
+  },
+  {
+   "word": "more",
+   "start": 365.26,
+   "end": 365.5
+  },
+  {
+   "word": "than",
+   "start": 365.5,
+   "end": 365.74
+  },
+  {
+   "word": "one",
+   "start": 365.74,
+   "end": 365.98
+  },
+  {
+   "word": "job",
+   "start": 365.98,
+   "end": 366.405
+  },
+  {
+   "word": "The",
+   "start": 368.005,
+   "end": 368.08
+  },
+  {
+   "word": "count's",
+   "start": 368.08,
+   "end": 368.56
+  },
+  {
+   "word": "first",
+   "start": 368.56,
+   "end": 368.8
+  },
+  {
+   "word": "stage",
+   "start": 368.8,
+   "end": 369.28
+  },
+  {
+   "word": "ran",
+   "start": 369.28,
+   "end": 369.6
+  },
+  {
+   "word": "four",
+   "start": 369.6,
+   "end": 369.92
+  },
+  {
+   "word": "tasks",
+   "start": 369.92,
+   "end": 370.455
+  },
+  {
+   "word": "because",
+   "start": 370.655,
+   "end": 370.88
+  },
+  {
+   "word": "the",
+   "start": 370.88,
+   "end": 371.12
+  },
+  {
+   "word": "year",
+   "start": 371.12,
+   "end": 371.44
+  },
+  {
+   "word": "was",
+   "start": 371.44,
+   "end": 371.6
+  },
+  {
+   "word": "read",
+   "start": 371.6,
+   "end": 371.84
+  },
+  {
+   "word": "in",
+   "start": 371.84,
+   "end": 372.0
+  },
+  {
+   "word": "four",
+   "start": 372.0,
+   "end": 372.32
+  },
+  {
+   "word": "pieces",
+   "start": 372.32,
+   "end": 372.775
+  },
+  {
+   "word": "Who",
+   "start": 373.575,
+   "end": 373.815
+  },
+  {
+   "word": "chose",
+   "start": 373.815,
+   "end": 374.295
+  },
+  {
+   "word": "four",
+   "start": 374.295,
+   "end": 374.58
+  },
+  {
+   "word": "And",
+   "start": 375.015,
+   "end": 375.255
+  },
+  {
+   "word": "what",
+   "start": 375.255,
+   "end": 375.575
+  },
+  {
+   "word": "happens",
+   "start": 375.575,
+   "end": 375.895
+  },
+  {
+   "word": "with",
+   "start": 375.895,
+   "end": 376.215
+  },
+  {
+   "word": "too",
+   "start": 376.215,
+   "end": 376.455
+  },
+  {
+   "word": "few",
+   "start": 376.455,
+   "end": 376.775
+  },
+  {
+   "word": "pieces",
+   "start": 376.775,
+   "end": 377.415
+  },
+  {
+   "word": "or",
+   "start": 377.415,
+   "end": 377.655
+  },
+  {
+   "word": "far",
+   "start": 377.655,
+   "end": 378.055
+  },
+  {
+   "word": "too",
+   "start": 378.055,
+   "end": 378.215
+  },
+  {
+   "word": "many",
+   "start": 378.215,
+   "end": 378.51
+  },
+  {
+   "word": "That",
+   "start": 379.06,
+   "end": 379.345
+  },
+  {
+   "word": "is",
+   "start": 379.345,
+   "end": 379.585
+  },
+  {
+   "word": "the",
+   "start": 379.585,
+   "end": 379.825
+  },
+  {
+   "word": "next",
+   "start": 379.825,
+   "end": 380.065
+  },
+  {
+   "word": "episode",
+   "start": 380.065,
+   "end": 380.64
+  }
+ ]
+}
