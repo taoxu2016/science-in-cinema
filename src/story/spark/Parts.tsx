@@ -2,8 +2,8 @@ import React, {useLayoutEffect, useRef} from 'react';
 import * as THREE from 'three';
 import {clamp} from '../kit';
 import type {V3} from '../model';
-import {AMBER, CYAN, FILE_TOP, PAPER, PICK, STEEL, VIOLET, columnSpans, columnX, slotOffset,
-  type ArchiveDrawerView, type DiskView, type MachineView, type PartView, type PlanPaneView, type SheetView, type SparkState, type WorkerView} from './model';
+import {AMBER, CYAN, FIELD_MAX, FILE_TOP, PAPER, PICK, STEEL, VIOLET, columnSpans, columnX, slotOffset,
+  type ArchiveDrawerView, type DiskView, type FieldView, type MachineView, type PartView, type PlanPaneView, type SheetView, type SparkState, type WorkerView} from './model';
 
 // Draws a SparkState. Nothing here knows about time. Every line is geometry: thin boxes, gathered by a Pen and drawn
 // as two instanced meshes (one that glows, one that is solid), so a frame of thousands of dashes costs two draw calls.
@@ -50,11 +50,11 @@ class Pen {
 }
 
 const MAX = 9000;
-const Boxes: React.FC<{items: Box[]; glow?: boolean}> = ({items, glow}) => {
+const Boxes: React.FC<{items: Box[]; glow?: boolean; max?: number}> = ({items, glow, max = MAX}) => {
   const ref = useRef<THREE.InstancedMesh>(null);
   useLayoutEffect(() => {
     const mesh = ref.current!, m = new THREE.Matrix4(), x = new THREE.Vector3(), y = new THREE.Vector3(), z = new THREE.Vector3();
-    const n = Math.min(items.length, MAX);
+    const n = Math.min(items.length, max);
     for (let i = 0; i < n; i++) {
       const b = items[i];
       x.set(...sub(b.b, b.a)); const len = x.length(); x.normalize();
@@ -68,7 +68,7 @@ const Boxes: React.FC<{items: Box[]; glow?: boolean}> = ({items, glow}) => {
     mesh.count = n; mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor!.needsUpdate = true;
   });
   return (
-    <instancedMesh ref={ref} args={[undefined, undefined, MAX]} frustumCulled={false} renderOrder={glow ? 3 : 0}>
+    <instancedMesh ref={ref} args={[undefined, undefined, max]} frustumCulled={false} renderOrder={glow ? 3 : 0}>
       <boxGeometry args={[1, 1, 1]} />
       {glow ? <meshBasicMaterial toneMapped={false} transparent depthWrite={false} blending={THREE.AdditiveBlending} /> : <meshLambertMaterial />}
     </instancedMesh>
@@ -299,6 +299,32 @@ const Sheet: React.FC<{s: SheetView; k: number}> = ({s, k}) => {
   );
 };
 
+// ---- A field: many small things, each a rectangle with an outline of light, perhaps a dark floor, and blocks of light in it.
+// It gives its boxes to a pen of its own. A field on the pane is not dimmed with the table (the pane never is).
+function drawField(f: FieldView, pen: Pen, pane: PlanPaneView | undefined, k: number) {
+  const lw = f.line ?? 0.006, [on, off] = f.dash ?? [0.02, 0.014];
+  let at: (x: number, z: number, h?: number) => V3, up: V3 = UP, live = k;
+  if (f.on === 'pane') {
+    if (!pane || pane.show < 0.01) return;
+    const a = (pane.tilt * Math.PI) / 180, nrm: V3 = [0, Math.sin(a), Math.cos(a)];
+    at = (u, v, n = 0) => [pane.at[0] + u, pane.at[1] + v * Math.cos(a) + (0.016 + n) * nrm[1], pane.at[2] - v * Math.sin(a) + (0.016 + n) * nrm[2]];
+    up = nrm; live = pane.show;
+  } else {
+    const y = f.y ?? 0.012;
+    at = (x, z, h = 0) => [x, y + h, z];
+  }
+  for (const it of f.items) {
+    const [cx, cz] = it.at, hw = it.w / 2, hd = it.d / 2;
+    if (f.on === 'table' && (it.floor ?? 0) > 0.004) pen.block(at(cx - hw, cz, -0.004), at(cx + hw, cz, -0.004), mixc('#03070a', '#1b2a35', clamp(it.floor ?? 0), k), it.d, 0.008);
+    if (it.gain > 0.004) pen.path([at(cx - hw, cz - hd), at(cx + hw, cz - hd), at(cx + hw, cz + hd), at(cx - hw, cz + hd), at(cx - hw, cz - hd)], 1,
+      hot(it.tint ?? STEEL, it.gain * live), {dash: !!it.dash, w: lw, h: lw * 0.6, up, on, off});
+    for (const b of it.blocks ?? []) if (b.gain > 0.004 && b.w > 1e-4) {
+      const x = cx + b.at[0], z = cz + b.at[1];
+      pen.line(at(x - b.w / 2, z, b.h / 2), at(x + b.w / 2, z, b.h / 2), hot(b.tint, b.gain * live), b.d, b.h, up);
+    }
+  }
+}
+
 /** One table of the Spark model. */
 export const SparkParts: React.FC<{s: SparkState; pool: THREE.Texture}> = ({s, pool}) => {
   const pen = new Pen(), k = 1 - 0.8 * (s.dim ?? 0);
@@ -316,11 +342,18 @@ export const SparkParts: React.FC<{s: SparkState; pool: THREE.Texture}> = ({s, p
   );
   for (const c of s.chips ?? []) if (c.show > 0.01) pen.line([c.at[0] - c.w / 2, c.at[1], c.at[2]], [c.at[0] + c.w / 2, c.at[1], c.at[2]], hot(c.tint, (0.8 + 1.1 * (c.lit ?? 0)) * c.show * k), c.d, 0.016);
   for (const p of s.paths ?? []) if (p.f > 0.004) pen.path(p.pts, p.f, hot(p.tint ?? VIOLET, (p.gain ?? 1.6) * (p.opacity ?? 1)), {dash: p.dash !== false, w: p.w ?? 0.024});
+  let field: React.ReactElement | null = null;
+  if (s.fields?.length) {
+    const fp = new Pen();
+    for (const f of s.fields) drawField(f, fp, s.pane, k);
+    field = <><Boxes items={fp.solid} max={FIELD_MAX} /><Boxes items={fp.glow} glow max={FIELD_MAX} /></>;
+  }
   return (
     <group position={s.origin ?? [0, 0, 0]} scale={s.scale ?? 1}>
       {parts}
       <Boxes items={pen.solid} />
       <Boxes items={pen.glow} glow />
+      {field}
     </group>
   );
 };

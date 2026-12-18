@@ -2,9 +2,9 @@ import {boomCamera, clamp, cueTime, ease, lerp, type CamPose, type Word} from '.
 import type {ModelState, TextView, V3} from '../../story/model';
 import {PART, STEEL, VIOLET, archive, between, drawerAt, machines, packBlock, packDir, packLevel, packMark, packOutline, paneAt, planPane, slotAt,
   type PaneLine, type PartLook, type PartView, type PathView, type View} from '../../story/spark/model';
-import {AIM, ALL_AIM, ALL_AT, ALL_PIECES, ALL_TASKS, COUNT_AT, COUNT_TASKS, FILES25, FILES_LIT, L, MAX_PARTITION_BYTES, MiB, NEAR_VIEW, OPEN_COST,
-  ORDER25, PLAN_DIM, REST_FILES, YEAR0, YEAR_FILES, Y2025, countPlan, drawerFiles, driverTag, executorTags, guessesEndCells, notebookText,
-  paneWord, piecesInSlots, planLabels, runTimes, sparkModel, viewAt} from './stage';
+import {AIM, ALL_AIM, ALL_AT, ALL_PIECES, ALL_TASKS, BARS_VIEW, COUNT_AT, COUNT_TASKS, FILES25, FILES_LIT, GUESSES_END_VIEW, L, MAX_PARTITION_BYTES, MiB,
+  OPEN_COST, ORDER25, PACK_VIEW, PLAN_DIM, REST_FILES, YEAR0, YEAR_FILES, Y2025, countPlan, drawerFiles, driverTag, executorTags, paneWord, piecesInSlots,
+  planLabels, runTimes, sparkModel, viewAt} from './stage';
 import {arc, along, task} from '../spark02/stages';
 import {yearLabels} from '../../story/spark/model';
 import type {Spark03Times} from './times';
@@ -13,8 +13,8 @@ import type {Spark03Times} from './times';
 // adds an opening cost to each, shares the total among the cores, and packs the files into pieces, largest first. All of
 // it happens on the pane, the driver; the pieces then go down to the cores as tasks. It starts on Guesses' last picture
 // (stage.ts, guessesEnd*). Times are the narration's (public/spark03/words.json):
-//   "Spark chose four from two things it knows before it reads a single receipt:"   the pieces in the slots go; the notebook
-//                                                                     steps away; the camera comes to the pane and the table
+//   "Spark chose four from two things it knows before it reads a single receipt:"   the pieces in the slots go (the run is
+//                                                                     replayed below); the count's plan steps off the pane
 //   "how many bytes, and how many cores."                             each of 2025's files lights in the drawer, and its bytes rise
 //                                                                     onto the pane above it as a bar (cyan, faint: a size, not
 //                                                                     receipts); on "cores" the four cores' lights pulse
@@ -84,21 +84,21 @@ const S1 = 0.055;                                                   // 2025: the
 const S2 = 0.01156;                                                 // the ceiling: 128 MiB from the pieces' foot to near the top
 const V_ROW = 0.1, V_FOOT = 0.36, V_MARK = 0.2, V_BAR = 1.6;        // bars over the drawers; the pieces' foot; cores drawn; the long bar
 const BAR_W = 0.05, ROW_PITCH = 0.072, PIECE_W = 0.28, FILL_W = 0.2;
-const U4 = [-1.2, -0.4, 0.4, 1.2], U8 = (j: number) => -1.4 + 0.4 * j, U16 = (j: number) => -1.4 + 0.2 * j, U5 = [-1.6, -0.8, 0, 0.8, 1.6];
+export const U4 = [-1.2, -0.4, 0.4, 1.2], U8 = (j: number) => -1.4 + 0.4 * j, U16 = (j: number) => -1.4 + 0.2 * j, U5 = [-1.6, -0.8, 0, 0.8, 1.6];
 const LEVEL: [number, number] = [-1.95, 1.95];                      // the floor's and the ceiling's reach
 /** A file's bar in the row over its drawer. */
 const rowU = (i: number, s: number) => drawerAt(L, i)[0] + (s - 3.5) * ROW_PITCH;
-const CAP = OPEN_COST / MiB;                                        // 4
+export const CAP = OPEN_COST / MiB;                                        // 4
 /** 2025's files by rank (0 the largest): their bytes in MiB. */
-const BR = ORDER25.map((s) => FILES25[s].bytes / MiB);
+export const BR = ORDER25.map((s) => FILES25[s].bytes / MiB);
 const PILE = BR.reduce((a, b) => a + b + CAP, 0);                  // 62.5: "about sixty"
 const BAR_L = -(PILE * S1) / 2;                                     // the long bar, centred over the cores
 /** Where rank r starts along the long bar (largest first), in MiB. */
 const barOff = (r: number) => BR.reduce((a, b, k) => a + (k < r ? b + CAP : 0), 0);
 /** The pieces the run made on four cores: rank r goes to the run's piece, after the files of that piece before it. */
-const PIECE4 = BR.map((_, r) => FILES25[ORDER25[r]].piece);
-const off4 = (r: number) => BR.reduce((a, b, k) => a + (k < r && PIECE4[k] === PIECE4[r] ? b + CAP : 0), 0);
-const AIM4 = AIM[4] / MiB, AIM8 = AIM[8] / MiB, AIM16 = AIM[16] / MiB, CEIL = MAX_PARTITION_BYTES / MiB;
+export const PIECE4 = BR.map((_, r) => FILES25[ORDER25[r]].piece);
+export const off4 = (r: number) => BR.reduce((a, b, k) => a + (k < r && PIECE4[k] === PIECE4[r] ? b + CAP : 0), 0);
+export const AIM4 = AIM[4] / MiB, AIM8 = AIM[8] / MiB, AIM16 = AIM[16] / MiB, CEIL = MAX_PARTITION_BYTES / MiB;
 
 /** Where a block is: its middle, which way it points (degrees, 0 standing, 90 lying), and how wide it is. */
 type Pose = {u: number; v: number; a: number; w: number};
@@ -167,16 +167,12 @@ function allTimes(T: PiecesTimes, k: number): {fly: number; from: number; to: nu
   return {fly: frees, from: frees + fly, to: frees + fly + (ALL_RUN[k].to - ALL_RUN[k].from) * s};
 }
 
-// ---- the camera: from Guesses' NEAR_VIEW to the whole pane and the cores under it (bytes and cores); close on 2025's
-// drawer and the bars for the arithmetic; then back to the whole pane, held to the end
-/** The pane, whole, and the four cores under it; the notebook gone. */
-export const PACK_VIEW: View = {target: [0.2, 1.3, -1.6], az: 3, el: 18, dist: 11.6};
-/** Close on 2025's drawer and the bars over it. */
-const BARS_VIEW: View = {target: [2.5, 0.85, -2.2], az: 0, el: 20, dist: 6.2};
+// ---- the camera: Guesses' last view, the whole pane and the cores under it (bytes and cores); close on 2025's drawer and the
+// bars for the arithmetic; then back to the whole pane, held to the end
 export function piecesCamera(t: number, S: Spark03Times): CamPose {
   const T = S.pieces, v = (time: number, view: View) => viewAt(T.start, time, view);
-  return boomCamera([{t: T.start, ...NEAR_VIEW}, v(T.start + 0.5, NEAR_VIEW), v(T.howBytes - 0.6, PACK_VIEW), v(T.cores + 0.6, PACK_VIEW),
-    v(T.adds + 0.9, BARS_VIEW), v(T.year - 0.4, BARS_VIEW), v(T.year + 1.4, PACK_VIEW), v(T.end, PACK_VIEW)], t);
+  return boomCamera([{t: T.start, ...GUESSES_END_VIEW}, v(T.cores + 0.6, PACK_VIEW), v(T.adds + 0.9, BARS_VIEW), v(T.year - 0.4, BARS_VIEW),
+    v(T.year + 1.4, PACK_VIEW), v(T.end, PACK_VIEW)], t);
 }
 
 /** Everything on the pane and the table at time t. */
@@ -344,11 +340,9 @@ function piecesSpark(t: number, S: Spark03Times) {
 // ---- the words: the arithmetic beside its parts, each as it is said
 export function piecesState(t: number, S: Spark03Times): ModelState {
   const T = S.pieces, {spark, scale, planOn} = piecesSpark(t, S);
-  const level = 1 - ease(T.start + 0.4, T.start + 1.6, t);
   const b0 = FILES25[0].bytes / MiB, rowLeft = rowU(Y2025, 0) - BAR_W / 2 - 0.05;       // the first bar in the row: the drawer's first file
   const capOn = ease(capAt(T, 0), capAt(T, 0) + 0.3, t);
   const texts: TextView[] = [
-    notebookText(guessesEndCells(), level),
     ...yearLabels(L, YEAR0, {pull: (i) => spark.archive[i].pull, opacity: (i) => 1 - 0.6 * spark.archive[i].dim}),
     ...planLabels({ex: 1, opacity: planOn}), driverTag(1), ...executorTags(1),
     paneWord('capMB', rowLeft, V_ROW + (b0 + CAP / 2) * S1, '4 MB', capOn * (1 - ease(T.so - 0.1, T.so + 0.3, t))),

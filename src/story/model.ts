@@ -57,6 +57,7 @@ export type SparkUiQuery = {
   edges: (string | null)[];         // the label on the edge below each node (none under the last)
   edgeLit?: number[];               // how lit each edge's label is
   card?: {show: number; under: number; lines: SparkUiLine[]};   // node `under`'s details, opened from it over the graph below (as the UI's tooltip does)
+  compact?: boolean;                // node names a size smaller (a narrow column: two pages side by side). Left out: the usual size
 };
 /** The Spark UI, close up, in the channel's dark: the tab bar, then a list (a table), or queries opened side by side. */
 export type SparkUiView = {
@@ -66,6 +67,7 @@ export type SparkUiView = {
     lines?: SparkUiLine[];            // lines between the title and the heading (a stage page's summary)
     colShow?: number[];               // each column's share of its width, 0..1 (a column coming into the close-up or leaving it; clipped)
     headLit?: number[];               // each column's heading lit, 0..1 (when its word is talked about)
+    wrap?: boolean;                   // cells wrap onto more lines, as the UI wraps a long description, and rows grow to fit. Left out: one line
     rows: {cells: string[]; show?: number; lit?: number; tint?: string; link?: number[];   // link: columns printed as links
       marks?: {col: number; text: string; tint: string; on: number}[]}[]};   // parts of a cell lit in a colour
   queries?: {show: number; widths: number[]; items: SparkUiQuery[]};

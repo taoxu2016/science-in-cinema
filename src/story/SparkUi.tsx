@@ -75,7 +75,7 @@ const Query: React.FC<{q: SparkUiQuery; width: number}> = ({q, width}) => {
               <div style={{position: 'absolute', top: tops[i], left: mid, transform: 'translateX(-50%)', minWidth: 120, padding: '0 16px', height: nodeH(n), boxSizing: 'border-box', borderRadius: 10,
                 border: `2px solid ${mixA(C.node, tint, lit, 0.55 + 0.45 * lit)}`, background: rgba(tint, 0.08 + 0.14 * lit),
                 boxShadow: lit > 0.01 ? `0 0 ${22 * lit}px ${rgba(tint, 0.45 * lit)}` : 'none', textAlign: 'center'}}>
-                <div style={{height: NODE - 4, font: `600 23px/${NODE - 4}px ${SANS}`, letterSpacing: -0.1, color: mix('#e2f4fb', '#ffffff', lit), whiteSpace: 'nowrap'}}>{n.name}</div>
+                <div style={{height: NODE - 4, font: `600 ${q.compact ? 20 : 23}px/${NODE - 4}px ${SANS}`, letterSpacing: -0.1, color: mix('#e2f4fb', '#ffffff', lit), whiteSpace: 'nowrap'}}>{n.name}</div>
                 {shownLines(n) > 0.01 ? <div style={{textAlign: 'left', paddingBottom: 6, overflow: 'hidden'}}>{n.lines!.filter((l) => (l.show ?? 1) > 0.01).map((l, k) => <Line key={k} l={l} />)}</div> : null}
               </div>
             </React.Fragment>
@@ -188,11 +188,12 @@ export const SparkUi: React.FC<{ui: SparkUiView}> = ({ui}) => {
           {L.rows.map((r, k) => {
             const lit = r.lit ?? 0, tint = r.tint ?? C.node;
             return (
-              <div key={k} style={{display: 'flex', alignItems: 'center', height: 58, borderBottom: `1px solid ${C.rule}`, opacity: r.show ?? 1, background: rgba(tint, 0.12 * lit),
-                boxShadow: lit > 0.01 ? `inset 4px 0 0 ${rgba(tint, lit)}` : 'none'}}>
+              <div key={k} style={{display: 'flex', alignItems: 'center', ...(L.wrap ? {minHeight: 58, padding: '9px 0', boxSizing: 'border-box'} : {height: 58}), borderBottom: `1px solid ${C.rule}`,
+                opacity: r.show ?? 1, background: rgba(tint, 0.12 * lit), boxShadow: lit > 0.01 ? `inset 4px 0 0 ${rgba(tint, lit)}` : 'none'}}>
                 {r.cells.map((c, i) => {
                   const color = mix(r.link?.includes(i) ? C.link : C.text, '#f4fcff', lit * 0.7), marks = r.marks?.filter((m) => m.col === i);
-                  return <div key={i} style={{width: colW(L, i), paddingLeft: i === 0 ? 8 : 0, boxSizing: 'border-box', font: `500 25px ${SANS}`, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap',
+                  return <div key={i} style={{width: colW(L, i), paddingLeft: i === 0 ? 8 : 0, paddingRight: L.wrap ? 16 : 0, boxSizing: 'border-box', font: `500 25px${L.wrap ? '/34px' : ''} ${SANS}`,
+                    fontVariantNumeric: 'tabular-nums', whiteSpace: L.wrap ? 'normal' : 'nowrap', overflowWrap: L.wrap ? 'anywhere' : undefined,
                     color, ...colClip(L, i)}}>{marks?.length ? marked(c, marks, color) : c}</div>;
                 })}
               </div>

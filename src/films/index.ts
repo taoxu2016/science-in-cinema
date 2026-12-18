@@ -16,5 +16,5 @@ export const FILMS: Film[] = [
   SPARK,     // Spark series, episode 0: Where does the time go?
   SPARK01,   // Spark series, episode 1: Why is my Spark notebook fast until the last cell?
   SPARK02,   // Spark series, episode 2: What actually happens when Spark executes your code?
-  SPARK03,   // Spark series, episode 3: Why do partitions make or break Spark performance? (Pieces built)
+  SPARK03,   // Spark series, episode 3: Why do partitions make or break Spark performance? (all nine scenes built)
 ];

@@ -94,11 +94,32 @@ export type WorkerView = {key: string; at: V3; w: number; d: number; h: number; 
 /** A sheet of paper with a list on it: the lookup card (the directory). stand 0 lying flat .. 1 upright, facing the viewer. */
 export type SheetView = {key: string; at: V3; w: number; h: number; show: number; stand?: number; glow?: number; tint?: string};
 
+/** Many small things at once (Episode 3: 2,000 folders and their 8,000 files, 250 pieces, 200 shuffle slots). The pen draws
+ *  at most 9,000 boxes a frame, and one dashed outline costs dozens, so a field is drawn with its own two instanced meshes
+ *  (up to FIELD_MAX boxes) and never takes lines from the rest of the picture. Each item is a small rectangle: lying on the
+ *  table (`on: 'table'`: at [x, z], w across, d deep) or on the pane (`on: 'pane'`: at [u, v] in the pane's own coordinates,
+ *  w across, d up its face). Its outline is a line of light (gain 0: none), dashed while it is planned; on the table it can
+ *  have a dark floor; its blocks are what lies in it (a folder's files, a piece's caps, a pile), each a block of light. */
+export type FieldView = {key: string; on: 'table' | 'pane'; items: FieldItem[];
+  line?: number;                     // the outlines' width (default 0.006)
+  dash?: [number, number];           // a dashed outline's dash and gap (default 0.02 and 0.014)
+  y?: number};                       // a table field's height (default 0.012: just above the table)
+export type FieldItem = {at: [number, number]; w: number; d: number;
+  gain: number;                      // its outline's brightness (0: none)
+  tint?: string;                     // its outline's colour (default STEEL)
+  dash?: boolean;                    // dashed: planned (give it VIOLET)
+  floor?: number;                    // 0..1: a dark tile under it (table only)
+  blocks?: FieldBlock[]};
+/** A block of light in an item: at is from the item's middle, w across, d deep (or up the pane), h high (off the glass). */
+export type FieldBlock = {at: [number, number]; w: number; d: number; h: number; tint: string; gain: number};
+export const FIELD_MAX = 40000;
+
 export type SparkState = {
   origin?: V3; scale?: number;       // a whole table drawn somewhere else (before and after, side by side)
   dim?: number;                      // 0..1: everything dims but the plan pane
   machines: MachineView[]; parts: PartView[]; archive: ArchiveDrawerView[];
   pane?: PlanPaneView; paths?: PathView[]; disks?: DiskView[]; sheets?: SheetView[]; chips?: ChipView[]; workers?: WorkerView[];
+  fields?: FieldView[];              // drawn last, with their own meshes (Episode 3). Left out: none
 };
 
 // ---- the layout: where everything stands. Every count is a parameter.

@@ -1,4 +1,12 @@
 import {cueTime, type Word} from '../../story/kit';
+import {fewTimes, type FewTimes} from './few';
+import {filesTimes, type FilesTimes} from './files';
+import {mergeTimes, type MergeTimes} from './merge';
+import {proofTimes, type ProofTimes} from './proof';
+import {ruleTimes, type RuleTimes} from './rule';
+import {nextTimes, type NextTimes} from './next';
+import {fourTimes, type FourTimes} from './four';
+import {guessesTimes, type GuessesTimes} from './guesses';
 import {piecesTimes, type PiecesTimes} from './pieces';
 
 // Spark series, Episode 3, "Why do partitions make or break Spark performance?": where each scene starts and stops in the
@@ -33,8 +41,12 @@ export function spark03Spans(words: Word[]): Record<SceneKey, Span> {
 }
 
 /** The film's table of cue times. Each scene adds its own entry as it is built. */
-export type Spark03Times = {spans: Record<SceneKey, Span>; pieces: PiecesTimes};
+export type Spark03Times = {spans: Record<SceneKey, Span>; four: FourTimes; guesses: GuessesTimes; pieces: PiecesTimes; few: FewTimes; files: FilesTimes; merge: MergeTimes; proof: ProofTimes; rule: RuleTimes; next: NextTimes};
 export const spark03Times = (words: Word[], _duration: number): Spark03Times => {
   const spans = spark03Spans(words);
-  return {spans, pieces: piecesTimes(words, spans.pieces.start, spans.pieces.end)};
+  return {spans, four: fourTimes(words, spans.four.start, spans.four.end), guesses: guessesTimes(words, spans.guesses.start, spans.guesses.end),
+    pieces: piecesTimes(words, spans.pieces.start, spans.pieces.end), few: fewTimes(words, spans.few.start, spans.few.end),
+    files: filesTimes(words, spans.files.start, spans.files.end), merge: mergeTimes(words, spans.merge.start, spans.merge.end),
+    proof: proofTimes(words, spans.proof.start, spans.proof.end), rule: ruleTimes(words, spans.rule.start, spans.rule.end),
+    next: nextTimes(words, spans.next.start, spans.next.end)};
 };
