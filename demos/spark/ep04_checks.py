@@ -1,6 +1,6 @@
 """Tutorial Episode 4 ("Why does Spark shuffle data, and why is it so expensive?"): what the demo really does.
-python3 -I demos/spark/ep04_checks.py          (about 6 to 10 minutes; writes public/spark04/ui.json for the film)
-Needs pyspark and lz4: `pip install --break-system-packages pyspark pyarrow lz4`.
+python3 -I demos/spark/ep04_checks.py          (about 15 minutes; writes public/spark04/ui.json for the film)
+Needs pyspark with Spark Connect's client, pyarrow and lz4: `pip install --break-system-packages "pyspark[connect]" pyarrow lz4`.
 
 Episode 3 ended with each executor's disk tray pulled out, holding the files the totals' first stage wrote, and three
 questions: What is in those files? Why is moving them so expensive? And what happens when a machine that holds them dies?
@@ -25,7 +25,9 @@ Sections:
     the shuffle partition Spark's hash gives it, pmod(hash(store), 200).
  2. What crosses: the same year repartitioned by store and written, so every receipt crosses (the same 200 partitions,
     by the same hash), against the totals, where four tasks' partial sums cross. Bytes written, bytes and blocks fetched
-    from the other executor and read locally, fetch wait, records; and the files decoded again.
+    from the other executor and read locally, fetch wait, records; and the files decoded again. Then the plans (nothing runs)
+    of four questions, to see what Spark leaves out before an exchange on its own: a filter after repartition, a Python UDF
+    filter after it, two columns selected after it, and a filter on the totals.
  3. A second action: totals.collect() twice (the second finds the files and skips the first stage), and the actions that
     plan again and shuffle again (count, show, write).
  4. A machine dies, between actions: after two collects, the executor holding two of the four map outputs is killed
@@ -34,7 +36,15 @@ Sections:
     enough to be caught, an executor is killed while it runs. Repeated. Then the same write, AQE off, with nothing killed.
  6. The live UI's own pages (the Stages tab and two stage pages, saved in out/ep04-ui, not in git): the retries as the
     Stages tab marks them, and each stage page's shuffle line.
-At the end, one check for each figure and claim the script states (script draft 1, 18 December 2026).
+ 7. A whole machine goes silent: a worker and its executor frozen with SIGSTOP, so that nothing exits and no connection
+    closes, as when a machine dies. Timed until the driver removes the executor, then the next collect. Repeated, with a
+    new worker started between the trials; the frozen processes are then killed. This runs as a second application, on
+    workers with host addresses of their own (127.0.0.2, 127.0.0.3, 127.0.0.4: this machine's loopback). Spark tells
+    machines apart by host name, and when a worker is reported lost it drops the outputs of every executor on that host,
+    so with both workers on one host name the loss of one would have dropped them all.
+ 8. Spark Connect: in a process of its own, the same totals collected three times through a Spark Connect server
+    (`SparkSession.builder.remote('local[4]')`), to see whether a second collect finds the shuffle's files.
+At the end, one check for each figure and claim the script states (script draft 2, 18 December 2026).
 
 Rerun after any change here, and take every number in the script from what it prints. The kills are real: they use
 os.kill on the executor's own Java process, found by its command line (--executor-id)."""
@@ -44,7 +54,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # works under p
 import lz4.block
 import pyspark
 from pyspark.sql import SparkSession
-from pyspark.sql.functions import col, regexp_extract, hash as spark_hash, pmod, lit
+from pyspark.sql.functions import col, regexp_extract, hash as spark_hash, pmod, lit, udf
+from pyspark.sql.types import BooleanType
 from common import receipts, snapshot, _get, DATA, ROOT
 
 MB = 1024 * 1024
@@ -437,7 +448,7 @@ try:
                     'checks': {
                         'oneSegmentEachStore': all(len(v) == len(files) and len({p for p, _ in v}) == 1 for v in seen.values()),
                         'segmentIsHash': all(hashed[k] == seen[k][0][0] for k in hashed),
-                        'sumsMatch': len(spark_totals) == len(sums) and all(abs(float(spark_totals[k]) * 100 - sums[k]) < 0.5 for k in spark_totals),
+                        'sumsMatch': len(spark_totals) == len(sums) and all(spark_totals[k] * 100 == sums[k] for k in spark_totals),   # decimal: exact, in whole cents
                         'bytesMatch': sum(o['dataBytes'] for o in outputs) == ms['shuffleWriteBytes'],
                         'rowsMatch': sum(len(s['stores']) for o in outputs for s in o['segments']) == ms['shuffleWriteRecords']}}
     print(f'   stores per segment: {fig["files"]["storesPerSegment"]}; S-1042: {fig["files"]["storesEach"].get("S-1042")}')
@@ -473,6 +484,28 @@ try:
     print(f'   crossing: totals {ms["shuffleWriteBytes"]:,} B / {ms["shuffleWriteRecords"]:,} rows; every receipt {wm["shuffleWriteBytes"]:,} B /'
           f' {wm["shuffleWriteRecords"]:,} rows ({fig["crossing"]["ratio"]}x); 2025 as Parquet {year_bytes:,} B')
 
+    print('-- what Spark leaves out before an exchange on its own (the plans only; nothing runs)')
+    def plan_text(df): return df._jdf.queryExecution().executedPlan().toString()
+    def filter_below_exchange(txt):
+        lines = [l for l in txt.split('\n') if l.strip()]
+        ex = next((i for i, l in enumerate(lines) if 'Exchange' in l), None)
+        hits = [i for i, l in enumerate(lines) if 'Filter ' in l]          # a Filter step (not the scan's DataFilters or PushedFilters)
+        return ex is not None and bool(hits) and min(hits) > ex
+    big = udf(lambda a: a is not None and a > 50, BooleanType())
+    cases = {'filterAfterRepartition': ns['y2025'].repartition('store').filter(col('amount') > 50),
+             'udfFilterAfterRepartition': ns['y2025'].repartition('store').filter(big(col('amount'))),
+             'selectAfterRepartition': ns['y2025'].repartition('store').select('store', 'amount'),
+             'filterOnTheTotal': ns['totals'].filter(col('sum(amount)') > 10000)}
+    fig['leftOut'] = {}
+    for k, df in cases.items():
+        txt = plan_text(df)
+        fig['leftOut'][k] = {'filterBelowExchange': filter_below_exchange(txt),
+                             'readSchema': [l.split('ReadSchema: ')[1].strip() for l in txt.split('\n') if 'ReadSchema: ' in l],
+                             'pushedFilters': [l.split('PushedFilters: ')[1].split(', ReadSchema')[0] for l in txt.split('\n') if 'PushedFilters: ' in l],
+                             'plan': txt}
+        print(f'   {k:<26} filter below the exchange: {fig["leftOut"][k]["filterBelowExchange"]} | read {fig["leftOut"][k]["readSchema"]}'
+              f' | pushed to the scan {fig["leftOut"][k]["pushedFilters"]}')
+
     print('== 3. A second action: which ones find the files, which plan again')
     def actions(label, f):
         s0 = snapshot(); t = time.time(); f(); dt = round(time.time() - t, 3); time.sleep(1.5)
@@ -490,6 +523,13 @@ try:
 
     print('== 4. A machine dies between two actions (kills, repeated)')
     fig['deathBetween'] = []
+    THREE = {'data', 'index', 'checksum.ADLER32'}
+    def kinds_now(shuffle, label):
+        """Which of its three files each map output of one shuffle has on the disks, as kept under out/ep04-kept/<label>."""
+        out = collections.defaultdict(set)
+        for f in glob.glob(os.path.join(KEPT, label, 'w*', '**', f'shuffle_{shuffle}_*_0.*'), recursive=True):
+            name = os.path.basename(f); out[int(name.split('_')[2])].add(name.split('.', 1)[1])
+        return dict(out)
     def outputs_now(shuffle, label):
         """The map outputs of one shuffle on the disks, as kept under out/ep04-kept/<label>: {map task id: (disk, data bytes, data file's bytes)}."""
         root = os.path.join(KEPT, label)
@@ -534,6 +574,8 @@ try:
                'survivorsUnchanged': all(m in now and now[m][2] == before[m][2] for m in survivors),
                'newFiles': sorted(set(now) - set(before)),
                'lostFilesStillOnDisk': all(x['task'] in now for x in lost),   # still there, but no process serves them
+               'lostKindsStillOnDisk': all(kinds_now(sh4, f'third{trial}').get(x['task']) == THREE for x in lost),
+               'newKinds': all(kinds_now(sh4, f'third{trial}').get(m) == THREE for m in sorted(set(now) - set(before))),
                'remadeIdentical': all(t['task'] in now and x['task'] in now and now[t['task']][2] == now[x['task']][2]
                                       for t in rt for x in lost if x['index'] == t['partition']),   # the same bytes as the lost file
                'readAfter': rred[-1]['shuffleReadRecords'] if rred else None}
@@ -599,11 +641,128 @@ try:
     print(f'   Stages tab: "Failed Stages (n)" {fig["uiText"]["failedStagesHeading"]}; "(retry n)" shown for {fig["uiText"]["retries"]}')
     print(f'   the totals\' first stage page: Shuffle Write Size / Records: {fig["uiText"]["firstStageShuffleWrite"]};'
           f' second: Shuffle Read Size / Records: {fig["uiText"]["secondStageShuffleRead"]}')
+
+    spark.stop(); time.sleep(4)
+
+    print('== 7. A whole machine goes silent: its worker and executor frozen with SIGSTOP (no exit, no closed connections; repeated),'
+          ' in a second application, on two workers with host addresses of their own')
+    # Spark tells machines apart by their host names. Both workers above share this machine's name, so when a worker is reported
+    # lost, Spark drops the outputs of every executor on that host, here all of them (found by the run of 18 December 2026, 14:30).
+    # So for this section the two workers get host addresses of their own (127.0.0.2 and 127.0.0.3, both this machine's loopback),
+    # and Spark sees two machines, as on a real cluster: the second stage fetches from the other one over the network by itself.
+    for pp in procs[1:]: pp.terminate()
+    time.sleep(5); subprocess.run(['pkill', '-f', 'CoarseGrainedExecutorBackend']); time.sleep(2)
+    def start_worker(n):
+        os.makedirs(os.path.join(DISK, f'h{n}'), exist_ok=True)
+        procs.append(subprocess.Popen([cls, 'org.apache.spark.deploy.worker.Worker', '--host', f'127.0.0.{n}', '--cores', '2', '--memory', '1g',
+                                       '--webui-port', str(8090 + n), '--work-dir', os.path.join(DISK, f'hwork{n}'), 'spark://127.0.0.1:7077'],
+                                      env={**env, 'SPARK_LOCAL_DIRS': os.path.join(DISK, f'h{n}')}, start_new_session=True,
+                                      stdout=open(os.path.join(logs, f'ep04-worker-h{n}.log'), 'w'), stderr=subprocess.STDOUT))
+    # Each worker (and the executors it starts) runs in a session of its own. A process stopped with SIGSTOP is sent SIGCONT by
+    # the kernel when its process group becomes orphaned, as happens to the demo's own group when the shell that started it exits:
+    # the frozen machine would come back (it did once, 18 December 2026, 14:39). A group in its own session cannot become so.
+    start_worker(2); start_worker(3); time.sleep(10)
+    spark = session(host_local_default=False)
+    ns7 = namespace(spark)
+    for r in range(3): run(spark, pq, CELLS + [TOTALS, ROWS], ns7)    # warm-up
+    fig['silentExecutors'] = [{'id': e['id'], 'hostPort': e['hostPort']} for e in _get('allexecutors')]
+    print('   executors:', [(e['id'], e['hostPort']) for e in fig['silentExecutors']])
+    def master_workers():
+        return [{'id': w['id'], 'host': w.get('host'), 'state': w['state'], 'lastHeartbeat': w.get('lastheartbeat')}
+                for w in json.load(urllib.request.urlopen('http://127.0.0.1:8080/json/'))['workers']]
+    def proc_state(pid):
+        try: return open(f'/proc/{pid}/stat').read().rsplit(')', 1)[1].split()[0]
+        except FileNotFoundError: return 'gone'
+    def parent_pid(pid): return int(open(f'/proc/{pid}/stat').read().rsplit(')', 1)[1].split()[1])
+    def worker_pids_by_host():
+        out = {}
+        for line in subprocess.run(['pgrep', '-fa', 'deploy.worker.Worker'], capture_output=True, text=True).stdout.splitlines():
+            a = line.split()
+            if '--host' in a: out[a[a.index('--host') + 1]] = int(a[0])
+        return out
+    fig['deathSilent'] = []
+    for trial in range(2):
+        cells = run(spark, pq, [TOTALS, ROWS, ROWS], ns7)              # the files on both machines; the second collect skips
+        first = ui_page(cells[1:2]); ms7 = map_stage(first); mt7 = first['tasks'][f'{ms7["id"]}.0']
+        held = collections.defaultdict(list)
+        for t in mt7: held[t['executor']].append({'task': t['task'], 'index': t['partition'], 'records': t['records']})
+        red7 = [x for x in first['stages'] if x['shuffleReadRecords'] == ms7['shuffleWriteRecords']][-1]
+        victim = sorted(held)[0]
+        host = next(e['hostPort'] for e in _get('allexecutors') if e['id'] == victim).rsplit(':', 1)[0]
+        app = spark.sparkContext.applicationId
+        epid = next(int(l.split()[0]) for l in subprocess.run(['pgrep', '-fa', 'CoarseGrainedExecutorBackend'], capture_output=True, text=True).stdout.splitlines()
+                    if f'--executor-id {victim} ' in l + ' ' and f'--app-id {app}' in l)
+        wpid = parent_pid(epid)                                         # the worker that started it
+        assert f'--host\x00{host}\x00' in open(f'/proc/{wpid}/cmdline').read(), (wpid, host)
+        wid = next(w['id'] for w in master_workers() if w['host'] == host and w['state'] == 'ALIVE')   # the master's name for it
+        frozen_at = time.time(); os.kill(wpid, signal.SIGSTOP); os.kill(epid, signal.SIGSTOP); time.sleep(0.2)
+        states_frozen = (proc_state(wpid), proc_state(epid))           # 'T': stopped
+        refrozen = 0
+        while next((e for e in _get('allexecutors') if e['id'] == victim), {}).get('isActive', True) and time.time() - frozen_at < 400:
+            if (proc_state(wpid), proc_state(epid)) != ('T', 'T'):     # something woke the machine: it is silent again only from now
+                print(f'   trial {trial}: the frozen processes were running again ({proc_state(wpid)}, {proc_state(epid)})'
+                      f' {time.time() - frozen_at:.1f} s after the freeze; frozen again, and timed from now')
+                os.kill(wpid, signal.SIGSTOP); os.kill(epid, signal.SIGSTOP); frozen_at = time.time(); refrozen += 1
+            time.sleep(0.5)
+        dead = next(e for e in _get('allexecutors') if e['id'] == victim)
+        noticed = round(epoch(dead['removeTime']) - frozen_at, 1) if dead.get('removeTime') else None
+        states_noticed = (proc_state(wpid), proc_state(epid))          # still stopped when it was noticed
+        states = master_workers()
+        last_beat = next(w['lastHeartbeat'] for w in states if w['id'] == wid) / 1000     # the last heartbeat the master had from it
+        silence = round(epoch(dead['removeTime']) - last_beat, 1) if dead.get('removeTime') else None
+        after = ui_page(run(spark, pq, [ROWS], ns7))
+        rows_ok = sorted((r['store'], r['sum(amount)']) for r in ns7['rows']) == sorted(spark_totals.items())
+        rm = next((x for x in after['stages'] if x['shuffleWriteRecords'] > 0), None)
+        rt = after['tasks'][f'{rm["id"]}.{rm["attempt"]}'] if rm else []
+        lost = sorted(held[victim], key=lambda x: x['index'])
+        os.kill(epid, signal.SIGKILL); os.kill(wpid, signal.SIGKILL)   # the machine stays dead: end its frozen processes
+        rec = {'trial': trial, 'first': first, 'after': after, 'held': dict(held), 'frozen': victim, 'host': host, 'frozenAt': frozen_at,
+               'pids': {'worker': wpid, 'executor': epid}, 'statesFrozen': states_frozen, 'statesNoticed': states_noticed, 'refrozen': refrozen,
+               'workerId': wid, 'lastHeartbeat': last_beat, 'lastHeartbeatBeforeFreeze': round(frozen_at - last_beat, 1), 'silenceSeconds': silence,
+               'removeReason': dead.get('removeReason'), 'removeTime': dead.get('removeTime'), 'noticedSeconds': noticed, 'workers': states,
+               'remoteBytesBefore': red7['shuffleRemoteBytesRead'], 'localBytesBefore': red7['shuffleLocalBytesRead'],
+               'lostIndices': [x['index'] for x in lost], 'remadeIndices': sorted(t['partition'] for t in rt),
+               'lostRecords': sum(x['records'] for x in lost), 'remadeRecords': sum(t['records'] or 0 for t in rt), 'rowsCorrect': rows_ok}
+        fig['deathSilent'].append(rec)
+        print(f'   trial {trial}: froze executor {victim} ({host}) and its worker (states {states_frozen}, at removal {states_noticed});'
+              f' the driver removed it {noticed} s later ({dead.get("removeReason")}), {silence} s after the last heartbeat the master had'
+              f' ({rec["lastHeartbeatBeforeFreeze"]} s before the freeze);'
+              f' the master: {[w["state"] for w in states]} | the next collect {stage_runs(after)}: remade {rec["remadeIndices"]}'
+              f' (lost {rec["lostIndices"]}), rows correct {rows_ok}')
+        if trial == 0:                                                 # a new machine, so two executors again
+            start_worker(4); wait_executors()
     spark.stop()
 finally:
     for p in procs: p.terminate()
     time.sleep(3)
     subprocess.run(['pkill', '-f', 'CoarseGrainedExecutorBackend'])
+
+print('== 8. Spark Connect: the same totals collected three times through a Spark Connect server (local[4], a process of its own)')
+CONNECT = r'''
+import json, sys, time, urllib.request
+from pyspark.sql import SparkSession
+from pyspark.sql.functions import col
+s = SparkSession.builder.remote('local[4]').config('spark.sql.shuffle.partitions', '200').getOrCreate()
+UI = 'http://localhost:4040/api/v1/applications'
+def get(p):
+    app = json.load(urllib.request.urlopen(UI))[0]['id']; return json.load(urllib.request.urlopen(f'{UI}/{app}/{p}'))
+totals = s.read.parquet(sys.argv[1]).filter(col('year') == 2025).groupBy('store').sum('amount')
+for i in range(2): totals.collect()                                    # warm-up
+out = {'client': type(s).__module__, 'collects': []}
+for k in range(3):
+    j0 = {j['jobId'] for j in get('jobs')}; t = time.time(); totals.collect(); dt = round(time.time() - t, 3); time.sleep(1.5)
+    st = {x['stageId']: x for x in get('stages')}
+    jobs = sorted([j for j in get('jobs') if j['jobId'] not in j0], key=lambda j: j['jobId'])
+    out['collects'].append({'seconds': dt, 'jobs': [[j['jobId'], [[i, st[i]['status'], st[i]['numTasks']] for i in sorted(j['stageIds'])]] for j in jobs]})
+s.stop()
+print('CONNECT ' + json.dumps(out))
+'''
+res = subprocess.run([sys.executable, '-I', '-c', CONNECT, pq], capture_output=True, text=True, timeout=600)
+line = next((l for l in res.stdout.splitlines() if l.startswith('CONNECT ')), None)
+fig['connect'] = json.loads(line[8:]) if line else {'error': (res.stderr or '')[-1500:]}
+for k, c in enumerate(fig['connect'].get('collects', [])):
+    print(f'   collect {k + 1}: {c["seconds"]:.2f} s {c["jobs"]}')
+if 'error' in fig['connect']: print('   failed:', fig['connect']['error'][-300:])
 
 # ---- What the run found ----
 print('== What the run found')
@@ -616,7 +775,7 @@ print(f'   between actions: remade = lost in every trial: {all(r["remadeIndices"
       f' rows correct: {all(r["rowsCorrect"] for r in fig["deathBetween"])}')
 print(f'   during the second stage: shapes {[stage_runs(r["page"]) for r in fig["deathDuring"]]}')
 
-# ---- Does the run say what the script says? One check for every figure and claim the narration states (script draft 1,
+# ---- Does the run say what the script says? One check for every figure and claim the narration states (script draft 2,
 # 18 December 2026; the scene each belongs to is in brackets). Claims the run cannot show (the shuffle service, a join) are
 # in the draft script doc's facts to check, not here.
 TP, ST, X, W = fig['totals'], fig['settings'], fig['crossing'], fig['wholeFiles']
@@ -629,7 +788,8 @@ disk_of = {}
 own_disks = all(disk_of.setdefault(o['executor'], o['disk']) == o['disk'] for o in F['outputs']) and len(set(disk_of.values())) == 2
 OFFP = fig['aqeOffPage']; OFF2 = [x for x in OFFP['stages'] if x['shuffleReadRecords'] > 0][-1]
 off_tasks = OFFP['tasks'][f'{OFF2["id"]}.0']
-HL = fig['hostLocalDefault']; DB, DD = fig['deathBetween'], fig['deathDuring']
+HL = fig['hostLocalDefault']; DB, DD, DS = fig['deathBetween'], fig['deathDuring'], fig.get('deathSilent', [])
+LO, CN = fig['leftOut'], fig.get('connect', {})
 second = {a['action']: a for a in fig['secondAction']}
 shuffled_again = lambda a: any(st == 'COMPLETE' and n == 4 for _, ss in second[a]['jobs'] for _, st, n in ss)
 first_skipped = lambda page: [x['status'] for x in page['stages']][:1] == ['SKIPPED']
@@ -640,7 +800,7 @@ def during_ok(r):
     r0 = next(x for x in s if x['id'] != m0['id'] and x['attempt'] == 0)
     r1 = next((x for x in s if x['id'] == r0['id'] and x['attempt'] == 1), None)
     return (r0['status'] == 'FAILED' and 'FetchFailed' in (r0['failureReason'] or '') and m1 is not None and m1['tasks'] == 2
-            and r1 is not None and r1['status'] == 'COMPLETE' and r1['tasks'] == r0['tasks'] - r0['complete'] and r['rowsCorrect']
+            and r1 is not None and r1['status'] == 'COMPLETE' and r1['tasks'] == r0['tasks'] - r0['complete'] and r['rowsCorrect'] and r0['tasks'] == 200
             and fig['uiText']['retries'].get(f'{m0["id"]}.1') and fig['uiText']['retries'].get(f'{r0["id"]}.1'))
 KiB = 1024
 def kib(v): return float(v.split()[0].replace(',', '')) * {'B': 1 / 1024, 'KiB': 1, 'MiB': 1024}[v.split()[1]]
@@ -668,33 +828,49 @@ checks = [
      'opened ourselves: 8,000 partial totals, one for each store from each task; added up store by store, exactly Spark\'s totals [Inside]'),
     (OFF2['tasks'] == 200 and all((t['remoteBlocks'] or 0) + (t['localBlocks'] or 0) == 4 for t in off_tasks)
      and OFF2['shuffleRemoteBlocksFetched'] + OFF2['shuffleLocalBlocksFetched'] == 800,
-     'AQE off: 200 tasks, each fetching four segments, 800 in all [Pull]'),
+     'each task of the second stage fetches its own segment from every file (AQE off: 200 tasks, four each) [Pull, Proof]'),
     (R1['tasks'] == 1 and R1['shuffleReadRecords'] == 8000 and R1['shuffleRemoteBlocksFetched'] + R1['shuffleLocalBlocksFetched'] == 4,
      'AQE on: the two hundred partitions made one; its one task fetched every segment of all four files [Pull]'),
     (R1['shuffleLocalBytesRead'] == local_files and R1['shuffleRemoteBytesRead'] == other_files and R1['shuffleRemoteBlocksFetched'] == 2,
      f'two files read on its own executor\'s disk ({local_files:,} B), two fetched from the other ({other_files:,} B) [Pull, Proof]'),
     (HL['remoteBytes'] == 0 and HL['localBytes'] == HL['readBytes'] > 0 and len(HL['executors']) == 2 and ST.get('spark.shuffle.readHostLocalDisk') == 'false',
-     'with Spark\'s default, executors sharing a machine read each other\'s files from the disk (0 bytes remote); turned off here [Pull]'),
+     'here both executors share one machine: with Spark\'s default each read the other\'s files from the disk (0 bytes remote); turned off [Pull]'),
     (M1['inputRecords'] == 400_000 and M1['shuffleWriteRecords'] == 8000 and 160 * KiB <= M1['shuffleWriteBytes'] <= 180 * KiB,
      f'400,000 receipts become 8,000 partial totals: about 170 KB ({M1["shuffleWriteBytes"]:,} B) [Cost]'),
     (X['wholeRecords'] == 400_000 and 33.5 * MB <= X['wholeBytes'] <= 35.5 * MB and W['sameSegmentsAsTotals'],
      f'every receipt crosses: the same 200 segments, about 34 MB ({X["wholeBytes"] / MB:.1f} MiB) [Cost]'),
     (X['ratio'] > 200 and X['wholeBytes'] > X['year2025Bytes'] and 29.5 * MB <= X['year2025Bytes'] <= 31.5 * MB,
      f'more than two hundred times as much ({X["ratio"]}x), and more than the thirty megabytes the year takes ({X["year2025Bytes"] / MB:.1f} MiB) [Cost]'),
+    (LO['filterAfterRepartition']['filterBelowExchange'] and 'amount' in str(LO['filterAfterRepartition']['pushedFilters'])
+     and LO['udfFilterAfterRepartition']['filterBelowExchange']
+     and LO['selectAfterRepartition']['readSchema'] == ['struct<store:string,amount:decimal(8,2)>']
+     and not LO['filterOnTheTotal']['filterBelowExchange'],
+     'Spark leaves out on its own the columns a query never uses and the rows its filters drop, before the exchange'
+     ' (even after repartition, even a Python UDF filter); a filter on the totals stays after it, as it must [Cost]'),
     (all(first_skipped(r['again']) for r in DB) and [s for _, ss in second['totals.collect() again']['jobs'] for _, s, _ in ss][:1] == ['SKIPPED'],
      'collect again: the first stage skipped, its files already written (every trial) [Dies]'),
     (all(shuffled_again(a) for a in ('totals.count()', 'totals.show()', 'totals.write again')),
      'a count, a show or another write plans again and shuffles again [Dies]'),
+    (CN.get('client') == 'pyspark.sql.connect.session' and len(CN.get('collects', [])) == 3
+     and all(any(st == 'COMPLETE' and n == 4 for _, ss in c['jobs'] for _, st, n in ss) for c in CN['collects']),
+     'so does every action through Spark Connect: the same totals collected three times, the first stage run every time [Dies]'),
     (all(0 < r['noticedSeconds'] < 0.25 and r['removeReason'].startswith('Command exited') and r['newExecutors'] for r in DB),
-     f'the cluster manager tells the driver at once (removed {[r["noticedSeconds"] for r in DB]} s after the kill, with the worker\'s'
+     f'its worker sees the process end, so the cluster manager tells the driver at once (removed {[r["noticedSeconds"] for r in DB]} s after the kill, with the worker\'s'
      f' "Command exited with code 137") and starts a new executor in its place (every trial) [Dies]'),
-    (all(len(r['held'][r['killed']]) == 2 and r['lostFilesStillOnDisk'] for r in DB),
-     'the killed executor held two of the four files, and they are still on its disk, which no process serves now (every trial) [Dies]'),
+    (all(len(r['held'][r['killed']]) == 2 and r['lostFilesStillOnDisk'] and r['lostKindsStillOnDisk'] for r in DB),
+     'the dead executor held two of the four outputs, and all their files are still on its disk, which no process serves now (every trial) [Dies]'),
     (all(len(r['remadeIndices']) == 2 and r['remadeIndices'] == r['lostIndices'] for r in DB),
      'the third collect ran only two of the first stage\'s four tasks, the two whose files were lost (every trial) [Dies, Proof]'),
-    (all(r['remadeRecords'] == r['lostRecords'] and len(r['newFiles']) == 2 for r in DB),
-     'each read its piece of 2025 again and wrote a new file (every trial) [Dies]'),
-    (all(r['survivorsUnchanged'] and r['readAfter'] == 8000 for r in DB), 'the other two files were read as they were (every trial) [Dies]'),
+    (all(r['remadeRecords'] == r['lostRecords'] and len(r['newFiles']) == 2 and r['newKinds'] for r in DB),
+     'each read its piece of 2025 again and wrote its three files again (every trial) [Dies]'),
+    (all(r['survivorsUnchanged'] and r['readAfter'] == 8000 for r in DB), 'the other two tasks\' files were read as they were (every trial) [Dies]'),
+    (len(DS) == 2 and all(r['noticedSeconds'] is not None and r['removeReason'] == 'worker lost: Not receiving heartbeat for 60 seconds'
+                          and r['silenceSeconds'] > 60 and r['statesFrozen'] == ('T', 'T') and r['statesNoticed'] == ('T', 'T')
+                          and r['remadeIndices'] == r['lostIndices'] and len(r['lostIndices']) == 2 and r['remadeRecords'] == r['lostRecords']
+                          and r['rowsCorrect'] for r in DS),
+     f'a whole machine (its worker and executor frozen) is noticed later, by its missing heartbeats: here, after more than a minute without them'
+     f' ("{DS[0]["removeReason"] if DS else None}"; {[r["silenceSeconds"] for r in DS]} s after the last heartbeat,'
+     f' {[r["noticedSeconds"] for r in DS]} s after the freeze); then its files are remade the same way: only its tasks run again [Dies]'),
     (all(r['rowsCorrect'] for r in DB) and all(r['rowsCorrect'] for r in DD), 'the totals exactly the same (every trial) [Dies]'),
     (ST.get('spark.shuffle.service.enabled') == 'false', 'no shuffle service here [Dies]'),
     (EXM.get('shuffle records written') == '8,000' and (fig['uiText']['firstStageShuffleWrite'] or '').endswith('/ 8000'),
@@ -705,7 +881,7 @@ checks = [
      f' local bytes read {EXM.get("local bytes read")}) [Proof]'),
     (all(r['removeReason'] == 'Command exited with code 137' for r in DB), 'Executors: the killed executor dead, its loss reason exit code 137 [Proof]'),
     (len(DD) >= 3 and all(during_ok(r) for r in DD) and fig['uiText']['failedStagesHeading'],
-     'killed during the second stage: it fails on a fetch; both stages run again as retry 1, the first with its two lost tasks,'
+     'with AQE off, the second stage has 200 tasks; killed while it reads, it fails on a fetch; both stages run again as retry 1, the first with its two lost tasks,'
      ' the second with only its unfinished tasks; the totals right (every trial) [Proof]'),
 ]
 fig['scriptChecks'] = [{'ok': bool(ok), 'claim': what} for ok, what in checks]

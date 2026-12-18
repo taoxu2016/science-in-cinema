@@ -11,6 +11,15 @@ asks for a pause longer than the one recorded, silence is added inside the exist
 it up to the scripted length (--keep-pauses leaves the recording's own pauses alone). Nothing is
 ever cut and no speech is stretched.
 
+--pause-from-silence (used from Spark Episode 4 on): a recorded pause is measured as the longest
+silence found in it, when that is longer than the gap between the two words' timings. The
+recogniser sometimes times a last word into the silence after it; without this flag that pause is
+measured as nothing and the whole scripted length is added to it (Spark Episode 3: 2.1 s for a
+scripted 1.6). Off by default, so that earlier episodes rebuild exactly as they were made.
+
+A number the recogniser writes in digits is spelled out without "and" ("201" as "two hundred one"),
+so an "and" the script has inside it ("two hundred and one") is timed with the number.
+
 Needs: ffmpeg, numpy, `pip install sherpa-onnx`, and the recogniser model (about 480 MB), unpacked
 anywhere and pointed to with --model or the ASR_MODEL environment variable:
   https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8.tar.bz2
@@ -25,6 +34,7 @@ if '--model' in flags: args.remove(flags[flags.index('--model') + 1])
 src, out, parts = args[0], args[1], args[2:]
 MODEL = flags[flags.index('--model') + 1] if '--model' in flags else os.environ.get('ASR_MODEL', 'sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8')
 KEEP = '--keep-pauses' in flags
+FROM_SILENCE = '--pause-from-silence' in flags
 SR, ASR = 44100, 16000
 GAP_PARAGRAPH, LEAD, TAIL = 0.55, 0.35, 1.6
 STRIP = '.,:;?!—"'
@@ -108,7 +118,15 @@ exact, differ, rough, absent, unscripted = set(), [], [], [], []
 def said(i1, i2): return ' '.join(script[i][0] for i in dict.fromkeys(i for _, i in st[i1:i2]))
 def got(j1, j2): return ' '.join(heard[j][0] for j in dict.fromkeys(j for _, j in ht[j1:j2]))
 for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, [x for x, _ in st], [x for x, _ in ht], autojunk=False).get_opcodes():
-    if tag == 'delete': absent.append(said(i1, i2)); continue
+    if tag == 'delete':
+        # "and" inside a number the recogniser wrote in digits ("two hundred and one" heard as "201"): the digits are
+        # spelled out without "and" above, so the word is there in the sound but not in the spelling. Time it with the number.
+        jj = [ht[j1 - 1][1], ht[j1][1]] if 0 < j1 < len(ht) else []
+        if [x for x, _ in st[i1:i2]] == ['and'] and jj and jj[0] == jj[1] and re.fullmatch(r'[\d,]+', heard[jj[0]][0].strip(STRIP)):
+            i, j = st[i1][1], jj[0]
+            if slot[i] is None: slot[i] = (part_of[j], heard[j][1], heard[j][2])
+            differ.append(('and', f'(inside "{heard[j][0].strip(STRIP)}")')); continue
+        absent.append(said(i1, i2)); continue
     if tag == 'insert': unscripted.append(got(j1, j2)); continue
     if tag == 'replace': differ.append((said(i1, i2), got(j1, j2)))
     if i2 - i1 == j2 - j1:
@@ -172,6 +190,9 @@ for k, pcm in enumerate(audio):
         if want - have <= 0.02: continue
         gaps = [(qb - qa, (qa + qb) / 2) for qa, qb in quiets[k] if w['start'] < qa and qb <= n['start'] + 0.3]
         if not gaps: skipped.append((w['word'], n['word'])); continue      # never cut where someone is speaking
+        if FROM_SILENCE:                                                  # the silence heard, if the word timings missed it
+            have = max(have, max(gaps)[0])
+            if want - have <= 0.02: continue
         ins.append((max(gaps)[1], want - have)); added.append((w['word'], n['word'], have, want))
     offs, acc = [(0.0, t)], t
     for at, pad in ins:

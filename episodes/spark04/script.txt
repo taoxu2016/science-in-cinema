@@ -26,10 +26,6 @@ Each task left three files: a data file, an index and a checksum. Twelve in all.
 
 <break time="1.6s" />
 
-Open one task's files.
-
-<break time="0.7s" />
-
 The data file holds everything the task sends, in two hundred segments, one for each shuffle partition, in order.
 
 <break time="0.8s" />
@@ -58,7 +54,7 @@ Then the second stage reads.
 
 <break time="0.6s" />
 
-Each of its tasks fetches its own segment from every file. With adaptive query execution off, that would be two hundred tasks, each fetching four segments: eight hundred in all.
+Each of its tasks fetches its own segment from every file.
 
 <break time="1.0s" />
 
@@ -70,7 +66,7 @@ Two of those files are on its own executor's disk, and it reads them there. The 
 
 <break time="1.0s" />
 
-When two executors share a machine, each reads the other's files straight from the disk. We turned that off, so ours fetch from each other, as two machines must.
+Here both executors share one machine, so each could read the other's files straight from the disk. We turned that off, so ours fetch from each other, as two machines must.
 
 <break time="1.6s" />
 
@@ -94,7 +90,7 @@ That is more than two hundred times as much, and more than the thirty megabytes 
 
 <break time="1.0s" />
 
-So a shuffle costs what crosses it. Add up, filter, and keep only the columns you need before the exchange, and less crosses.
+So a shuffle costs what crosses it. Spark already leaves out the columns and rows your query never uses; what crosses is what the question asks for.
 
 <break time="1.6s" />
 
@@ -102,23 +98,19 @@ Now the third question.
 
 <break time="0.6s" />
 
-These files stay on the executors' disks while the driver keeps the plan that made them.
-
-<break time="0.7s" />
-
 Collect the totals into the notebook, twice. The second time, the first stage is skipped, as in Episode 2: its files were already written.
 
 <break time="0.8s" />
 
-Not every action finds them. A count, a show or another write plans the query again, and shuffles again.
+Not every action finds them. A count, a show or another write plans the query again, and shuffles again. So does every action through Spark Connect.
 
 <break time="1.0s" />
 
-Now we kill one executor, the way a crash would. A machine that dies takes its executors with it.
+Now we kill one executor, the way a crash would.
 
 <break time="0.8s" />
 
-The cluster manager tells the driver at once, and starts a new executor in its place. The dead executor's two files are still on the disk, but only that executor could hand them out, so the driver crosses them off its list.
+Its worker sees the process end, so the cluster manager tells the driver at once, and starts a new executor in its place. The dead executor's files are still on the disk, but only that executor could hand them out, so the driver crosses them off its list.
 
 <break time="1.0s" />
 
@@ -126,9 +118,13 @@ Collect a third time. The first stage runs again, but only two of its four tasks
 
 <break time="0.8s" />
 
-Each reads its piece of 2025 again, by the recipe Spark kept, as in Episode 0, and writes a new file. The other two files are read as they were. The totals are exactly the same.
+Each reads its piece of 2025 again, by the recipe Spark kept, as in Episode 0, and writes its files again. The other two tasks' files are read as they were. The totals are exactly the same.
 
 <break time="1.0s" />
+
+A whole machine that dies takes its executors with it, and is noticed later, by its missing heartbeats: here, after more than a minute without them. Then its files are remade the same way.
+
+<break time="0.8s" />
 
 On clusters that run a shuffle service, which hands out the files itself, they would outlive the executor, though not its machine.
 
@@ -154,7 +150,7 @@ And the third collect's first stage ran two tasks, not four.
 
 <break time="1.0s" />
 
-Kill an executor while the second stage is reading, and that stage fails on a fetch. Then both stages run again, each marked retry one: the first with only its lost tasks, the second with only the tasks it had not finished.
+With adaptive query execution off, so the second stage has two hundred tasks, kill an executor while it reads, and that stage fails on a fetch. Then both stages run again, each marked retry one: the first with only its lost tasks, the second with only the tasks it had not finished.
 
 <break time="1.6s" />
 
@@ -170,7 +166,7 @@ Each task of the first stage writes them to its own disk: one file, cut into a s
 
 <break time="1.0s" />
 
-Everything that crosses is written, read back and often sent across the network, so shrink it before the exchange.
+Everything that crosses is written, read back and often sent across the network, so ask for no more than the answer needs.
 
 <break time="0.8s" />
 
