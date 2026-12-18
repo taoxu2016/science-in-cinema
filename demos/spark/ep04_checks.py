@@ -17,6 +17,8 @@ Two settings differ from Episode 3's run, both so that one machine behaves as tw
   cross the network; with the setting off, they are fetched from the other executor over the network (here loopback).
 
 Sections:
+ 0. First, a short application with Spark's defaults: the totals written, to see where the second stage reads the first
+    stage's files from when both executors share a machine (from the disk: nothing crosses the network).
  1. The drawn run: the notebook as Episode 3 left it, then the totals written (Episode 3's last cell). The files on each
     executor's disk are listed, the index files read, and every data file decoded (decode_* below): which rows each of
     its segments holds. Checked against Spark: the decoded partial sums add up to Spark's totals, and a store's segment is
@@ -29,11 +31,14 @@ Sections:
  4. A machine dies, between actions: after two collects, the executor holding two of the four map outputs is killed
     (SIGKILL, as a crash), the worker starts a new one, and the next collect runs. Repeated.
  5. A machine dies, during the second stage: with AQE off (as in Episode 3's Merge), so the second stage is 200 tasks long
-    enough to be caught, an executor is killed while it runs. Repeated.
+    enough to be caught, an executor is killed while it runs. Repeated. Then the same write, AQE off, with nothing killed.
+ 6. The live UI's own pages (the Stages tab and two stage pages, saved in out/ep04-ui, not in git): the retries as the
+    Stages tab marks them, and each stage page's shuffle line.
+At the end, one check for each figure and claim the script states (script draft 1, 18 December 2026).
 
 Rerun after any change here, and take every number in the script from what it prints. The kills are real: they use
 os.kill on the executor's own Java process, found by its command line (--executor-id)."""
-import collections, glob, json, os, re, shutil, signal, statistics, struct, subprocess, sys, threading, time
+import collections, glob, json, os, re, shutil, signal, statistics, struct, subprocess, sys, threading, time, urllib.request
 from datetime import datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # works under python3 -I too
 import lz4.block
@@ -337,17 +342,49 @@ for i in (1, 2):
                                   stdout=open(os.path.join(logs, f'ep04-worker{i}.log'), 'w'), stderr=subprocess.STDOUT))
 time.sleep(10)
 events = os.path.join(ROOT, 'out', 'spark-events-ep04'); shutil.rmtree(events, ignore_errors=True); os.makedirs(events)
+UI_PAGES = os.path.join(ROOT, 'out', 'ep04-ui'); shutil.rmtree(UI_PAGES, ignore_errors=True); os.makedirs(UI_PAGES)
+
+
+def ui_html(path, name):
+    """A page of the live Spark UI as its server renders it, saved to out/ep04-ui/<name>.html, and its text without tags."""
+    html = urllib.request.urlopen('http://localhost:4040/' + path).read().decode()
+    open(os.path.join(UI_PAGES, name + '.html'), 'w').write(html)
+    return ' '.join(re.sub(r'<[^>]+>', ' ', html).replace('&nbsp;', ' ').split())
+
+
+def epoch(ui_time):
+    """The UI's time stamp (2026-12-18T17:43:37.123GMT) in seconds since 1970."""
+    return datetime.strptime(ui_time.replace('GMT', '+0000'), '%Y-%m-%dT%H:%M:%S.%f%z').timestamp()
+def session(host_local_default):
+    b = (SparkSession.builder.master('spark://127.0.0.1:7077').appName('spark-series-demo')
+         .config('spark.sql.shuffle.partitions', SHUFFLE_PARTITIONS)
+         .config('spark.scheduler.minRegisteredResourcesRatio', '1.0')
+         .config('spark.scheduler.maxRegisteredResourcesWaitingTime', '60s'))
+    if not host_local_default:
+        b = (b.config('spark.shuffle.readHostLocalDisk', 'false')            # one machine behaves as two (see the top)
+             .config('spark.eventLog.enabled', 'true').config('spark.eventLog.dir', 'file://' + events))
+    s = b.getOrCreate(); s.sparkContext.setLogLevel('ERROR'); wait_executors(); return s
+
+
 try:
-    spark = (SparkSession.builder.master('spark://127.0.0.1:7077').appName('spark-series-demo')
-             .config('spark.eventLog.enabled', 'true').config('spark.eventLog.dir', 'file://' + events)
-             .config('spark.sql.shuffle.partitions', SHUFFLE_PARTITIONS)
-             .config('spark.shuffle.readHostLocalDisk', 'false')              # one machine behaves as two (see the top)
-             .config('spark.scheduler.minRegisteredResourcesRatio', '1.0')
-             .config('spark.scheduler.maxRegisteredResourcesWaitingTime', '60s')
-             .getOrCreate())
-    spark.sparkContext.setLogLevel('ERROR')
-    wait_executors()
+    print('== 0. Spark\'s defaults on one machine: where the second stage reads the first stage\'s files from')
+    spark = session(host_local_default=True)
     pq, _ = receipts(spark)
+    ns0 = namespace(spark)
+    for r in range(3): page0 = ui_page(run(spark, pq, CELLS + [TOTALS, TOTALS_WRITE], ns0))
+    red0 = [x for x in page0['stages'] if x['shuffleReadRecords'] > 0 and x['shuffleReadRecords'] == map_stage(page0)['shuffleWriteRecords']][-1]
+    fig['hostLocalDefault'] = {'setting': spark.sparkContext.getConf().get('spark.shuffle.readHostLocalDisk', None),
+                               'readBytes': red0['shuffleReadBytes'], 'remoteBytes': red0['shuffleRemoteBytesRead'],
+                               'localBytes': red0['shuffleLocalBytesRead'], 'remoteBlocks': red0['shuffleRemoteBlocksFetched'],
+                               'localBlocks': red0['shuffleLocalBlocksFetched'],
+                               'executors': sorted({t['executor'] for k, v in page0['tasks'].items() for t in v})}
+    print(f'   readHostLocalDisk left at its default; the totals\' second stage read {red0["shuffleReadBytes"]:,} B:'
+          f' remote {red0["shuffleRemoteBytesRead"]:,} B in {red0["shuffleRemoteBlocksFetched"]} blocks,'
+          f' local {red0["shuffleLocalBytesRead"]:,} B in {red0["shuffleLocalBlocksFetched"]} blocks; tasks ran on executors {fig["hostLocalDefault"]["executors"]}')
+    spark.stop(); time.sleep(6)
+    while executor_pids(): time.sleep(1)                         # the first application's executors are gone
+
+    spark = session(host_local_default=False)
     def setting(k):
         """The value in force: set in this session, or else Spark's own default from its config registry."""
         v = spark.sparkContext.getConf().get(k, None)
@@ -359,7 +396,7 @@ try:
     fig['settings'] = {k: setting(k) for k in (
         'spark.sql.adaptive.enabled', 'spark.sql.shuffle.partitions', 'spark.shuffle.compress', 'spark.io.compression.codec',
         'spark.shuffle.checksum.enabled', 'spark.shuffle.checksum.algorithm', 'spark.shuffle.sort.bypassMergeThreshold',
-        'spark.shuffle.service.enabled', 'spark.shuffle.readHostLocalDisk', 'spark.shuffle.useOldFetchProtocol')}
+        'spark.shuffle.service.enabled', 'spark.shuffle.readHostLocalDisk', 'spark.shuffle.useOldFetchProtocol', 'spark.shuffle.manager')}
     for k, v in fig['settings'].items(): print(f'   {k} = {v}')
     fig['executorsAtStart'] = [{'id': e['id'], 'cores': e['totalCores']} for e in _get('allexecutors')]
     ns = namespace(spark)
@@ -453,31 +490,60 @@ try:
 
     print('== 4. A machine dies between two actions (kills, repeated)')
     fig['deathBetween'] = []
+    def outputs_now(shuffle, label):
+        """The map outputs of one shuffle on the disks, as kept under out/ep04-kept/<label>: {map task id: (disk, data bytes, data file's bytes)}."""
+        root = os.path.join(KEPT, label)
+        return {m: (f['disk'], f['dataBytes'], open(f['data'], 'rb').read()) for m, f in shuffle_files(shuffle, root).items() if 'data' in f}
     for trial in range(4):
-        cells = run(spark, pq, [TOTALS, ROWS, ROWS], ns)              # a fresh totals; collect twice
+        cells = run(spark, pq, [TOTALS, ROWS], ns)                     # a fresh totals; collect it
+        cells += run(spark, pq, [ROWS], ns, keep=f'again{trial}')      # collect again; keep the files as they are
         first = ui_page(cells[1:2]); again = ui_page(cells[2:3])
         ms4 = map_stage(first); mt = first['tasks'][f'{ms4["id"]}.0']
         held = collections.defaultdict(list)
-        for t in mt: held[t['executor']].append({'task': t['task'], 'index': t['partition']})
+        for t in mt: held[t['executor']].append({'task': t['task'], 'index': t['partition'], 'records': t['records']})
+        sh4 = shuffle_of({t['task'] for t in mt}, os.path.join(KEPT, f'again{trial}'))
+        before = outputs_now(sh4, f'again{trial}')
         victim = sorted(held)[0]
-        pids = executor_pids(); os.kill(pids[victim], signal.SIGKILL); killed_at = time.time()
-        while next((e for e in _get('allexecutors') if e['id'] == victim), {}).get('isActive', True): time.sleep(0.2)
-        noticed = round(time.time() - killed_at, 2)
-        wait_executors(); replaced = round(time.time() - killed_at, 2)
+        pids = executor_pids(); killed_at = time.time(); os.kill(pids[victim], signal.SIGKILL)
+        while next((e for e in _get('allexecutors') if e['id'] == victim), {}).get('isActive', True): time.sleep(0.02)
         dead = next(e for e in _get('allexecutors') if e['id'] == victim)
-        after = ui_page(run(spark, pq, [ROWS], ns))
+        noticed = round(epoch(dead['removeTime']) - killed_at, 3)        # the driver's own time of removing it
+        wait_executors(); replaced = round(time.time() - killed_at, 2)
+        new_ids = sorted({e['id'] for e in _get('allexecutors') if e['isActive'] and e['id'] != 'driver'} - set(held))
+        acells = run(spark, pq, [ROWS], ns, keep=f'third{trial}')
+        after = ui_page(acells)
         rows_ok = sorted((r['store'], r['sum(amount)']) for r in ns['rows']) == sorted(spark_totals.items())
         rm = next(x for x in after['stages'] if x['shuffleWriteRecords'] > 0) if any(x['shuffleWriteRecords'] > 0 for x in after['stages']) else None
-        remade = sorted(t['partition'] for t in after['tasks'][f'{rm["id"]}.{rm["attempt"]}']) if rm else []
-        rec = {'trial': trial, 'first': first, 'again': again, 'after': after, 'held': dict(held), 'killed': victim,
-               'removeReason': dead.get('removeReason'), 'noticedSeconds': noticed, 'replacedSeconds': replaced,
-               'executors': [{'id': e['id'], 'active': e['isActive'], 'removeReason': e.get('removeReason')} for e in _get('allexecutors')],
-               'lostIndices': sorted(x['index'] for x in held[victim]), 'remadeIndices': remade, 'rowsCorrect': rows_ok}
+        rt = after['tasks'][f'{rm["id"]}.{rm["attempt"]}'] if rm else []
+        remade = sorted(t['partition'] for t in rt)
+        lost = sorted(held[victim], key=lambda x: x['index'])
+        now = outputs_now(sh4, f'third{trial}')
+        survivors = [x['task'] for k, v in held.items() if k != victim for x in v]
+        rred = [x for x in after['stages'] if x['shuffleReadRecords'] > 0]
+        rec = {'trial': trial, 'cells': [c['code'] for c in cells] + [ROWS], 'first': first, 'again': again, 'after': after,
+               'held': dict(held), 'killed': victim, 'killedAt': killed_at,
+               'removeReason': dead.get('removeReason'), 'removeTime': dead.get('removeTime'), 'noticedSeconds': noticed,
+               'replacedSeconds': replaced, 'newExecutors': new_ids,
+               'executors': [{'id': e['id'], 'active': e['isActive'], 'removeReason': e.get('removeReason'), 'addTime': e.get('addTime'),
+                              'removeTime': e.get('removeTime')} for e in _get('allexecutors')],
+               'lostIndices': [x['index'] for x in lost], 'remadeIndices': remade, 'rowsCorrect': rows_ok,
+               'lostRecords': sum(x['records'] for x in lost), 'remadeRecords': sum(t['records'] or 0 for t in rt),
+               'remadeTasks': [{'task': t['task'], 'partition': t['partition'], 'executor': t['executor']} for t in rt],
+               'filesBefore': {m: {'disk': d, 'bytes': b} for m, (d, b, _) in before.items()},
+               'filesAfter': {m: {'disk': d, 'bytes': b} for m, (d, b, _) in now.items()},
+               'survivorsUnchanged': all(m in now and now[m][2] == before[m][2] for m in survivors),
+               'newFiles': sorted(set(now) - set(before)),
+               'lostFilesStillOnDisk': all(x['task'] in now for x in lost),   # still there, but no process serves them
+               'remadeIdentical': all(t['task'] in now and x['task'] in now and now[t['task']][2] == now[x['task']][2]
+                                      for t in rt for x in lost if x['index'] == t['partition']),   # the same bytes as the lost file
+               'readAfter': rred[-1]['shuffleReadRecords'] if rred else None}
         fig['deathBetween'].append(rec)
         print(f'   trial {trial}: map outputs by executor {dict((k, [x["index"] for x in v]) for k, v in held.items())}; killed executor {victim}'
-              f' ({dead.get("removeReason")}), noticed in {noticed} s, two executors again in {replaced} s')
+              f' ({dead.get("removeReason")}); the driver removed it {noticed} s after the kill; two executors again in {replaced} s (new: {new_ids})')
         print(f'     first collect {stage_runs(first)} {cells[1]["seconds"]:.2f} s | again {stage_runs(again)} {cells[2]["seconds"]:.2f} s'
-              f' | after the kill {stage_runs(after)} {after["cells"][0]["seconds"]:.2f} s; remade map indices {remade} (lost {rec["lostIndices"]}); rows correct {rows_ok}')
+              f' | after the kill {stage_runs(after)} {after["cells"][0]["seconds"]:.2f} s; remade map indices {remade} (lost {rec["lostIndices"]});'
+              f' records read again {rec["remadeRecords"]:,} (the lost tasks had read {rec["lostRecords"]:,}); new files {rec["newFiles"]};'
+              f' the other two unchanged {rec["survivorsUnchanged"]}; rows correct {rows_ok}')
 
     print('== 5. A machine dies during the second stage (AQE off, so the second stage is 200 tasks; kills, repeated)')
     fig['deathDuring'] = []
@@ -508,10 +574,31 @@ try:
     fig['plainAqeOff'] = []
     for r in range(3):                                            # the same write, AQE off, nothing killed
         spark.conf.set('spark.sql.adaptive.enabled', 'false')
-        fig['plainAqeOff'].append(run(spark, pq, [TOTALS, TOTALS_WRITE], ns)[1]['seconds'])
+        c = run(spark, pq, [TOTALS, TOTALS_WRITE], ns)
         spark.conf.set('spark.sql.adaptive.enabled', 'true')
-    print('   the same write with AQE off and nothing killed:', fig['plainAqeOff'])
-    fig['executorsAtEnd'] = [{'id': e['id'], 'active': e['isActive'], 'removeReason': e.get('removeReason')} for e in _get('allexecutors')]
+        if r == 0: fig['aqeOffPage'] = ui_page(c)
+        fig['plainAqeOff'].append(c[1]['seconds'])
+    off_red = [x for x in fig['aqeOffPage']['stages'] if x['shuffleReadRecords'] > 0][-1]
+    print('   the same write with AQE off and nothing killed:', fig['plainAqeOff'], f'| its second stage: {off_red["tasks"]} tasks,'
+          f' {off_red["shuffleRemoteBlocksFetched"]} blocks fetched from the other executor and {off_red["shuffleLocalBlocksFetched"]} read locally')
+    fig['executorsAtEnd'] = [{'id': e['id'], 'active': e['isActive'], 'removeReason': e.get('removeReason'), 'addTime': e.get('addTime'),
+                              'removeTime': e.get('removeTime')} for e in _get('allexecutors')]
+
+    print('== 6. The live UI, as its server renders it (saved in out/ep04-ui, not in git)')
+    stages_txt = ui_html('stages/?completedStage.pageSize=2000&failedStage.pageSize=2000&skippedStage.pageSize=2000', 'stages')
+    fig['uiText'] = {'retries': {}, 'failedStagesHeading': bool(re.search(r'Failed Stages \(\d+\)', stages_txt))}
+    for r in fig['deathDuring']:
+        for x in r['page']['stages']:
+            if x['attempt'] > 0:
+                fig['uiText']['retries'][f'{x["id"]}.{x["attempt"]}'] = f'{x["id"]} (retry {x["attempt"]})' in stages_txt
+    T1 = map_stage(fig['totals']); T2 = [x for x in fig['totals']['stages'] if x['shuffleReadRecords'] == T1['shuffleWriteRecords']][-1]
+    p1 = ui_html(f'stages/stage/?id={T1["id"]}&attempt=0', 'stage-first'); p2 = ui_html(f'stages/stage/?id={T2["id"]}&attempt=0', 'stage-second')
+    grab = lambda txt, label: (re.search(re.escape(label) + r':?\s*([^A-Z]*?[0-9.]+ [KMG]?i?B / [0-9,]+)', txt) or [None, None])[1]
+    fig['uiText']['firstStageShuffleWrite'] = grab(p1, 'Shuffle Write Size / Records')
+    fig['uiText']['secondStageShuffleRead'] = grab(p2, 'Shuffle Read Size / Records')
+    print(f'   Stages tab: "Failed Stages (n)" {fig["uiText"]["failedStagesHeading"]}; "(retry n)" shown for {fig["uiText"]["retries"]}')
+    print(f'   the totals\' first stage page: Shuffle Write Size / Records: {fig["uiText"]["firstStageShuffleWrite"]};'
+          f' second: Shuffle Read Size / Records: {fig["uiText"]["secondStageShuffleRead"]}')
     spark.stop()
 finally:
     for p in procs: p.terminate()
@@ -528,6 +615,103 @@ print(f'   crossing: {fig["crossing"]}')
 print(f'   between actions: remade = lost in every trial: {all(r["remadeIndices"] == r["lostIndices"] for r in fig["deathBetween"])};'
       f' rows correct: {all(r["rowsCorrect"] for r in fig["deathBetween"])}')
 print(f'   during the second stage: shapes {[stage_runs(r["page"]) for r in fig["deathDuring"]]}')
+
+# ---- Does the run say what the script says? One check for every figure and claim the narration states (script draft 1,
+# 18 December 2026; the scene each belongs to is in brackets). Claims the run cannot show (the shuffle service, a join) are
+# in the draft script doc's facts to check, not here.
+TP, ST, X, W = fig['totals'], fig['settings'], fig['crossing'], fig['wholeFiles']
+M1 = map_stage(TP); R1 = [x for x in TP['stages'] if x['shuffleReadRecords'] == M1['shuffleWriteRecords']][-1]
+mt1, rt1 = TP['tasks'][f'{M1["id"]}.0'], TP['tasks'][f'{R1["id"]}.0']
+on_reduce = rt1[0]['executor']
+local_files = sum(o['dataBytes'] for o in F['outputs'] if o['executor'] == on_reduce)
+other_files = sum(o['dataBytes'] for o in F['outputs'] if o['executor'] != on_reduce)
+disk_of = {}
+own_disks = all(disk_of.setdefault(o['executor'], o['disk']) == o['disk'] for o in F['outputs']) and len(set(disk_of.values())) == 2
+OFFP = fig['aqeOffPage']; OFF2 = [x for x in OFFP['stages'] if x['shuffleReadRecords'] > 0][-1]
+off_tasks = OFFP['tasks'][f'{OFF2["id"]}.0']
+HL = fig['hostLocalDefault']; DB, DD = fig['deathBetween'], fig['deathDuring']
+second = {a['action']: a for a in fig['secondAction']}
+shuffled_again = lambda a: any(st == 'COMPLETE' and n == 4 for _, ss in second[a]['jobs'] for _, st, n in ss)
+first_skipped = lambda page: [x['status'] for x in page['stages']][:1] == ['SKIPPED']
+def during_ok(r):
+    s = sorted(r['page']['stages'], key=lambda x: (x['id'], x['attempt']))
+    m0 = next(x for x in s if x['attempt'] == 0 and x['shuffleWriteRecords'] > 0)
+    m1 = next((x for x in s if x['id'] == m0['id'] and x['attempt'] == 1), None)
+    r0 = next(x for x in s if x['id'] != m0['id'] and x['attempt'] == 0)
+    r1 = next((x for x in s if x['id'] == r0['id'] and x['attempt'] == 1), None)
+    return (r0['status'] == 'FAILED' and 'FetchFailed' in (r0['failureReason'] or '') and m1 is not None and m1['tasks'] == 2
+            and r1 is not None and r1['status'] == 'COMPLETE' and r1['tasks'] == r0['tasks'] - r0['complete'] and r['rowsCorrect']
+            and fig['uiText']['retries'].get(f'{m0["id"]}.1') and fig['uiText']['retries'].get(f'{r0["id"]}.1'))
+KiB = 1024
+def kib(v): return float(v.split()[0].replace(',', '')) * {'B': 1 / 1024, 'KiB': 1, 'MiB': 1024}[v.split()[1]]
+EXQ = next(q for q in TP['sql'] if any(n['name'] == 'AQEShuffleRead' for n in q['nodes']))     # the totals' write
+EXM = next(n for n in EXQ['nodes'] if n['name'] == 'Exchange')['metrics']
+checks = [
+    (ST.get('spark.shuffle.manager') == 'sort' and len(F['outputs']) == 4 and len(W['outputs']) == 4,
+     'Spark\'s one shuffle (sort-based, its default) wrote map files for both shuffles here [Trays]'),
+    (max(epoch(t['launch']) + t['ms'] / 1000 for t in mt1) <= min(epoch(t['launch']) for t in rt1) and all(t['status'] == 'SUCCESS' for t in mt1)
+     and own_disks, 'each first-stage task wrote to its own executor\'s disk and finished; the second stage started only after all four [Stream]'),
+    (len(mt1) == 4 and fig['shufflePartitions'] == 200, 'a file for each partition would be 4 x 200 = 800 files [Stream]'),
+    (all(len(o['names']) == 3 and o['names'][0].endswith('.data') and o['names'][1].endswith('.index') and o['names'][2].endswith('.checksum.ADLER32')
+         for o in F['outputs']) and len(fig['diskTree']) == 12, 'each task left three files, a data file, an index and a checksum: twelve in all [Stream]'),
+    (all(len(o['segments']) == 200 for o in F['outputs']) and F['checks']['segmentIsHash'] and F['checks']['oneSegmentEachStore'],
+     'the data file: 200 segments, one for each shuffle partition, in order; a hash of the store decides the segment, the same in every file [Inside]'),
+    (8 <= F['storesPerSegment']['median'] <= 12, f'about ten stores a segment ({F["storesPerSegment"]}) [Inside]'),
+    (ST.get('spark.shuffle.compress') == 'true' and sum(s['raw'] for o in F['outputs'] for s in o['segments']) > sum(o['dataBytes'] for o in F['outputs']),
+     'turned into bytes and compressed (lz4: 288,000 bytes of rows in about 170 KB) [Inside]'),
+    ([p for p, _ in F['storesEach'].get('S-1042', [])] == [49] * 4, 'this store (S-1042, on screen): segment forty-nine of all four files [Inside]'),
+    (all(o['indexBytes'] == 201 * 8 and len(o['offsets']) == 201 and o['offsets'][0] == 0 and o['offsets'][-1] == o['dataBytes'] for o in F['outputs']),
+     'the index: 201 numbers, where each segment starts and where the last ends [Inside]'),
+    (all(o['checksums'] == 200 for o in F['outputs']) and ST.get('spark.shuffle.checksum.enabled') == 'true',
+     'the checksum file: a checksum for each segment [Inside]'),
+    (F['checks']['rowsMatch'] and F['checks']['sumsMatch'] and M1['shuffleWriteRecords'] == 8000,
+     'opened ourselves: 8,000 partial totals, one for each store from each task; added up store by store, exactly Spark\'s totals [Inside]'),
+    (OFF2['tasks'] == 200 and all((t['remoteBlocks'] or 0) + (t['localBlocks'] or 0) == 4 for t in off_tasks)
+     and OFF2['shuffleRemoteBlocksFetched'] + OFF2['shuffleLocalBlocksFetched'] == 800,
+     'AQE off: 200 tasks, each fetching four segments, 800 in all [Pull]'),
+    (R1['tasks'] == 1 and R1['shuffleReadRecords'] == 8000 and R1['shuffleRemoteBlocksFetched'] + R1['shuffleLocalBlocksFetched'] == 4,
+     'AQE on: the two hundred partitions made one; its one task fetched every segment of all four files [Pull]'),
+    (R1['shuffleLocalBytesRead'] == local_files and R1['shuffleRemoteBytesRead'] == other_files and R1['shuffleRemoteBlocksFetched'] == 2,
+     f'two files read on its own executor\'s disk ({local_files:,} B), two fetched from the other ({other_files:,} B) [Pull, Proof]'),
+    (HL['remoteBytes'] == 0 and HL['localBytes'] == HL['readBytes'] > 0 and len(HL['executors']) == 2 and ST.get('spark.shuffle.readHostLocalDisk') == 'false',
+     'with Spark\'s default, executors sharing a machine read each other\'s files from the disk (0 bytes remote); turned off here [Pull]'),
+    (M1['inputRecords'] == 400_000 and M1['shuffleWriteRecords'] == 8000 and 160 * KiB <= M1['shuffleWriteBytes'] <= 180 * KiB,
+     f'400,000 receipts become 8,000 partial totals: about 170 KB ({M1["shuffleWriteBytes"]:,} B) [Cost]'),
+    (X['wholeRecords'] == 400_000 and 33.5 * MB <= X['wholeBytes'] <= 35.5 * MB and W['sameSegmentsAsTotals'],
+     f'every receipt crosses: the same 200 segments, about 34 MB ({X["wholeBytes"] / MB:.1f} MiB) [Cost]'),
+    (X['ratio'] > 200 and X['wholeBytes'] > X['year2025Bytes'] and 29.5 * MB <= X['year2025Bytes'] <= 31.5 * MB,
+     f'more than two hundred times as much ({X["ratio"]}x), and more than the thirty megabytes the year takes ({X["year2025Bytes"] / MB:.1f} MiB) [Cost]'),
+    (all(first_skipped(r['again']) for r in DB) and [s for _, ss in second['totals.collect() again']['jobs'] for _, s, _ in ss][:1] == ['SKIPPED'],
+     'collect again: the first stage skipped, its files already written (every trial) [Dies]'),
+    (all(shuffled_again(a) for a in ('totals.count()', 'totals.show()', 'totals.write again')),
+     'a count, a show or another write plans again and shuffles again [Dies]'),
+    (all(0 < r['noticedSeconds'] < 0.25 and r['removeReason'].startswith('Command exited') and r['newExecutors'] for r in DB),
+     f'the cluster manager tells the driver at once (removed {[r["noticedSeconds"] for r in DB]} s after the kill, with the worker\'s'
+     f' "Command exited with code 137") and starts a new executor in its place (every trial) [Dies]'),
+    (all(len(r['held'][r['killed']]) == 2 and r['lostFilesStillOnDisk'] for r in DB),
+     'the killed executor held two of the four files, and they are still on its disk, which no process serves now (every trial) [Dies]'),
+    (all(len(r['remadeIndices']) == 2 and r['remadeIndices'] == r['lostIndices'] for r in DB),
+     'the third collect ran only two of the first stage\'s four tasks, the two whose files were lost (every trial) [Dies, Proof]'),
+    (all(r['remadeRecords'] == r['lostRecords'] and len(r['newFiles']) == 2 for r in DB),
+     'each read its piece of 2025 again and wrote a new file (every trial) [Dies]'),
+    (all(r['survivorsUnchanged'] and r['readAfter'] == 8000 for r in DB), 'the other two files were read as they were (every trial) [Dies]'),
+    (all(r['rowsCorrect'] for r in DB) and all(r['rowsCorrect'] for r in DD), 'the totals exactly the same (every trial) [Dies]'),
+    (ST.get('spark.shuffle.service.enabled') == 'false', 'no shuffle service here [Dies]'),
+    (EXM.get('shuffle records written') == '8,000' and (fig['uiText']['firstStageShuffleWrite'] or '').endswith('/ 8000'),
+     f'the SQL tab, the totals\' exchange step: shuffle records written {EXM.get("shuffle records written")} (its stage page: {fig["uiText"]["firstStageShuffleWrite"]}) [Proof]'),
+    (0.45 <= kib(EXM.get('remote bytes read')) / (kib(EXM.get('remote bytes read')) + kib(EXM.get('local bytes read'))) <= 0.55
+     and 0.45 <= R1['shuffleRemoteBytesRead'] / R1['shuffleReadBytes'] <= 0.55,
+     f'the same step: what the second stage read, half of it remote (remote bytes read {EXM.get("remote bytes read")},'
+     f' local bytes read {EXM.get("local bytes read")}) [Proof]'),
+    (all(r['removeReason'] == 'Command exited with code 137' for r in DB), 'Executors: the killed executor dead, its loss reason exit code 137 [Proof]'),
+    (len(DD) >= 3 and all(during_ok(r) for r in DD) and fig['uiText']['failedStagesHeading'],
+     'killed during the second stage: it fails on a fetch; both stages run again as retry 1, the first with its two lost tasks,'
+     ' the second with only its unfinished tasks; the totals right (every trial) [Proof]'),
+]
+fig['scriptChecks'] = [{'ok': bool(ok), 'claim': what} for ok, what in checks]
+print('== Does the run say what the script says?')
+for ok, what in checks: print(('  as the script says: ' if ok else '  WARNING, NOT AS THE SCRIPT SAYS: ') + what)
+print(f'  {sum(bool(ok) for ok, _ in checks)} of {len(checks)} as the script says')
 os.makedirs(os.path.join(ROOT, 'public', 'spark04'), exist_ok=True)
 with open(os.path.join(ROOT, 'public', 'spark04', 'ui.json'), 'w') as f: json.dump(fig, f, indent=1)
 print('saved public/spark04/ui.json')

@@ -1,0 +1,193 @@
+Episode 3 ended here, on the executors' disks, with the files the first stage of our totals wrote.
+
+<break time="1.0s" />
+
+In Spark, every shuffle goes through files like these.
+
+<break time="0.7s" />
+
+So what is in them? Why is moving them so expensive? And what happens when a machine that holds them dies?
+
+<break time="1.6s" />
+
+It is natural to picture a shuffle as rows streaming from core to core, as they are made.
+
+<break time="0.8s" />
+
+That is not what happened. Each task of the first stage wrote everything it would send to its own executor's disk, and finished. Only when all four had finished did the second stage start, and fetch what it needed.
+
+<break time="1.0s" />
+
+Nor did each task leave a file for each of the two hundred partitions: that would be eight hundred files.
+
+<break time="0.7s" />
+
+Each task left three files: a data file, an index and a checksum. Twelve in all.
+
+<break time="1.6s" />
+
+Open one task's files.
+
+<break time="0.7s" />
+
+The data file holds everything the task sends, in two hundred segments, one for each shuffle partition, in order.
+
+<break time="0.8s" />
+
+Each segment holds the partial totals of about ten stores, turned into bytes and compressed.
+
+<break time="1.0s" />
+
+A hash of the store decides its segment, so a store lands in the same segment of every file. This store's partial totals are in segment forty-nine of all four.
+
+<break time="1.0s" />
+
+The index is two hundred and one numbers: where each segment starts, and where the last one ends. To read segment forty-nine, Spark looks up two of those numbers, and reads only the bytes between them.
+
+<break time="1.0s" />
+
+The checksum file keeps a checksum for each segment, so that if a segment arrives damaged, Spark can try to tell whether the disk or the network did it.
+
+<break time="1.0s" />
+
+We opened all four data files ourselves: eight thousand partial totals, one for each store from each task. Added up store by store, they give exactly the totals Spark wrote.
+
+<break time="1.6s" />
+
+Then the second stage reads.
+
+<break time="0.6s" />
+
+Each of its tasks fetches its own segment from every file. With adaptive query execution off, that would be two hundred tasks, each fetching four segments: eight hundred in all.
+
+<break time="1.0s" />
+
+Here adaptive query execution made the two hundred partitions one, so its one task fetches every segment of all four files.
+
+<break time="0.8s" />
+
+Two of those files are on its own executor's disk, and it reads them there. The other two are on the other executor, so their bytes cross the network.
+
+<break time="1.0s" />
+
+When two executors share a machine, each reads the other's files straight from the disk. We turned that off, so ours fetch from each other, as two machines must.
+
+<break time="1.6s" />
+
+Why is that expensive? Follow one row across.
+
+<break time="0.7s" />
+
+It is turned into bytes, compressed and written to disk. Then it is read back, sent across the network if the next task is elsewhere, uncompressed, and turned back into a row.
+
+<break time="1.0s" />
+
+Our totals send little. The first stage adds up each store before it writes, so four hundred thousand receipts become eight thousand partial totals: about a hundred and seventy kilobytes.
+
+<break time="1.0s" />
+
+Ask for every receipt to cross instead, with repartition by store, and the same two hundred segments fill with whole receipts: about thirty-four megabytes.
+
+<break time="0.8s" />
+
+That is more than two hundred times as much, and more than the thirty megabytes the year takes in its own files.
+
+<break time="1.0s" />
+
+So a shuffle costs what crosses it. Add up, filter, and keep only the columns you need before the exchange, and less crosses.
+
+<break time="1.6s" />
+
+Now the third question.
+
+<break time="0.6s" />
+
+These files stay on the executors' disks while the driver keeps the plan that made them.
+
+<break time="0.7s" />
+
+Collect the totals into the notebook, twice. The second time, the first stage is skipped, as in Episode 2: its files were already written.
+
+<break time="0.8s" />
+
+Not every action finds them. A count, a show or another write plans the query again, and shuffles again.
+
+<break time="1.0s" />
+
+Now we kill one executor, the way a crash would. A machine that dies takes its executors with it.
+
+<break time="0.8s" />
+
+The cluster manager tells the driver at once, and starts a new executor in its place. The dead executor's two files are still on the disk, but only that executor could hand them out, so the driver crosses them off its list.
+
+<break time="1.0s" />
+
+Collect a third time. The first stage runs again, but only two of its four tasks: the two whose files were lost.
+
+<break time="0.8s" />
+
+Each reads its piece of 2025 again, by the recipe Spark kept, as in Episode 0, and writes a new file. The other two files are read as they were. The totals are exactly the same.
+
+<break time="1.0s" />
+
+On clusters that run a shuffle service, which hands out the files itself, they would outlive the executor, though not its machine.
+
+<break time="1.6s" />
+
+You can see all of this in the Spark UI.
+
+<break time="0.8s" />
+
+In the SQL tab, the totals' exchange step shows eight thousand records written.
+
+<break time="0.8s" />
+
+It also shows what the second stage read: half of it remote, the two files that crossed.
+
+<break time="1.0s" />
+
+In the Executors tab, the executor we killed is marked dead. Its loss reason, one of the additional metrics, is exit code one thirty-seven: a process killed from outside.
+
+<break time="1.0s" />
+
+And the third collect's first stage ran two tasks, not four.
+
+<break time="1.0s" />
+
+Kill an executor while the second stage is reading, and that stage fails on a fetch. Then both stages run again, each marked retry one: the first with only its lost tasks, the second with only the tasks it had not finished.
+
+<break time="1.6s" />
+
+So why does Spark shuffle data, and why is it so expensive?
+
+<break time="1.0s" />
+
+Because rows that must meet by a key are spread across executors.
+
+<break time="0.7s" />
+
+Each task of the first stage writes them to its own disk: one file, cut into a segment for each partition, with an index. Each task of the next stage fetches its segment from every file.
+
+<break time="1.0s" />
+
+Everything that crosses is written, read back and often sent across the network, so shrink it before the exchange.
+
+<break time="0.8s" />
+
+And the files are the shuffle's memory. While they last, a stage can be skipped. Lose an executor, and Spark reruns only the tasks whose files it lost.
+
+<break time="1.6s" />
+
+A join must also bring rows together by a key, so Spark usually shuffles both tables.
+
+<break time="0.7s" />
+
+Unless one is small enough to broadcast: a whole copy to every executor, as in Episode 0.
+
+<break time="0.8s" />
+
+So why is joining a small table to a huge table still slow?
+
+<break time="0.9s" />
+
+That is the next episode.
