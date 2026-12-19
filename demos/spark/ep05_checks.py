@@ -18,15 +18,20 @@ Central, as Episode 0 named them; store i is in region i mod 5):
   On screen the URL is "jdbc:derby:stores".
 
 Sections:
- 0. The directory, twice; what Spark estimates for each table before it runs (its explain("cost")), and its broadcast limit.
+ 0. The directory, twice; what Spark estimates for each table before it runs (its explain("cost")), and its broadcast limit,
+    tested at the directory's own estimate and one byte below it (plans only); the whole archive's files and the row widths
+    Spark scales its estimates by; whether broadcasts are compressed.
  1. The drawn run (the notebook), each part after warm-ups:
     a. the directory from its file: the regions' totals joined and collected;
     b. the same directory from the database: the same two cells again;
     c. the database's directory with a hint, broadcast(stores);
-    d. every store's total, keeping every store: a left outer join from the directory's file.
+    d. every store's total, keeping every store: a left outer join from the directory's file;
+    e. the same totals, the receipts added up by store first (Episode 4's totals), then the left join from the directory.
     For each: the plan before it ran and after it ran, its jobs, stages and tasks with their times, the SQL entry with each
     step's metrics, and what each executor received for the broadcast (from the executors' own logs).
- 2. Trials: a to d, and Episode 4's totals by store (no join), five times each; for b, when AQE switched against when the
+    Then plans only: which side of an outer join can be the copy (left, right and full joins on store, with the hint on the
+    directory), and a left join on a condition that is not a key.
+ 2. Trials: a to e, and Episode 4's totals by store (no join), five times each; for b, when AQE switched against when the
     receipts' map tasks ended.
  3. With AQE off: the database's join as it was planned, a sort-merge join to the end (twice).
  4. A small table Spark builds from the huge one: Episode 4's totals joined back to the receipts.
@@ -64,7 +69,8 @@ TOTALS = 'totals = (y2025.groupBy("store")\n          .sum("amount"))'
 TOTALS_ROWS = 'rows = totals.collect()'
 BACK = 'shares = (y2025.join(totals, "store")\n    .select(col("amount")\n            / col("sum(amount)")))'
 BACK_ROWS = 'rows = shares.collect()'
-for c in READ + [FROM_FILE, FROM_DB, EXPLAIN, JOIN, HINT, ROWS, EVERY, EVERY_ROWS, TOTALS, TOTALS_ROWS, BACK, BACK_ROWS]:
+FIRST = 'every = stores.join(totals, "store", "left")'
+for c in READ + [FROM_FILE, FROM_DB, EXPLAIN, JOIN, HINT, ROWS, EVERY, EVERY_ROWS, TOTALS, TOTALS_ROWS, BACK, BACK_ROWS, FIRST]:
     assert max(len(l) for l in c.split('\n')) <= 44, c
 
 
@@ -177,6 +183,19 @@ def estimate(df):
     """The size Spark estimates for a DataFrame before it runs, in bytes."""
     v = df._jdf.queryExecution().optimizedPlan().stats().sizeInBytes()    # a Scala BigInt; py4j may hand it over as an int
     return int(v if isinstance(v, int) else v.toString())
+
+
+def row_width(df):
+    """The bytes a row of this DataFrame counts for in Spark's estimates (8, plus each column's default size; CBO off)."""
+    return 8 + sum(f.dataType().defaultSize() for f in df._jdf.schema().fields())
+
+
+def unsafe_row_bytes(*strings):
+    """A row of strings as Spark holds it (UnsafeRow): a word of null bits, a word per column, each string padded to words."""
+    return 8 * ((len(strings) + 63) // 64) + 8 * len(strings) + sum(-(-len(s.encode()) // 8) * 8 for s in strings)
+
+
+JOIN_NAME = re.compile(r'(BroadcastHashJoin|SortMergeJoin|ShuffledHashJoin|BroadcastNestedLoopJoin)')
 
 
 def ui_page(cells):
@@ -344,6 +363,11 @@ try:
         'spark.sql.join.preferSortMergeJoin', 'spark.sql.broadcastTimeout', 'spark.sql.shuffle.partitions', 'spark.shuffle.readHostLocalDisk',
         'spark.sql.adaptive.maxShuffledHashJoinLocalMapThreshold', 'spark.sql.sources.fileCompressionFactor')}
     for k, v in fig['settings'].items(): print(f'   {k} = {v}')
+    core = spark._jvm.java.lang.Class.forName('org.apache.spark.internal.config.package$').getField('MODULE$').get(None)
+    sconf = spark.sparkContext._jsc.sc().conf()                   # Spark's own settings, as its broadcasts read them
+    fig['broadcastCompression'] = {'key': core.BROADCAST_COMPRESS().key(), 'default': core.BROADCAST_COMPRESS().defaultValueString(),
+                                   'inEffect': bool(sconf.get(core.BROADCAST_COMPRESS())), 'codec': sconf.get(core.IO_COMPRESSION_CODEC())}
+    print(f'   broadcasts compressed: {fig["broadcastCompression"]}')
     fig['executorsAtStart'] = [{'id': e['id'], 'cores': e['totalCores'], 'hostPort': e['hostPort']} for e in _get('allexecutors')]
 
     print('== 0. The directory, twice: as a Parquet file and in a Derby database read over JDBC')
@@ -386,12 +410,26 @@ try:
         'totalsByStore': estimate(y2025.groupBy('store').sum('amount')),
         'directoryFiltered': estimate(file_stores.filter(col('region') == 'North'))}
     print(f'   what Spark estimates before it runs (bytes): {fig["estimates"]}')
+    archive = sorted(glob.glob(f'{pq}/year=*/*.parquet'))
+    fig['archive'] = {'years': sorted({os.path.basename(os.path.dirname(f)) for f in archive}), 'files': len(archive),
+                      'bytes': sum(os.path.getsize(f) for f in archive)}
+    fig['rowWidths'] = {'receipts': row_width(spark.read.parquet(pq)), 'totals': row_width(y2025.groupBy('store').sum('amount')),
+                        'receiptsColumns': spark.read.parquet(pq).columns}
+    print(f'   the archive: {fig["archive"]}; row widths in estimates: {fig["rowWidths"]}')
+    fig['thresholdEdge'] = {}                                         # plans only: is a table estimated at the limit itself copied?
+    for label, limit in (('at the directory\'s estimate', fig['estimates']['directoryFile']), ('one byte below it', fig['estimates']['directoryFile'] - 1)):
+        spark.conf.set('spark.sql.autoBroadcastJoinThreshold', str(limit))
+        fig['thresholdEdge'][label] = {'limit': limit, 'planned': JOIN_NAME.search(plan_before(y2025.join(file_stores, 'store')))[1]}
+    spark.conf.unset('spark.sql.autoBroadcastJoinThreshold')
+    fig['thresholdEdge']['restored'] = setting('spark.sql.autoBroadcastJoinThreshold')
+    print(f'   the broadcast limit set to the directory\'s estimate, then one byte below it (plans only): {fig["thresholdEdge"]}')
 
     print('== Warm-up (new executors and the database are slow on their first runs)')
     ns = namespace(spark)
     for r in range(4):
         w = [run(pq, READ + [FROM_FILE, JOIN, ROWS], ns), run(pq, [FROM_DB, JOIN, ROWS], ns), run(pq, [HINT, ROWS], ns),
-             run(pq, [FROM_FILE, EVERY, EVERY_ROWS], ns), run(pq, [TOTALS, TOTALS_ROWS], ns)]
+             run(pq, [FROM_FILE, EVERY, EVERY_ROWS], ns), run(pq, [TOTALS, TOTALS_ROWS], ns),
+             run(pq, [FROM_FILE, TOTALS, FIRST, EVERY_ROWS], ns)]
         print(f'   warm-up {r + 1}: ' + ', '.join(f'{c[-1]["seconds"]:.2f} s' for c in w))
 
     print('== 1. The drawn run')
@@ -415,21 +453,31 @@ try:
     print(f'     timeline: {fig["drawn"]["b. the directory from the database"]["timeline"]}')
     drawn('c. the database with a hint', [HINT, ROWS], 'regions')
     drawn('d. every store, kept', [FROM_FILE, EVERY, EVERY_ROWS], 'every')
+    drawn('e. every store, added up first', [FROM_FILE, TOTALS, FIRST, EVERY_ROWS], 'every')
     fig['keptSide'] = {}                                             # plans only: can the side whose rows are all kept be the copy?
     for label, df in (('stores left join receipts', file_stores.join(y2025, 'store', 'left')),
                       ('broadcast(stores) left join receipts', broadcast(file_stores).join(y2025, 'store', 'left')),
+                      ('receipts right join broadcast(stores)', y2025.join(broadcast(file_stores), 'store', 'right')),
+                      ('broadcast(stores) full join receipts', broadcast(file_stores).join(y2025, 'store', 'full')),
                       ('receipts left join stores', y2025.join(file_stores, 'store', 'left'))):
-        fig['keptSide'][label] = re.search(r'(BroadcastHashJoin|SortMergeJoin|ShuffledHashJoin|BroadcastNestedLoopJoin)', plan_before(df))[1]
+        fig['keptSide'][label] = JOIN_NAME.search(plan_before(df))[1]
     print(f'   can the side whose rows are all kept be the copy? (plans only) {fig["keptSide"]}')
+    ne = plan_before(broadcast(file_stores).alias('s').join(y2025.alias('r'), col('s.store') < col('r.store'), 'left'))
+    fig['keptSideNotOnAKey'] = {'code': 'broadcast(stores).alias("s").join(y2025.alias("r"), col("s.store") < col("r.store"), "left")',
+                                'join': JOIN_NAME.search(ne)[1], 'buildLeft': 'BuildLeft' in ne,
+                                'line': next(l.strip(' +-:*') for l in ne.splitlines() if 'Join' in l)}
+    print(f'   and a left join on a condition that is not a key, the hint on the kept side (plan only): {fig["keptSideNotOnAKey"]}')
     fig['sameAnswer'] = (fig['drawn']['a. the directory from its file']['rows'] == fig['drawn']['b. the directory from the database']['rows']
                          == fig['drawn']['c. the database with a hint']['rows'])
-    print(f'   a, b and c give the same five totals: {fig["sameAnswer"]}')
+    fig['sameEvery'] = fig['drawn']['d. every store, kept']['rows'] == fig['drawn']['e. every store, added up first']['rows']
+    print(f'   a, b and c give the same five totals: {fig["sameAnswer"]}; d and e the same {len(fig["drawn"]["e. every store, added up first"]["rows"]):,} rows: {fig["sameEvery"]}')
 
     print('== 2. Trials (five each)')
     fig['trials'] = collections.defaultdict(list)
     for r in range(5):
         for key, cells in (('totals', [TOTALS, TOTALS_ROWS]), ('file', [FROM_FILE, JOIN, ROWS]), ('database', [FROM_DB, JOIN, ROWS]),
-                           ('hint', [FROM_DB, HINT, ROWS]), ('every', [FROM_FILE, EVERY, EVERY_ROWS])):
+                           ('hint', [FROM_DB, HINT, ROWS]), ('every', [FROM_FILE, EVERY, EVERY_ROWS]),
+                           ('first', [FROM_FILE, TOTALS, FIRST, EVERY_ROWS])):
             page = ui_page(run(pq, cells, ns))
             rec = {'seconds': page['cells'][-1]['seconds'], 'jobs': len(page['jobs']), 'join': join_node(page),
                    'receiptsWritten': receipts_written(page),
@@ -515,7 +563,8 @@ checks = []
 def check(said, ok, measured):
     checks.append({'said': said, 'ok': bool(ok), 'measured': measured})
     print(f'   [{"ok" if ok else "FAIL"}] {said}\n         {measured}')
-A, B, C, K = (D[k] for k in ('a. the directory from its file', 'b. the directory from the database', 'c. the database with a hint', 'd. every store, kept'))
+A, B, C, K, E = (D[k] for k in ('a. the directory from its file', 'b. the directory from the database', 'c. the database with a hint',
+                                'd. every store, kept', 'e. every store, added up first'))
 def cell(p, code): return next(c for c in p['cells'] if c['code'] == code)
 def nodes(p, name): return [n for n in p['sql'][-1]['nodes'] if n['name'] == name]
 def map_stage(p): return next(x for x in p['stages'] if x['status'] == 'COMPLETE' and x['inputRecords'] == 400_000)
@@ -535,19 +584,27 @@ check('[Twice] the same receipts, the same directory, and the same five totals a
 check('[Twice] the first time, not one receipt was written to a shuffle file; the second time, all four hundred thousand were',
       receipts_written(A) == 0 and max(x['shuffleWriteRecords'] for x in A['stages']) < 400_000 and receipts_written(B) == 400_000,
       f'receipts written: {receipts_written(A):,} and {receipts_written(B):,}')
-check('[Guesses] two thousand rows reached each executor as one piece of about thirty-three kilobytes',
+check('[Guesses] two thousand rows reached each executor as one compressed piece of about thirty-three kilobytes',
       nodes(A, 'BroadcastExchange')[0]['metrics']['number of output rows'] == '2,000' and len(copies) == 2
-      and all(v['pieces'] == 1 and len(v['pieceSizes']) == 1 and 32.5 <= to_bytes(v['pieceSizes'][0]) / 1024 < 33.5 for v in pieces),
-      f'rows {nodes(A, "BroadcastExchange")[0]["metrics"]["number of output rows"]}; each executor received: {copies}')
+      and all(v['pieces'] == 1 and len(v['pieceSizes']) == 1 and 32.5 <= to_bytes(v['pieceSizes'][0]) / 1024 < 33.5 for v in pieces)
+      and fig['broadcastCompression']['inEffect'] is True,
+      f'rows {nodes(A, "BroadcastExchange")[0]["metrics"]["number of output rows"]}; each executor received: {copies}; '
+      f'{fig["broadcastCompression"]["key"]} in effect: {fig["broadcastCompression"]["inEffect"]} ({fig["broadcastCompression"]["codec"]})')
 check('[Guesses] it plans the join before anything runs',
       'isFinalPlan=false' in A['planBefore'] and 'BroadcastHashJoin' in A['planBefore'], 'the plan before the collect: ' + A['planBefore'].split(chr(10))[0])
-check('[Known] for a table read from files, the estimate is the size of the files: eight point seven kilobytes',
-      fig['estimates']['directoryFile'] == fig['directory']['fileBytes'] and 'Statistics(sizeInBytes=8.7 KiB)' in cell(A, EXPLAIN)['printed'],
-      f'estimate {fig["estimates"]["directoryFile"]:,} B, the file {fig["directory"]["fileBytes"]:,} B; printed: '
+check('[Known] for a table read from files, the estimate comes from the size of the files; the notebook prints eight point seven kilobytes: the size of its file',
+      fig['estimates']['directoryFile'] == fig['directory']['fileBytes'] and fig['directory']['files'] == 1
+      and 'Statistics(sizeInBytes=8.7 KiB)' in cell(A, EXPLAIN)['printed'],
+      f'estimate {fig["estimates"]["directoryFile"]:,} B; its one file {fig["directory"]["fileBytes"]:,} B; printed: '
       + ' '.join(l.strip() for l in cell(A, EXPLAIN)['printed'].splitlines() if 'Statistics' in l))
-check('[Known] Spark copies a side of a join that it estimates under ten megabytes',
-      fig['settings']['spark.sql.autoBroadcastJoinThreshold'] == '10485760b' and fig['estimates']['directoryFile'] < 10_485_760,
-      f'spark.sql.autoBroadcastJoinThreshold = {fig["settings"]["spark.sql.autoBroadcastJoinThreshold"]}')
+edge = fig['thresholdEdge']
+check('[Known] Spark copies a side of a join that it estimates at ten megabytes or less',
+      fig['settings']['spark.sql.autoBroadcastJoinThreshold'] == '10485760b' and fig['estimates']['directoryFile'] <= 10_485_760
+      and edge['at the directory\'s estimate']['planned'] == 'BroadcastHashJoin' and edge['one byte below it']['planned'] == 'SortMergeJoin'
+      and edge['restored'] == '10485760b',
+      f'spark.sql.autoBroadcastJoinThreshold = {fig["settings"]["spark.sql.autoBroadcastJoinThreshold"]}; with the limit set to the directory\'s own '
+      f'estimate ({edge["at the directory\'s estimate"]["limit"]:,} B) the plan copies it ({edge["at the directory\'s estimate"]["planned"]}), '
+      f'one byte below it does not ({edge["one byte below it"]["planned"]})')
 check('[Known] so the plan is a broadcast join, made before anything runs',
       'BroadcastHashJoin' in A['planBefore'] and 'SortMergeJoin' not in A['planBefore'] and join_node(A) == 'BroadcastHashJoin',
       f'planned and ran {join_node(A)}')
@@ -569,14 +626,19 @@ check('[Unknown] read this way, a table comes with no size; Spark assumes eight 
 check('[Unknown] on its own, Spark won\'t copy a table unless it knows the table is small',
       fig['settings']['spark.sql.defaultSizeInBytes'] == '9223372036854775807b' and 'BroadcastHashJoin' not in B['planBefore'],
       f'spark.sql.defaultSizeInBytes = {fig["settings"]["spark.sql.defaultSizeInBytes"]}; planned: ' + re.search(r'(BroadcastHashJoin|SortMergeJoin)', B['planBefore'])[1])
-check('[Unknown] a sort-merge join: both tables shuffled by store into two hundred partitions, each sorted by store',
+check('[Unknown] the plan is a sort-merge join: both tables would be shuffled by store into two hundred partitions, each partition sorted by store',
       'SortMergeJoin' in B['planBefore'] and len(EXCH_BY_STORE.findall(B['planBefore'])) == 2 and len(SORT_BY_STORE.findall(B['planBefore'])) == 2,
       f'{len(EXCH_BY_STORE.findall(B["planBefore"]))} exchanges by store into 200, {len(SORT_BY_STORE.findall(B["planBefore"]))} sorts by store')
 join_off = [[x for x in p['stages'] if x['status'] == 'COMPLETE' and x['tasks'] == 200 and x['shuffleReadRecords'] == 402_000] for p in fig['aqeOff']]
-check('[Unknown] every receipt crosses to the task for its store: Episode 4\'s cost, paid on four hundred thousand rows',
-      all(receipts_written(p) == 400_000 and len(j) == 1 and j[0]['shuffleRemoteBytesRead'] > 0 for p, j in zip(fig['aqeOff'], join_off)),
-      'the plan as made (AQE off): receipts written ' + str([receipts_written(p) for p in fig['aqeOff']]) + '; the join stage read 402,000 rows, remote bytes '
+check('[Unknown] every receipt would cross to the task for its store: Episode 4\'s cost, paid on four hundred thousand rows (the plan as made, run with AQE off)',
+      all(receipts_written(p) == 400_000 and len(j) == 1 and j[0]['shuffleRemoteBytesRead'] > 0 and join_node(p) == 'SortMergeJoin'
+          for p, j in zip(fig['aqeOff'], join_off)),
+      'AQE off: receipts written ' + str([receipts_written(p) for p in fig['aqeOff']]) + '; the join stage, 200 tasks, read 402,000 rows, remote bytes '
       + str([j[0]['shuffleRemoteBytesRead'] for j in join_off if j]))
+read_back = [x for x in B['stages'] if x['status'] == 'COMPLETE' and x['shuffleReadRecords'] == 400_000]
+check('[Unknown] "would": with adaptive query execution on, nothing was sorted or merged, and the receipts were not sent to a task for their store',
+      'Sort' not in final and 'SortMergeJoin' in init and 'AQEShuffleRead (7), local' in final and len(read_back) == 1 and read_back[0]['tasks'] < 200,
+      f'final plan without a sort: {"Sort" not in final}; the receipts read back whole by {read_back[0]["tasks"] if read_back else None} tasks (local read)')
 db, mb = dir_stage(B), map_stage(B)
 check('[Late] it starts the first two stages together: one task reads the directory, four read the receipts, and each writes its rows to shuffle files',
       db['tasks'] == 1 and mb['tasks'] == 4 and mb['shuffleWriteRecords'] == 400_000 and abs(db['submitted'] - mb['submitted']) < 0.1
@@ -585,8 +647,14 @@ check('[Late] it starts the first two stages together: one task reads the direct
       f'{abs(db["submitted"] - mb["submitted"]):.3f} s apart')
 check('[Late] here the directory\'s task finishes first', tlb['directoryMapEnd'] < min(tlb['receiptsTasksEnd']),
       f'directory\'s stage ended at {tlb["directoryMapEnd"]} s; the receipts\' tasks at {tlb["receiptsTasksEnd"]} s')
-check('[Late] now Spark knows its real size: two thousand rows, seventy-eight kilobytes',
-      'Statistics(sizeInBytes=78.1 KiB, rowCount=2.00E+3)' in final, 'the final plan: ' + (re.search(r'ShuffleQueryStage \(\d+\), Statistics\(sizeInBytes=78[^)]*\)', final) or [''])[0])
+dir_exch = [n for n in nodes(B, 'Exchange') if n['metrics'].get('shuffle records written') == '2,000']
+rows_held = sum(unsafe_row_bytes(f'S-{i}', REGIONS[i % 5]) for i in range(2000))
+check('[Late] now Spark knows its real size: two thousand rows, seventy-eight kilobytes uncompressed',
+      'Statistics(sizeInBytes=78.1 KiB, rowCount=2.00E+3)' in final and len(dir_exch) == 1 and dir_exch[0]['metrics']['data size'] == '78.1 KiB'
+      and f'{rows_held / 1024:.1f} KiB' == '78.1 KiB' and db['shuffleWriteBytes'] < rows_held,
+      'the final plan: ' + (re.search(r'ShuffleQueryStage \(\d+\), Statistics\(sizeInBytes=78[^)]*\)', final) or [''])[0]
+      + (f'; the directory\'s Exchange: data size {dir_exch[0]["metrics"]["data size"]} (its rows as Spark holds them: {rows_held:,} B), '
+         f'shuffle bytes written {dir_exch[0]["metrics"]["shuffle bytes written"]} ({db["shuffleWriteBytes"]:,} B, compressed)' if dir_exch else ''))
 check('[Late] so adaptive query execution switches the join to a broadcast',
       'SortMergeJoin' in init and 'BroadcastHashJoin' in final and join_node(B) == 'BroadcastHashJoin' and 'isFinalPlan=true' in B['planAfter'],
       f'initial plan: SortMergeJoin {"SortMergeJoin" in init}; final plan: BroadcastHashJoin {"BroadcastHashJoin" in final}')
@@ -598,31 +666,42 @@ check('[Late] it doesn\'t stop the receipts\' stage: its four tasks run on and w
 check('[Late] then the broadcast join reads them back',
       any(x['status'] == 'COMPLETE' and x['shuffleReadRecords'] == 400_000 for x in B['stages']) and 'AQEShuffleRead (7), local' in final,
       'stages reading 400,000 rows: ' + str([x['id'] for x in B['stages'] if x['status'] == 'COMPLETE' and x['shuffleReadRecords'] == 400_000]))
-off = [p['cells'][-1]['seconds'] for p in fig['aqeOff']]
-check('[Late] with adaptive query execution off, the plan runs as it was made, and takes far longer',
-      all(join_node(p) == 'SortMergeJoin' and [x['tasks'] for x in p['stages'] if x['status'] == 'COMPLETE'].count(200) == 2 for p in fig['aqeOff'])
-      and min(off) > 3 * max(t['seconds'] for t in fig['trials']['database']),
-      f'AQE off: {off} s, sort-merge with 200 and 200 tasks; AQE on, five trials: {[t["seconds"] for t in fig["trials"]["database"]]} s')
 check('[Hint] wrap the directory in broadcast: the plan copies it from the start; not one receipt is written',
       C['estimate'] == 2 ** 63 - 1 and 'BroadcastHashJoin' in C['planBefore'] and receipts_written(C) == 0 and all(t['receiptsWritten'] == 0 for t in fig['trials']['hint']),
       f'the database\'s directory (estimate {C["estimate"]:,} B); planned {re.search(r"(BroadcastHashJoin|SortMergeJoin)", C["planBefore"])[1]}; receipts written {receipts_written(C)}')
 check('[Hint] or keep a small table where Spark can size it: in files',
       fig['estimates']['directoryFile'] == fig['directory']['fileBytes'] and 'BroadcastHashJoin' in A['planBefore'] and receipts_written(A) == 0,
       f'from its file, the directory is estimated at {fig["estimates"]["directoryFile"]:,} B, its size, and the plan copies it')
-check('[Hint] Episode 4\'s totals are two thousand rows, but Spark estimates them at about a hundred and sixty megabytes',
-      fig['back']['totalsRows'] == 2000 and 155 <= fig['back']['estimate'] / 2 ** 20 < 165,
-      f'{fig["back"]["totalsRows"]:,} rows; estimate {fig["back"]["estimate"]:,} B ({fig["back"]["estimate"] / 2 ** 20:.1f} MiB)')
+rw, arc = fig['rowWidths'], fig['archive']
+from_all = arc['bytes'] * rw['totals'] // rw['receipts']; from_2025 = fig['directory']['year2025Bytes'] * rw['totals'] // rw['receipts']
+check('[Hint] Episode 4\'s totals are two thousand rows, but Spark estimates them from all ten years of receipts: about a hundred and sixty megabytes',
+      fig['back']['totalsRows'] == 2000 and 155 <= fig['back']['estimate'] / 2 ** 20 < 165 and fig['back']['estimate'] == from_all != from_2025
+      and len(arc['years']) == 10 and from_2025 > 10_485_760,
+      f'{fig["back"]["totalsRows"]:,} rows; estimate {fig["back"]["estimate"]:,} B ({fig["back"]["estimate"] / 2 ** 20:.1f} MiB) = the files of all '
+      f'{len(arc["years"])} years, {arc["bytes"]:,} B, x {rw["totals"]}/{rw["receipts"]} (the totals\' row width over the receipts\'); '
+      f'2025\'s files alone would give {from_2025:,} B ({from_2025 / 2 ** 20:.1f} MiB), also too big to copy')
 check('[Hint] join them back to the receipts, and every receipt is shuffled again', receipts_written(fig['back']) == 400_000,
       f'receipts written: {receipts_written(fig["back"]):,}; ran {join_node(fig["back"])}')
 check('[Kept] one more join stays slow, even when Spark knows the size',
       K['estimate'] == fig['directory']['fileBytes'] and 'SortMergeJoin' in K['planBefore'] and join_node(K) == 'SortMergeJoin',
       f'the directory\'s estimate {K["estimate"]:,} B; planned and ran {join_node(K)}')
-check('[Kept] Spark won\'t make the kept side the copy, not even when asked',
-      fig['keptSide'] == {'stores left join receipts': 'SortMergeJoin', 'broadcast(stores) left join receipts': 'SortMergeJoin',
-                          'receipts left join stores': 'BroadcastHashJoin'}, f'plans: {fig["keptSide"]}')
+KEPT = {'stores left join receipts': 'SortMergeJoin', 'broadcast(stores) left join receipts': 'SortMergeJoin',
+        'receipts right join broadcast(stores)': 'SortMergeJoin', 'broadcast(stores) full join receipts': 'SortMergeJoin',
+        'receipts left join stores': 'BroadcastHashJoin'}
+nk = fig['keptSideNotOnAKey']
+check('[Kept] for a join on a key, Spark won\'t make the kept side the copy, not even when asked',
+      fig['keptSide'] == KEPT and nk['join'] == 'BroadcastNestedLoopJoin' and nk['buildLeft'],
+      f'plans, joins on store: {fig["keptSide"]}; not on a key ({nk["code"]}): {nk["line"]}')
 check('[Kept] so both tables are shuffled, and all four hundred thousand receipts are written again',
       receipts_written(K) == 400_000 and any(x['shuffleWriteRecords'] == 2000 for x in K['stages']),
       f'written: {[x["shuffleWriteRecords"] for x in K["stages"] if x["shuffleWriteRecords"]]}')
+e_written = [(x['id'], x['shuffleWriteRecords'], x['shuffleWriteBytes']) for x in E['stages'] if x['status'] == 'COMPLETE' and x['shuffleWriteRecords']]
+check('[Kept] add up the receipts by store first, as Episode 4 did, and join the directory to those two thousand totals: not one receipt is written',
+      fig['sameEvery'] and len(E['rows']) == 2000 and fig['back']['totalsRows'] == 2000 and receipts_written(E) == 0
+      and max(n for _, n, _ in e_written) < 400_000 and all(t['receiptsWritten'] == 0 for t in fig['trials']['first'])
+      and cell(E, TOTALS)['code'] == TOTALS,
+      f'the same {len(E["rows"]):,} rows as the left join from the receipts: {fig["sameEvery"]}; written (stage, rows, bytes): {e_written}; '
+      f'ran {join_node(E)}; receipts written in five trials: {[t["receiptsWritten"] for t in fig["trials"]["first"]]}')
 check('[Proof] in the SQL tab, the join from the file broadcasts two thousand rows, and its only shuffle writes twenty records',
       len(nodes(A, 'BroadcastExchange')) == 1 and nodes(A, 'BroadcastExchange')[0]['metrics']['number of output rows'] == '2,000'
       and len(nodes(A, 'Exchange')) == 1 and nodes(A, 'Exchange')[0]['metrics']['shuffle records written'] == '20',
@@ -635,6 +714,10 @@ check('[Proof] beside the directory\'s stage, the size Spark learned as it ran: 
       'Statistics(sizeInBytes=78.1 KiB' in final, 'see [Late]')
 check('[Proof] in the Jobs tab, the join from the file ran as three jobs, and the join from the database as five',
       len(cell(A, ROWS)['jobIds']) == 3 and len(cell(B, ROWS)['jobIds']) == 5, f'jobs {cell(A, ROWS)["jobIds"]} and {cell(B, ROWS)["jobIds"]}')
+check('[Rule] a join on a key that keeps every row of the small table can\'t copy it',
+      fig['keptSide'] == KEPT and nk['join'] == 'BroadcastNestedLoopJoin',
+      'left, right and full joins on store that keep every store: ' + ', '.join(f'{k}: {v}' for k, v in fig['keptSide'].items() if 'stores)' in k or k.startswith('stores'))
+      + '; see [Kept]')
 check('[Next] every store has exactly two hundred receipts in 2025',
       fig['directory']['receiptsPerStore2025'] == {'min': 200, 'max': 200, 'stores': 2000}, str(fig['directory']['receiptsPerStore2025']))
 fig['checks'] = checks
