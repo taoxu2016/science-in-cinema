@@ -32,7 +32,7 @@ Sections:
  4. A small table Spark builds from the huge one: Episode 4's totals joined back to the receipts.
  5. Small on disk, large in memory: a wide table of 300,000 rows (invented), broadcast by the size of its file.
  6. The live UI's own pages (the SQL tab's pages for a to d, and the Jobs tab), saved in out/ep05-ui, not in git.
-It prints what it finds. The script's checks come once the script exists, as for Episodes 3 and 4."""
+It prints what it finds, then checks each figure and claim the script states (episodes/spark05/script.txt) against the run."""
 import collections, contextlib, glob, html, io, json, os, re, shutil, statistics, subprocess, sys, time, urllib.request, zipfile
 from datetime import datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # works under python3 -I too
@@ -376,6 +376,10 @@ try:
                         'year2025Files': len(y2025_files), 'year2025Bytes': sum(os.path.getsize(f) for f in y2025_files)}
     print(f'   {fig["directory"]}')
     y2025 = spark.read.parquet(pq).filter(col('year') == 2025)
+    per = (y2025.groupBy('store').count()
+           .agg(F.min('count').alias('min'), F.max('count').alias('max'), F.count(F.lit(1)).alias('stores')).collect()[0])
+    fig['directory']['receiptsPerStore2025'] = {'min': per['min'], 'max': per['max'], 'stores': per['stores']}
+    print(f'   receipts per store in 2025: {fig["directory"]["receiptsPerStore2025"]}')
     fig['estimates'] = {
         'directoryFile': estimate(file_stores), 'directoryDatabase': estimate(db_stores),
         'y2025StoreAmount': estimate(y2025.select('store', 'amount')),
@@ -450,6 +454,7 @@ try:
     print('== 4. A small table Spark builds from the huge one: Episode 4\'s totals joined back')
     fig['back'] = ui_page(run(pq, [TOTALS, BACK, BACK_ROWS], ns))
     fig['back']['estimate'] = estimate(ns['totals']); fig['back']['timeline'] = timeline(fig['back'])
+    fig['back']['totalsRows'] = ns['totals'].count()
     print_page('totals joined back', fig['back'])
     print(f'     estimate of the totals {fig["back"]["estimate"]:,} B; ran {join_node(fig["back"])}; receipts written {receipts_written(fig["back"]):,}')
 
@@ -503,6 +508,137 @@ fig['everyReceiptWrittenEveryTime'] = all(t['receiptsRecordsWritten'] == 400_000
 print(f'   AQE started the broadcast before any receipts\' task ended, every time: '
       f'{all(t["broadcastJobSubmitted"] is not None and t["receiptsTasksEnd"] and t["broadcastJobSubmitted"] < min(t["receiptsTasksEnd"]) for t in tl)}'
       f'; all four still wrote every receipt: {all(t["receiptsRecordsWritten"] == 400_000 and t["receiptsTasksStatus"] == ["SUCCESS"] for t in tl)}')
+
+# ---- Checks: each figure or claim the script (episodes/spark05/script.txt) states, against this run ----
+print('== Checks against the script')
+checks = []
+def check(said, ok, measured):
+    checks.append({'said': said, 'ok': bool(ok), 'measured': measured})
+    print(f'   [{"ok" if ok else "FAIL"}] {said}\n         {measured}')
+A, B, C, K = (D[k] for k in ('a. the directory from its file', 'b. the directory from the database', 'c. the database with a hint', 'd. every store, kept'))
+def cell(p, code): return next(c for c in p['cells'] if c['code'] == code)
+def nodes(p, name): return [n for n in p['sql'][-1]['nodes'] if n['name'] == name]
+def map_stage(p): return next(x for x in p['stages'] if x['status'] == 'COMPLETE' and x['inputRecords'] == 400_000)
+def dir_stage(p): return next(x for x in p['stages'] if x['status'] == 'COMPLETE' and x['inputRecords'] == 2000 and x['shuffleWriteRecords'] == 2000)
+def tasks_of(p, x): return p['tasks'][f'{x["id"]}.{x["attempt"]}']
+TB = fig['uiText']['b. the directory from the database']['details']
+final, init = TB[TB.find('== Final Plan =='):TB.find('== Initial Plan ==')], TB[TB.find('== Initial Plan =='):]
+copies = relation_copies(A['broadcasts']); pieces = [v for e in copies.values() for v in e.values()]
+tlb = B['timeline']
+EXCH_BY_STORE, SORT_BY_STORE = re.compile(r'hashpartitioning\(store#\d+, 200\)'), re.compile(r'Sort \[store#\d+ ASC')
+check('[Twice] four hundred thousand receipts; a directory of two thousand stores and five regions',
+      map_stage(A)['inputRecords'] == map_stage(B)['inputRecords'] == 400_000 and fig['directory']['rows'] == 2000 and len(REGIONS) == 5,
+      f'receipts read {map_stage(A)["inputRecords"]:,} and {map_stage(B)["inputRecords"]:,}; stores {fig["directory"]["rows"]:,}; regions {REGIONS}')
+check('[Twice] the same receipts, the same directory, and the same five totals at the end',
+      fig['directory']['databaseSameRows'] and fig['sameAnswer'] and len(A['rows']) == 5,
+      f'database rows equal the file\'s: {fig["directory"]["databaseSameRows"]}; a, b and c give the same {len(A["rows"])} totals: {fig["sameAnswer"]}')
+check('[Twice] the first time, not one receipt was written to a shuffle file; the second time, all four hundred thousand were',
+      receipts_written(A) == 0 and max(x['shuffleWriteRecords'] for x in A['stages']) < 400_000 and receipts_written(B) == 400_000,
+      f'receipts written: {receipts_written(A):,} and {receipts_written(B):,}')
+check('[Guesses] two thousand rows reached each executor as one piece of about thirty-three kilobytes',
+      nodes(A, 'BroadcastExchange')[0]['metrics']['number of output rows'] == '2,000' and len(copies) == 2
+      and all(v['pieces'] == 1 and len(v['pieceSizes']) == 1 and 32.5 <= to_bytes(v['pieceSizes'][0]) / 1024 < 33.5 for v in pieces),
+      f'rows {nodes(A, "BroadcastExchange")[0]["metrics"]["number of output rows"]}; each executor received: {copies}')
+check('[Guesses] it plans the join before anything runs',
+      'isFinalPlan=false' in A['planBefore'] and 'BroadcastHashJoin' in A['planBefore'], 'the plan before the collect: ' + A['planBefore'].split(chr(10))[0])
+check('[Known] for a table read from files, the estimate is the size of the files: eight point seven kilobytes',
+      fig['estimates']['directoryFile'] == fig['directory']['fileBytes'] and 'Statistics(sizeInBytes=8.7 KiB)' in cell(A, EXPLAIN)['printed'],
+      f'estimate {fig["estimates"]["directoryFile"]:,} B, the file {fig["directory"]["fileBytes"]:,} B; printed: '
+      + ' '.join(l.strip() for l in cell(A, EXPLAIN)['printed'].splitlines() if 'Statistics' in l))
+check('[Known] Spark copies a side of a join that it estimates under ten megabytes',
+      fig['settings']['spark.sql.autoBroadcastJoinThreshold'] == '10485760b' and fig['estimates']['directoryFile'] < 10_485_760,
+      f'spark.sql.autoBroadcastJoinThreshold = {fig["settings"]["spark.sql.autoBroadcastJoinThreshold"]}')
+check('[Known] so the plan is a broadcast join, made before anything runs',
+      'BroadcastHashJoin' in A['planBefore'] and 'SortMergeJoin' not in A['planBefore'] and join_node(A) == 'BroadcastHashJoin',
+      f'planned and ran {join_node(A)}')
+check('[Known] the driver collects the directory, builds it into a lookup table, and sends one copy to each executor',
+      all(k in nodes(A, 'BroadcastExchange')[0]['metrics'] for k in ('time to collect', 'time to build', 'time to broadcast')) and sorted(copies) == ['0', '1'],
+      {k: nodes(A, 'BroadcastExchange')[0]['metrics'][k] for k in ('time to collect', 'time to build', 'time to broadcast')} | {'executors with a copy': sorted(copies)})
+ma = map_stage(A)
+check('[Known] each task reads its piece of 2025 and finds every receipt\'s region in its executor\'s copy',
+      ma['tasks'] == 4 and sum(t['records'] for t in tasks_of(A, ma)) == 400_000 and {t['executor'] for t in tasks_of(A, ma)} == {'0', '1'}
+      and nodes(A, 'BroadcastHashJoin')[0]['metrics'].get('number of output rows') == '400,000',
+      f'stage {ma["id"]}: {[(t["partition"], "executor " + t["executor"], t["records"]) for t in tasks_of(A, ma)]}; the join\'s output rows '
+      f'{nodes(A, "BroadcastHashJoin")[0]["metrics"].get("number of output rows")}')
+check('[Known] only twenty partial totals cross: five regions from each of four tasks; the receipts never move',
+      [t['shuffleWrite'] for t in tasks_of(A, ma)] == [5, 5, 5, 5] and sum(x['shuffleWriteRecords'] for x in A['stages']) == 20 and receipts_written(A) == 0,
+      f'written by each task: {[t["shuffleWrite"] for t in tasks_of(A, ma)]}; in all {sum(x["shuffleWriteRecords"] for x in A["stages"])}')
+check('[Unknown] read this way, a table comes with no size; Spark assumes eight exbibytes',
+      fig['estimates']['directoryDatabase'] == 2 ** 63 - 1 and 'Statistics(sizeInBytes=8.0 EiB)' in cell(B, EXPLAIN)['printed'],
+      f'estimate {fig["estimates"]["directoryDatabase"]:,} B; printed: ' + ' '.join(l.strip() for l in cell(B, EXPLAIN)['printed'].splitlines() if 'Statistics' in l))
+check('[Unknown] on its own, Spark won\'t copy a table unless it knows the table is small',
+      fig['settings']['spark.sql.defaultSizeInBytes'] == '9223372036854775807b' and 'BroadcastHashJoin' not in B['planBefore'],
+      f'spark.sql.defaultSizeInBytes = {fig["settings"]["spark.sql.defaultSizeInBytes"]}; planned: ' + re.search(r'(BroadcastHashJoin|SortMergeJoin)', B['planBefore'])[1])
+check('[Unknown] a sort-merge join: both tables shuffled by store into two hundred partitions, each sorted by store',
+      'SortMergeJoin' in B['planBefore'] and len(EXCH_BY_STORE.findall(B['planBefore'])) == 2 and len(SORT_BY_STORE.findall(B['planBefore'])) == 2,
+      f'{len(EXCH_BY_STORE.findall(B["planBefore"]))} exchanges by store into 200, {len(SORT_BY_STORE.findall(B["planBefore"]))} sorts by store')
+join_off = [[x for x in p['stages'] if x['status'] == 'COMPLETE' and x['tasks'] == 200 and x['shuffleReadRecords'] == 402_000] for p in fig['aqeOff']]
+check('[Unknown] every receipt crosses to the task for its store: Episode 4\'s cost, paid on four hundred thousand rows',
+      all(receipts_written(p) == 400_000 and len(j) == 1 and j[0]['shuffleRemoteBytesRead'] > 0 for p, j in zip(fig['aqeOff'], join_off)),
+      'the plan as made (AQE off): receipts written ' + str([receipts_written(p) for p in fig['aqeOff']]) + '; the join stage read 402,000 rows, remote bytes '
+      + str([j[0]['shuffleRemoteBytesRead'] for j in join_off if j]))
+db, mb = dir_stage(B), map_stage(B)
+check('[Late] it starts the first two stages together: one task reads the directory, four read the receipts, and each writes its rows to shuffle files',
+      db['tasks'] == 1 and mb['tasks'] == 4 and mb['shuffleWriteRecords'] == 400_000 and abs(db['submitted'] - mb['submitted']) < 0.1
+      and max(db['submitted'], mb['submitted']) < min(db['completed'], mb['completed']),
+      f'stage {db["id"]} (1 task, {db["shuffleWriteRecords"]:,} rows written) and stage {mb["id"]} (4 tasks, {mb["shuffleWriteRecords"]:,}) submitted '
+      f'{abs(db["submitted"] - mb["submitted"]):.3f} s apart')
+check('[Late] here the directory\'s task finishes first', tlb['directoryMapEnd'] < min(tlb['receiptsTasksEnd']),
+      f'directory\'s stage ended at {tlb["directoryMapEnd"]} s; the receipts\' tasks at {tlb["receiptsTasksEnd"]} s')
+check('[Late] now Spark knows its real size: two thousand rows, seventy-eight kilobytes',
+      'Statistics(sizeInBytes=78.1 KiB, rowCount=2.00E+3)' in final, 'the final plan: ' + (re.search(r'ShuffleQueryStage \(\d+\), Statistics\(sizeInBytes=78[^)]*\)', final) or [''])[0])
+check('[Late] so adaptive query execution switches the join to a broadcast',
+      'SortMergeJoin' in init and 'BroadcastHashJoin' in final and join_node(B) == 'BroadcastHashJoin' and 'isFinalPlan=true' in B['planAfter'],
+      f'initial plan: SortMergeJoin {"SortMergeJoin" in init}; final plan: BroadcastHashJoin {"BroadcastHashJoin" in final}')
+check('[Late] it doesn\'t stop the receipts\' stage: its four tasks run on and write all four hundred thousand receipts, about three point six megabytes',
+      tlb['broadcastJobSubmitted'] < min(tlb['receiptsTasksEnd']) and tlb['receiptsTasksStatus'] == ['SUCCESS'] and tlb['receiptsRecordsWritten'] == 400_000
+      and 3.55 <= tlb['receiptsBytesWritten'] / 2 ** 20 < 3.65 and fig['everyReceiptWrittenEveryTime'],
+      f'switch at {tlb["broadcastJobSubmitted"]} s; tasks ended {tlb["receiptsTasksEnd"]}; {tlb["receiptsRecordsWritten"]:,} rows, '
+      f'{tlb["receiptsBytesWritten"]:,} B ({tlb["receiptsBytesWritten"] / 2 ** 20:.2f} MiB); every trial wrote all: {fig["everyReceiptWrittenEveryTime"]}')
+check('[Late] then the broadcast join reads them back',
+      any(x['status'] == 'COMPLETE' and x['shuffleReadRecords'] == 400_000 for x in B['stages']) and 'AQEShuffleRead (7), local' in final,
+      'stages reading 400,000 rows: ' + str([x['id'] for x in B['stages'] if x['status'] == 'COMPLETE' and x['shuffleReadRecords'] == 400_000]))
+off = [p['cells'][-1]['seconds'] for p in fig['aqeOff']]
+check('[Late] with adaptive query execution off, the plan runs as it was made, and takes far longer',
+      all(join_node(p) == 'SortMergeJoin' and [x['tasks'] for x in p['stages'] if x['status'] == 'COMPLETE'].count(200) == 2 for p in fig['aqeOff'])
+      and min(off) > 3 * max(t['seconds'] for t in fig['trials']['database']),
+      f'AQE off: {off} s, sort-merge with 200 and 200 tasks; AQE on, five trials: {[t["seconds"] for t in fig["trials"]["database"]]} s')
+check('[Hint] wrap the directory in broadcast: the plan copies it from the start; not one receipt is written',
+      C['estimate'] == 2 ** 63 - 1 and 'BroadcastHashJoin' in C['planBefore'] and receipts_written(C) == 0 and all(t['receiptsWritten'] == 0 for t in fig['trials']['hint']),
+      f'the database\'s directory (estimate {C["estimate"]:,} B); planned {re.search(r"(BroadcastHashJoin|SortMergeJoin)", C["planBefore"])[1]}; receipts written {receipts_written(C)}')
+check('[Hint] or keep a small table where Spark can size it: in files',
+      fig['estimates']['directoryFile'] == fig['directory']['fileBytes'] and 'BroadcastHashJoin' in A['planBefore'] and receipts_written(A) == 0,
+      f'from its file, the directory is estimated at {fig["estimates"]["directoryFile"]:,} B, its size, and the plan copies it')
+check('[Hint] Episode 4\'s totals are two thousand rows, but Spark estimates them at about a hundred and sixty megabytes',
+      fig['back']['totalsRows'] == 2000 and 155 <= fig['back']['estimate'] / 2 ** 20 < 165,
+      f'{fig["back"]["totalsRows"]:,} rows; estimate {fig["back"]["estimate"]:,} B ({fig["back"]["estimate"] / 2 ** 20:.1f} MiB)')
+check('[Hint] join them back to the receipts, and every receipt is shuffled again', receipts_written(fig['back']) == 400_000,
+      f'receipts written: {receipts_written(fig["back"]):,}; ran {join_node(fig["back"])}')
+check('[Kept] one more join stays slow, even when Spark knows the size',
+      K['estimate'] == fig['directory']['fileBytes'] and 'SortMergeJoin' in K['planBefore'] and join_node(K) == 'SortMergeJoin',
+      f'the directory\'s estimate {K["estimate"]:,} B; planned and ran {join_node(K)}')
+check('[Kept] Spark won\'t make the kept side the copy, not even when asked',
+      fig['keptSide'] == {'stores left join receipts': 'SortMergeJoin', 'broadcast(stores) left join receipts': 'SortMergeJoin',
+                          'receipts left join stores': 'BroadcastHashJoin'}, f'plans: {fig["keptSide"]}')
+check('[Kept] so both tables are shuffled, and all four hundred thousand receipts are written again',
+      receipts_written(K) == 400_000 and any(x['shuffleWriteRecords'] == 2000 for x in K['stages']),
+      f'written: {[x["shuffleWriteRecords"] for x in K["stages"] if x["shuffleWriteRecords"]]}')
+check('[Proof] in the SQL tab, the join from the file broadcasts two thousand rows, and its only shuffle writes twenty records',
+      len(nodes(A, 'BroadcastExchange')) == 1 and nodes(A, 'BroadcastExchange')[0]['metrics']['number of output rows'] == '2,000'
+      and len(nodes(A, 'Exchange')) == 1 and nodes(A, 'Exchange')[0]['metrics']['shuffle records written'] == '20',
+      f'SQL entry {A["sql"][-1]["id"]}: BroadcastExchange "number of output rows: {nodes(A, "BroadcastExchange")[0]["metrics"]["number of output rows"]}"; '
+      f'Exchange "shuffle records written: {nodes(A, "Exchange")[0]["metrics"]["shuffle records written"]}"')
+check('[Proof] the join from the database has two plans: the initial a sort-merge join, the final a broadcast hash join over four hundred thousand rows already written',
+      'SortMergeJoin' in init and 'BroadcastHashJoin' in final and 'rowCount=4.00E+5' in final,
+      f'SQL entry {B["sql"][-1]["id"]}\'s details: ' + (re.search(r'ShuffleQueryStage \(\d+\), Statistics\([^)]*rowCount=4\.00E\+5\)', final) or [''])[0])
+check('[Proof] beside the directory\'s stage, the size Spark learned as it ran: seventy-eight kilobytes',
+      'Statistics(sizeInBytes=78.1 KiB' in final, 'see [Late]')
+check('[Proof] in the Jobs tab, the join from the file ran as three jobs, and the join from the database as five',
+      len(cell(A, ROWS)['jobIds']) == 3 and len(cell(B, ROWS)['jobIds']) == 5, f'jobs {cell(A, ROWS)["jobIds"]} and {cell(B, ROWS)["jobIds"]}')
+check('[Next] every store has exactly two hundred receipts in 2025',
+      fig['directory']['receiptsPerStore2025'] == {'min': 200, 'max': 200, 'stores': 2000}, str(fig['directory']['receiptsPerStore2025']))
+fig['checks'] = checks
+print(f'   {sum(c["ok"] for c in checks)} of {len(checks)} as the script says')
 os.makedirs(os.path.join(ROOT, 'public', 'spark05'), exist_ok=True)
 with open(os.path.join(ROOT, 'public', 'spark05', 'ui.json'), 'w') as f: json.dump(fig, f, indent=1)
 print('saved public/spark05/ui.json')

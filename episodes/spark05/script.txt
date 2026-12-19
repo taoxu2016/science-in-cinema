@@ -1,0 +1,173 @@
+Episode 4 ended on this question, and on Episode 0's join. Each of twenty twenty-five's four hundred thousand receipts finds its store's region in a directory of two thousand stores and five regions.
+
+<break time="1.0s" />
+
+We ran that join twice: the same receipts, the same directory, and the same five totals at the end.
+
+<break time="0.8s" />
+
+The first time, not one receipt was written to a shuffle file. The second time, all four hundred thousand were.
+
+<break time="0.9s" />
+
+The only difference was where the directory was read from.
+
+<break time="1.6s" />
+
+It is natural to blame the copy: the directory, sent whole to every executor.
+
+<break time="0.7s" />
+
+But the copy is small. Two thousand rows reached each executor as one piece of about thirty-three kilobytes.
+
+<break time="1.0s" />
+
+It is just as natural to think that Spark looks at a table before it chooses how to join it.
+
+<break time="0.7s" />
+
+It doesn't. It plans the join before anything runs, from what it can know about each table.
+
+<break time="1.6s" />
+
+First, the directory read from its file.
+
+<break time="0.6s" />
+
+For a table read from files, Spark's estimate comes from the size of the files. Ask for it, and the notebook prints eight point seven kilobytes.
+
+<break time="1.0s" />
+
+Spark copies a side of a join that it estimates under ten megabytes. So the plan is a broadcast join, made before anything runs.
+
+<break time="0.8s" />
+
+The driver collects the directory, builds it into a lookup table, and sends one copy to each executor. Each task reads its piece of twenty twenty-five, and finds every receipt's region in its executor's copy.
+
+<break time="0.8s" />
+
+Each task adds up its own receipts by region, so only twenty partial totals cross the network: five regions from each of four tasks. The receipts never move.
+
+<break time="1.6s" />
+
+Now the same directory, read from a database.
+
+<break time="0.6s" />
+
+Read this way, a table comes with no size. So Spark assumes one far too big to copy: eight exbibytes. On its own, Spark won't copy a table unless it knows the table is small.
+
+<break time="1.0s" />
+
+So the plan is a sort-merge join. Both tables are shuffled by store into two hundred partitions, so every receipt crosses to the task for its store: Episode 4's cost, paid on four hundred thousand rows. Then each partition's rows are sorted by store, and the two sides merged.
+
+<break time="1.6s" />
+
+But adaptive query execution can change a plan while it runs. It starts the first two stages together, and looks at the plan again as soon as one finishes.
+
+<break time="0.8s" />
+
+One task reads the directory, four read the receipts, and each writes its rows to shuffle files.
+
+<break time="0.8s" />
+
+Here the directory's task finishes first. Now Spark knows its real size: two thousand rows, seventy-eight kilobytes. So adaptive query execution switches the join to a broadcast.
+
+<break time="1.0s" />
+
+But it doesn't stop the receipts' stage. Its four tasks run on, and write all four hundred thousand receipts to their shuffle files: about three point six megabytes. Then the broadcast join reads them back.
+
+<break time="1.0s" />
+
+Spark's own documentation says such a switch is not as efficient as planning the broadcast in the first place.
+
+<break time="0.8s" />
+
+With adaptive query execution off, the plan runs as it was made, and takes far longer.
+
+<break time="1.6s" />
+
+So tell Spark before it plans.
+
+<break time="0.6s" />
+
+Wrap the directory in broadcast, and the plan copies it from the start. Not one receipt is written. Or keep a small table where Spark can size it: in files.
+
+<break time="1.0s" />
+
+The same trap catches a small table that Spark sizes wrongly, like one built from a huge one. Episode 4's totals are two thousand rows, but Spark estimates them from the receipts they came from: about a hundred and sixty megabytes.
+
+<break time="0.8s" />
+
+Join them back to the receipts, and every receipt is shuffled again.
+
+<break time="1.6s" />
+
+One more join stays slow, even when Spark knows the size.
+
+<break time="0.6s" />
+
+Ask for every store's total, even for a store that sold nothing: a left join from the directory.
+
+<break time="0.8s" />
+
+Spark won't make the kept side the copy, not even when asked. Each task sees only its own piece of the receipts, so no task could tell that a store sold nothing anywhere.
+
+<break time="1.0s" />
+
+So both tables are shuffled, and all four hundred thousand receipts are written again.
+
+<break time="1.6s" />
+
+You can see all of this in the Spark UI.
+
+<break time="0.8s" />
+
+In the SQL tab, the join from the file broadcasts two thousand rows, and its only shuffle writes twenty records.
+
+<break time="1.0s" />
+
+The join from the database has two plans in its details. The initial plan is a sort-merge join. The final plan is a broadcast hash join, over four hundred thousand rows already written.
+
+<break time="1.0s" />
+
+And beside the directory's stage is the size Spark learned as it ran: seventy-eight kilobytes.
+
+<break time="1.0s" />
+
+In the Jobs tab, the join from the file ran as three jobs, and the join from the database as five.
+
+<break time="1.6s" />
+
+So why is joining a small table to a huge table still slow?
+
+<break time="1.0s" />
+
+Because Spark plans the join before it runs, from the sizes it can know.
+
+<break time="0.7s" />
+
+A small table it can size goes whole to every executor, and the huge table stays where it is.
+
+<break time="0.8s" />
+
+A small table it can't see as small is shuffled with the huge one. Adaptive query execution switches when it sees the real size, but by then the huge table's shuffle is under way.
+
+<break time="1.0s" />
+
+So let Spark see the size, or ask for the broadcast. And a join that keeps every row of the small table can't copy it.
+
+<break time="1.6s" />
+
+Here every store has exactly two hundred receipts in twenty twenty-five.
+
+<break time="0.7s" />
+
+What if one store had far more than all the rest?
+
+<break time="0.8s" />
+
+Why is one Spark task taking forever?
+
+<break time="0.9s" />
+
+That is the next episode.
