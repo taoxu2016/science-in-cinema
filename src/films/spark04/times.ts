@@ -1,7 +1,11 @@
 import {cueTime, type Word} from '../../story/kit';
 import {costTimes, type CostTimes} from './cost';
+import {diesTimes, type DiesTimes} from './dies';
+import {proofTimes, type ProofTimes} from './proof';
 import {insideTimes, type InsideTimes} from './inside';
 import {pullTimes, type PullTimes} from './pull';
+import {nextTimes, type NextTimes} from './next';
+import {ruleTimes, type RuleTimes} from './rule';
 import {streamTimes, type StreamTimes} from './stream';
 import {traysTimes, type TraysTimes} from './trays';
 
@@ -37,10 +41,13 @@ export function spark04Spans(words: Word[]): Record<SceneKey, Span> {
 }
 
 /** The film's table of cue times. Each scene adds its own entry as it is built. */
-export type Spark04Times = {spans: Record<SceneKey, Span>; trays: TraysTimes; stream: StreamTimes; inside: InsideTimes; pull: PullTimes; cost: CostTimes};
+export type Spark04Times = {spans: Record<SceneKey, Span>; trays: TraysTimes; stream: StreamTimes; inside: InsideTimes; pull: PullTimes; cost: CostTimes; dies: DiesTimes; proof: ProofTimes;
+  rule: RuleTimes; next: NextTimes};
 export const spark04Times = (words: Word[], _duration: number): Spark04Times => {
   const spans = spark04Spans(words);
   return {spans, trays: traysTimes(words, spans.trays.start, spans.trays.end), stream: streamTimes(words, spans.stream.start, spans.stream.end),
     inside: insideTimes(words, spans.inside.start, spans.inside.end), pull: pullTimes(words, spans.pull.start, spans.pull.end),
-    cost: costTimes(words, spans.cost.start, spans.cost.end)};
+    cost: costTimes(words, spans.cost.start, spans.cost.end), dies: diesTimes(words, spans.dies.start, spans.dies.end),
+    proof: proofTimes(words, spans.proof.start, spans.proof.end), rule: ruleTimes(words, spans.rule.start, spans.rule.end),
+    next: nextTimes(words, spans.next.start, spans.next.end)};
 };

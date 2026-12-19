@@ -100,14 +100,14 @@ export function costCamera(t: number, S: Spark04Times): CamPose {
 const SEG0 = FILES[0].segments[SEG];
 /** One row as the shuffle writes it (bytes), and how much its segment shrank when compressed. */
 export const ROW_RAW = SEG0.raw / SEG0.stores.length, SQUEEZE = SEG0.bytes / SEG0.raw;
-const BYTE = {pitch: 0.0118, w: 0.0084, d: 0.034};
-const STRIP = ROW_RAW * BYTE.pitch;
+export const BYTE = {pitch: 0.0118, w: 0.0084, d: 0.034};
+export const STRIP = ROW_RAW * BYTE.pitch;
 const UP = 0.035;                                                     // the row lies just above the bench top
 const FROM_C = slotAt(L, MAP_AT[FILES[0].index][0], MAP_AT[FILES[0].index][1]), TO_C = slotAt(L, REDUCE_AT[0], REDUCE_AT[1]);
-const P_FROM: V3 = [FROM_C[0], FROM_C[1] + UP, FROM_C[2]], P_TO: V3 = [TO_C[0], TO_C[1] + UP, TO_C[2]];
-const FILE0 = traySheet(FILES[0].index, 'data').at;
-const IN_FILE: V3 = [FILE0[0], FILE0[1] + 0.03, FILE0[2]], RISEN: V3 = [FILE0[0], FILE0[1] + 0.25, FILE0[2] + 0.02];
-const DOWN = arc(P_FROM, IN_FILE, 0.2), ACROSS = arc(RISEN, P_TO, 0.5);
+export const P_FROM: V3 = [FROM_C[0], FROM_C[1] + UP, FROM_C[2]], P_TO: V3 = [TO_C[0], TO_C[1] + UP, TO_C[2]];
+export const FILE0 = traySheet(FILES[0].index, 'data').at;
+export const IN_FILE: V3 = [FILE0[0], FILE0[1] + 0.03, FILE0[2]], RISEN: V3 = [FILE0[0], FILE0[1] + 0.25, FILE0[2] + 0.02];
+export const DOWN = arc(P_FROM, IN_FILE, 0.2), ACROSS = arc(RISEN, P_TO, 0.5);
 
 type RowNow = {at: V3; chip: number; cells: number; spread: number; k: number; bar: number; inFile: number; across: number};
 function rowNow(t: number, T: CostTimes): RowNow {
@@ -130,12 +130,12 @@ const SEG_BYTES = WHOLE.outputs[0].segmentBytes.map((_, j) => WHOLE.outputs.redu
 export const TOTALS_BYTES = FILES.reduce((a, f) => a + f.dataBytes, 0), WHOLE_BYTES = SEG_BYTES.reduce((a, b) => a + b, 0), YEAR_BYTES = UI.crossing.year2025Bytes;
 if (TOTALS_BYTES !== UI.crossing.totalsBytes || WHOLE_BYTES !== UI.crossing.wholeBytes || WHOLE_BYTES !== WHOLE.outputs.reduce((a, o) => a + o.dataBytes, 0))
   throw new Error('Cost: the shuffles\' bytes on disk and the run\'s figures disagree');
-const SMALL = 0.1, BIG = SMALL * Math.sqrt(WHOLE_BYTES / TOTALS_BYTES), YEAR_SIDE = SMALL * Math.sqrt(YEAR_BYTES / TOTALS_BYTES);
+export const SMALL = 0.1, BIG = SMALL * Math.sqrt(WHOLE_BYTES / TOTALS_BYTES), YEAR_SIDE = SMALL * Math.sqrt(YEAR_BYTES / TOTALS_BYTES);
 /** Where the squares stand on the pane: their feet on one line (u across from the pane's middle, v up from its foot). */
 export const SQUARES = {v0: 0.32, small: -1.0 - SMALL / 2, big: -0.65, year: 1.15};
 /** The big square as its 200 segments: ten columns of twenty in order, each column as wide as its bytes, each segment as deep. */
 const COLS = 10, PER = SEG_BYTES.length / COLS;
-const CELLS = (() => {
+export const CELLS = (() => {
   const out: {u: number; v: number; w: number; d: number; j: number}[] = [];
   let u = SQUARES.big;
   for (let c = 0; c < COLS; c++) {
@@ -149,7 +149,7 @@ const CELLS = (() => {
 /** 2025's own files: eight, drawn equal (they differ by under 1%), as its drawer draws them; and its columns as Parquet stores
  *  them, each file holding every column (demos/spark/ep04_columns.py read their footers: public/spark04/columns.json). Each
  *  column is as wide as its bytes; the totals' query reads store and amount (ui.json leftOut: struct<store, amount>). */
-const YEAR_FILES = COLUMNS.files;
+export const YEAR_FILES = COLUMNS.files;
 if (COLUMNS.bytes !== YEAR_BYTES) throw new Error('Cost: 2025\'s columns were read from another archive than the run\'s');
 const COL_SUM = COLUMNS.columns.reduce((a, c) => a + c.bytes, 0);
 const YEAR_COLS = COLUMNS.columns.map((c, k) => {

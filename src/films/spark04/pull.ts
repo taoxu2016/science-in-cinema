@@ -71,8 +71,8 @@ export function pullCamera(t: number, S: Spark04Times): CamPose {
 
 // ---- the second stage's 200 partitions: a fifth row, each under its own segments (where the four files hold them)
 export const PART_ROW = {z: rowZ(FILES.length - 1) + ROW.pitch, d: 0.12};
-const PX = Array.from({length: SEGMENTS}, (_, j) => FILES.reduce((a, _f, r) => a + segMid(r, j), 0) / FILES.length);
-const PW = Array.from({length: SEGMENTS}, (_, j) => FILES.reduce((a, _f, r) => a + segW(r, j), 0) / FILES.length);
+export const PX = Array.from({length: SEGMENTS}, (_, j) => FILES.reduce((a, _f, r) => a + segMid(r, j), 0) / FILES.length);
+export const PW = Array.from({length: SEGMENTS}, (_, j) => FILES.reduce((a, _f, r) => a + segW(r, j), 0) / FILES.length);
 const PW_SUM = PW.reduce((a, b) => a + b, 0), PW_BEFORE = PW.map((_, j) => PW.slice(0, j).reduce((a, b) => a + b, 0));
 /** Adaptive query execution's one partition: where the 200 fold into, in the middle of their row. */
 const ONE = {x: 0, w: 0.7, d: 0.2};
