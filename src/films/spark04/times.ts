@@ -1,5 +1,9 @@
 import {cueTime, type Word} from '../../story/kit';
+import {costTimes, type CostTimes} from './cost';
 import {insideTimes, type InsideTimes} from './inside';
+import {pullTimes, type PullTimes} from './pull';
+import {streamTimes, type StreamTimes} from './stream';
+import {traysTimes, type TraysTimes} from './trays';
 
 // Spark series, Episode 4, "Why does Spark shuffle data, and why is it so expensive?": where each scene starts and stops in
 // the narration. Every boundary is the first words of a paragraph of episodes/spark04/script.txt (locked and recorded
@@ -33,8 +37,10 @@ export function spark04Spans(words: Word[]): Record<SceneKey, Span> {
 }
 
 /** The film's table of cue times. Each scene adds its own entry as it is built. */
-export type Spark04Times = {spans: Record<SceneKey, Span>; inside: InsideTimes};
+export type Spark04Times = {spans: Record<SceneKey, Span>; trays: TraysTimes; stream: StreamTimes; inside: InsideTimes; pull: PullTimes; cost: CostTimes};
 export const spark04Times = (words: Word[], _duration: number): Spark04Times => {
   const spans = spark04Spans(words);
-  return {spans, inside: insideTimes(words, spans.inside.start, spans.inside.end)};
+  return {spans, trays: traysTimes(words, spans.trays.start, spans.trays.end), stream: streamTimes(words, spans.stream.start, spans.stream.end),
+    inside: insideTimes(words, spans.inside.start, spans.inside.end), pull: pullTimes(words, spans.pull.start, spans.pull.end),
+    cost: costTimes(words, spans.cost.start, spans.cost.end)};
 };

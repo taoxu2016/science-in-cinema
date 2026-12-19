@@ -1,0 +1,23 @@
+{
+ "year": 2025,
+ "files": 8,
+ "bytes": 32003638,
+ "columns": [
+  {
+   "name": "id",
+   "bytes": 1976853
+  },
+  {
+   "name": "store",
+   "bytes": 617250
+  },
+  {
+   "name": "amount",
+   "bytes": 1020005
+  },
+  {
+   "name": "note",
+   "bytes": 28372187
+  }
+ ]
+}

@@ -58,7 +58,7 @@ export function traySheet(i: number, kind: FileKind, pull = 1): {at: V3; stand: 
 /** How lit the files stand in the trays when nothing is happening to them. */
 export const TRAY_GLOW = 0.2;
 /** One file's look: null when it is not drawn (it has left the tray, or is not yet there); a pose when it is on its way. */
-export type FileLook = {glow?: number; show?: number; at?: V3; stand?: number; w?: number; h?: number} | null;
+export type FileLook = {glow?: number; show?: number; at?: V3; stand?: number; w?: number; h?: number; tint?: string} | null;
 /** The twelve files: each map task's data file, index and checksum, in its executor's tray unless the look moves it. */
 export function trayFiles(look: (i: number, kind: FileKind) => FileLook, pull = 1): SheetView[] {
   const out: SheetView[] = [];
@@ -67,7 +67,7 @@ export function trayFiles(look: (i: number, kind: FileKind) => FileLook, pull = 
     if (!o || (o.show ?? 1) < 0.004) continue;
     const rest = traySheet(f.index, kind, pull), size = sizeOf(kind);
     out.push({key: `shuffle${kind}${f.index}`, at: o.at ?? rest.at, w: o.w ?? size.w, h: o.h ?? size.h, show: (o.show ?? 1) * Math.min(1, pull * 1.6),
-      stand: o.stand ?? rest.stand, tint: AMBER, glow: o.glow ?? 0});
+      stand: o.stand ?? rest.stand, tint: o.tint ?? AMBER, glow: o.glow ?? 0});
   }
   return out;
 }

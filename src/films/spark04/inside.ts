@@ -135,7 +135,11 @@ function fileLook(t: number, tr: Trip, r: number, kind: FileKind, glow: number):
 const opening = (t: number, tr: Trip) => ({s: ease(tr.open, tr.done, t), on: ease(tr.open, tr.open + 0.2, t)});
 
 // ---- the looks at rest
-const OUTLINE = 0.95, FILL = 0.06, MARK = 0.95, SQUEEZED = 0.78;
+/** A row's looks at rest (gains): its segments' outlines, the wash of their bytes, the stores' lines; and a row squeezed into
+ *  its sheet's width (its wash then looks like the sheet). Pull starts from them. */
+export const OUTLINE = 0.95, FILL = 0.06, MARK = 0.95, SQUEEZED = 0.78;
+/** How far a store's line dims once its partial total has been copied into the totals: MARK * (1 - LEFT * 1). */
+export const LEFT = 0.55;
 /** Which of the 2,000 stores (its cell in the totals' block) each line of each segment of each file is: STORE_OF[r][j][k]. */
 const STORE_OF: number[][][] = (() => {
   const g = new Map(STORES.map((x, i) => [x.name, i]));
@@ -193,7 +197,7 @@ export function insideState(t: number, S: Spark04Times): ModelState {
         if (shown < 0.004) return 0;
         const own = j === SEG && k === STORE_AT[r];
         const lit = 1.3 * sweep8k(x) + (own ? 1.6 * Math.max(storeLit(r), store4) : 0);
-        return shown * dim(j) * (MARK + lit) * (1 - 0.55 * gone(STORE_OF[r][j][k]));
+        return shown * dim(j) * (MARK + lit) * (1 - LEFT * gone(STORE_OF[r][j][k]));
       },
       halo: (j, k) => (j === SEG && k === STORE_AT[r] ? Math.max(storeLit(r), store4) : 0),
       skip: (j) => r === 0 && j === SEG,              // the first file's segment 49 is drawn on its own: it lifts

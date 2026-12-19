@@ -1,5 +1,9 @@
 import type {Film, Scene} from '../../story/film';
+import {costCamera, costState} from './cost';
 import {insideCamera, insideState} from './inside';
+import {pullCamera, pullState} from './pull';
+import {streamCamera, streamState} from './stream';
+import {traysCamera, traysState} from './trays';
 import {spark04Times, type Spark04Times} from './times';
 
 // Spark series, Episode 4: "Why does Spark shuffle data, and why is it so expensive?" (what is in the shuffle's files; why
@@ -17,7 +21,11 @@ import {spark04Times, type Spark04Times} from './times';
 export type {Spark04Times};
 
 export const SCENES: Scene<Spark04Times>[] = [
+  {id: 'Trays', from: (T) => T.spans.trays.start, to: (T) => T.spans.trays.end, at: (t, T) => ({state: traysState(t, T), pose: traysCamera(t, T)})},
+  {id: 'Stream', from: (T) => T.spans.stream.start, to: (T) => T.spans.stream.end, at: (t, T) => ({state: streamState(t, T), pose: streamCamera(t, T)})},
   {id: 'Inside', from: (T) => T.spans.inside.start, to: (T) => T.spans.inside.end, at: (t, T) => ({state: insideState(t, T), pose: insideCamera(t, T)})},
+  {id: 'Pull', from: (T) => T.spans.pull.start, to: (T) => T.spans.pull.end, at: (t, T) => ({state: pullState(t, T), pose: pullCamera(t, T)})},
+  {id: 'Cost', from: (T) => T.spans.cost.start, to: (T) => T.spans.cost.end, at: (t, T) => ({state: costState(t, T), pose: costCamera(t, T)})},
 ];
 
 export const SPARK04: Film<Spark04Times> = {

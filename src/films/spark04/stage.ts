@@ -6,6 +6,7 @@ import {nextState} from '../spark03/next';
 import {spark03Times} from '../spark03/times';
 import {FILES, TRAY_GLOW, trayFiles} from './shuffle';
 import W3 from '../../../public/spark03/words.json';
+import UI from '../../../public/spark04/ui.json';
 
 // Spark series, Episode 4 ("Why does Spark shuffle data, and why is it so expensive?"): the table, and the run it shows.
 // The table is Episode 3's exactly (spark03/stage.ts, after Episode 2's): Episode 1's archive and pane, two executors of two
@@ -42,3 +43,28 @@ export function streamEndSpark(): SparkState {
 export const streamEndTexts = (): TextView[] => [...EP3_END.texts.filter((x) => !x.key.startsWith('question')), filesCount(1)];
 export const STREAM_END_VIEW = TRAYS_VIEW;
 export const streamEndState = (): ModelState => sparkModel(streamEndSpark(), streamEndTexts());
+
+// ---- the run's write of the totals (ui.json totals: `totals.write.parquet("totals")`, adaptive query execution on): its first
+// stage's four map tasks (the stage that wrote the 8,000 partial totals), and its second stage's one task (the stage that read
+// the bytes the first wrote). Stream replays it; Inside opens its files.
+type RunTask = {task: number; index: number; executor: string; launch: string; runMs: number};
+type RunStage = {id: number; status: string; shuffleWriteRecords: number; shuffleWriteBytes: number; shuffleReadBytes: number};
+const TOTALS = UI.totals as unknown as {stages: RunStage[]; tasks: Record<string, RunTask[]>};
+const WRITE_MAP = TOTALS.stages.filter((s) => s.status === 'COMPLETE').reduce((a, s) => (s.shuffleWriteRecords > a.shuffleWriteRecords ? s : a));
+const WRITE_REDUCE = TOTALS.stages.find((s) => s.status === 'COMPLETE' && s.shuffleReadBytes === WRITE_MAP.shuffleWriteBytes)!;
+const tasksOf = (s: RunStage) => TOTALS.tasks[`${s.id}.0`].slice().sort((a, b) => a.index - b.index);
+const launchMs = (x: RunTask) => Date.parse(x.launch.replace('GMT', 'Z'));
+/** The write's four map tasks, by index (the piece of 2025 each read: Episode 3's), and the second stage's one task. */
+export const MAP_TASKS = tasksOf(WRITE_MAP), REDUCE_TASK = tasksOf(WRITE_REDUCE)[0];
+/** Where each ran, [machine, core]. The run says which executor; which of its two cores is ours to choose (the UI does not
+ *  say): tasks that start together take an executor's cores in index order, as in Episode 3. The second stage's task takes
+ *  core 0 of its executor. */
+export const MAP_AT: [number, number][] = (() => {
+  const used = EXEC.map(() => 0), out: [number, number][] = [];
+  for (const x of MAP_TASKS.slice().sort((a, b) => launchMs(a) - launchMs(b) || a.index - b.index)) { const m = EXEC.indexOf(x.executor); out[x.index] = [m, used[m]++]; }
+  return out;
+})();
+export const REDUCE_AT: [number, number] = [EXEC.indexOf(REDUCE_TASK.executor), 0];
+/** When each map task started and stopped, in ms after the first started (executor run times). */
+export const MAP_RUN = MAP_TASKS.map((x) => { const from = launchMs(x) - Math.min(...MAP_TASKS.map(launchMs)); return {from, to: from + x.runMs}; });
+if (MAP_TASKS.some((x) => FILES[x.index].executor !== x.executor)) throw new Error('The write\'s map tasks and the files on disk disagree about where each ran');
