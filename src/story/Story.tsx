@@ -39,7 +39,7 @@ const blend = (a: string, b: string, t: number) => `rgb(${mixRgb(a, b, t).join('
 const mixA = (a: string, b: string, t: number, alpha: number) => `rgba(${mixRgb(a, b, t).join(',')},${Math.max(0, Math.min(1, alpha)).toFixed(3)})`;
 const NB = {w: 700, code: '#e2f1f8', out: '#9fc3d2', edge: '#9db4c2', plan: '#a78bff', work: '#7fe3ff'};
 /** The code of a cell with some of its words lit: every place each mark's text occurs as a whole word. */
-function marked(code: string, marks: NotebookCell['marks']): React.ReactNode[] {
+function marked(code: string, marks: NotebookCell['marks'], base = NB.code): React.ReactNode[] {
   const lit = (marks ?? []).filter((m) => m.on > 0.004);
   if (!lit.length) return [code];
   const re = new RegExp(`\\b(${lit.map((m) => m.text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`, 'g');
@@ -47,11 +47,23 @@ function marked(code: string, marks: NotebookCell['marks']): React.ReactNode[] {
   let last = 0, m: RegExpExecArray | null;
   while ((m = re.exec(code))) {
     const mark = lit.find((x) => x.text === m![0])!;
-    out.push(code.slice(last, m.index), <span key={m.index} style={{color: blend(NB.code, mark.tint, mark.on), textShadow: `0 0 ${14 * mark.on}px ${rgba(mark.tint, 0.55 * mark.on)}`}}>{m[0]}</span>);
+    out.push(code.slice(last, m.index), <span key={m.index} style={{color: blend(base, mark.tint, mark.on), textShadow: `0 0 ${14 * mark.on}px ${rgba(mark.tint, 0.55 * mark.on)}`}}>{m[0]}</span>);
     last = m.index + m[0].length;
   }
   out.push(code.slice(last));
   return out;
+}
+// What a cell printed: DM Mono at 19 px (0.6 em a character: 11.4 px), under its code, in the 650 px the code has, so a line
+// longer than 57 characters wraps at a space, as a notebook wraps output (white-space: pre-wrap). PRINT.top is its space above.
+const PRINT = {size: 19, line: 1.42, chars: 57, top: 9};
+/** How many rows a printed line takes, wrapped at spaces as the browser wraps it. */
+function wrappedRows(line: string): number {
+  let rows = 1, at = 0;
+  for (const word of line.split(' ')) {
+    const need = (at ? at + 1 : 0) + word.length;
+    if (at && need > PRINT.chars) { rows++; at = word.length; } else at = need;
+  }
+  return rows;
 }
 const NotebookBox: React.FC<{c: NotebookCell}> = ({c}) => {
   const show = Math.max(0, Math.min(1, c.show)), run = c.run ?? 0, done = c.done ?? 0, focus = c.focus ?? 0;
@@ -59,6 +71,7 @@ const NotebookBox: React.FC<{c: NotebookCell}> = ({c}) => {
   const typed = c.code.slice(0, Math.round(c.code.length * Math.max(0, Math.min(1, c.type ?? 1))));
   const box: React.CSSProperties = {font: `400 24px/1.46 ${MONO}`, whiteSpace: 'pre', padding: '13px 22px 13px 28px'};
   const edge = run > 0.004 ? rgba(hue, 0.35 + 0.65 * run) : done > 0.004 ? rgba(hue, 0.18 + 0.32 * done) : rgba(NB.edge, 0.16);
+  const printed = c.printed, printedH = printed ? printed.lines.reduce((n, l) => n + wrappedRows(l), 0) * PRINT.size * PRINT.line + PRINT.top : 0;
   const cell = (
     <div style={{opacity: show, transform: `translateY(${(1 - show) * 10}px)`, marginBottom: 6}}>
       <div style={{position: 'relative', color: NB.code, borderRadius: 8, background: 'rgba(7,13,18,0.9)',
@@ -72,6 +85,14 @@ const NotebookBox: React.FC<{c: NotebookCell}> = ({c}) => {
           {(c.cursor ?? 0) > 0.004 ? <span style={{display: 'inline-block', width: 13, height: 25, marginLeft: 2, verticalAlign: -5, background: rgba(NB.work, c.cursor ?? 0)}} /> : null}
         </div>
       </div>
+      {printed ? (() => {
+        // it opens as it prints, pushing the cells below down; once in, it is drawn unclipped
+        const s = Math.max(0, Math.min(1, printed.show));
+        const block = <div style={{font: `400 ${PRINT.size}px/${PRINT.line} ${MONO}`, color: NB.out, whiteSpace: 'pre-wrap', padding: `${PRINT.top}px 22px 0 28px`, opacity: s}}>
+          {printed.lines.map((line, i) => <div key={i}>{marked(line, printed.marks, NB.out)}</div>)}
+        </div>;
+        return s >= 0.999 ? block : <div style={{height: s * printedH, overflow: 'hidden'}}>{block}</div>;
+      })() : null}
       <div style={{position: 'relative'}}>
         <div style={{height: 36, padding: '6px 0 0 28px', font: `500 22px ${SANS}`, letterSpacing: 0.5, fontVariantNumeric: 'tabular-nums',
           color: blend(NB.out, '#f0fcff', c.outLit ?? 0), opacity: done, textShadow: (c.outLit ?? 0) > 0.01 ? `0 0 ${12 * (c.outLit ?? 0)}px ${rgba(NB.work, 0.5 * (c.outLit ?? 0))}` : undefined}}>{c.out ?? ''}</div>
@@ -81,10 +102,11 @@ const NotebookBox: React.FC<{c: NotebookCell}> = ({c}) => {
       </div>
     </div>
   );
-  // a cell being inserted: its full height is its code's lines (24 px at 1.46), its padding and border (28), its output row
-  // (36) and its margin (6); it opens to that height
+  // a cell being inserted: its full height is its code's lines (24 px at 1.46), its padding and border (28), what it printed
+  // (as far as it is in), its output row (36) and its margin (6); it opens to that height
   if (c.grow === undefined || c.grow >= 0.999) return cell;
-  return <div style={{height: Math.max(0, c.grow) * (c.code.split('\n').length * 35.04 + 70), overflow: 'hidden'}}>{cell}</div>;
+  const printedNow = printed ? Math.max(0, Math.min(1, printed.show)) * printedH : 0;
+  return <div style={{height: Math.max(0, c.grow) * (c.code.split('\n').length * 35.04 + 70 + printedNow), overflow: 'hidden'}}>{cell}</div>;
 };
 function dress(x: TextView): React.ReactNode {
   switch (x.style) {

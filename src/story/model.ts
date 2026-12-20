@@ -97,6 +97,10 @@ export type NotebookCell = {
   cursor?: number;                  // 0..1: a cursor at the end of its code (blink it in the scene)
   note?: {text: string; tint: string; on: number};   // a word at the right of its output row (what kind of cell it is), run or not
   grow?: number;                    // 0..1: a cell being inserted opens its space, pushing the cells below down (left out: full)
+  printed?: {lines: string[]; show: number; marks?: {text: string; tint: string; on: number}[]};
+                                    // what the cell printed, under its code as a notebook shows output: each line exactly as printed,
+                                    // wrapped at the cell's width as a notebook wraps it (a crop of the output may leave lines out,
+                                    // never reword one); show 0..1 brings it in; marks light words of it (as `marks` for the code)
 };
 // Money, and the cards that reach for it
 export const MONEY = '#8df5b0';
