@@ -15,7 +15,10 @@ ever cut and no speech is stretched.
 silence found in it, when that is longer than the gap between the two words' timings. The
 recogniser sometimes times a last word into the silence after it; without this flag that pause is
 measured as nothing and the whole scripted length is added to it (Spark Episode 3: 2.1 s for a
-scripted 1.6). Off by default, so that earlier episodes rebuild exactly as they were made.
+scripted 1.6). With the flag, a pause whose last word was timed past the start of the silence after it
+(a short word, "join it." in Spark Episode 5) is found as that silence, where it used to be left as
+recorded; Episode 4 had no such pause, so it rebuilds as it was made. Off by default, so that earlier
+episodes rebuild exactly as they were made.
 
 A number the recogniser writes in digits is spelled out without "and" ("201" as "two hundred one"),
 so an "and" the script has inside it ("two hundred and one") is timed with the number.
@@ -189,6 +192,9 @@ for k, pcm in enumerate(audio):
         have, want = n['start'] - w['end'], breaks[w['para']]
         if want - have <= 0.02: continue
         gaps = [(qb - qa, (qa + qb) / 2) for qa, qb in quiets[k] if w['start'] < qa and qb <= n['start'] + 0.3]
+        if not gaps and FROM_SILENCE:           # a short last word timed into the silence after it ("join it."): that silence
+            before = words[i - 1]['last'] if i > first else 0.0    # is the pause, if it began after the word before
+            gaps = [(qb - qa, (qa + qb) / 2) for qa, qb in quiets[k] if before < qa < w['start'] < qb <= n['start'] + 0.3]
         if not gaps: skipped.append((w['word'], n['word'])); continue      # never cut where someone is speaking
         if FROM_SILENCE:                                                  # the silence heard, if the word timings missed it
             have = max(have, max(gaps)[0])
