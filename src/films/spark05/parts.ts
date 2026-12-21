@@ -1,7 +1,8 @@
 import {ease, lerp, mixHex} from '../../story/kit';
 import type {TextView, V3} from '../../story/model';
-import {AMBER, CYAN, MAGENTA, STEEL, VIOLET, machineAt, packBlock, packLevel, paneAt, type FieldItem, type FieldView, type PaneLine, type PaneNode,
-  type PathView, type SheetView, type WorkerView} from '../../story/spark/model';
+import {AMBER, CYAN, MAGENTA, STEEL, VIOLET, drawerAt, machineAt, packBlock, packLevel, paneAt, type ChipView, type FieldItem, type FieldView, type PaneLine,
+  type PaneNode, type PathView, type SheetView, type WorkerView} from '../../story/spark/model';
+import {along} from '../spark02/stages';
 import {L, paneWord} from '../spark04/stage';
 import {FILES as FILES4, SHEET, TRAY, TRAY_GLOW, type FileKind} from '../spark04/shuffle';
 import {fileAt} from '../spark04/dies';
@@ -145,6 +146,34 @@ export function fileOutline(key: string, s: TraySlot, f: number, opacity = 1): P
 }
 /** The middle of a tray's floor (where its edge light runs, and words about its files stand). */
 export const trayMid = (m: number): V3 => [machineAt(L, m)[0], TRAY.floor + 0.02, TRAY.back + TRAY.deep * 0.5];
+
+// ---- the directory's own file (Known, Hint): a flat sheet lying under the card, drawn to no scale (the narration gives its size)
+export const DIR_FILE_AT: V3 = [CARD_AT[0], 0.006, CARD_AT[2] + 0.06];
+export const dirFile = (show: number, glow = 0): SheetView[] =>
+  (show > 0.004 ? [{key: 'dirFile', at: DIR_FILE_AT, w: 0.5, h: 0.34, show, stand: 0, ...(glow > 0.0005 ? {glow} : {})}] : []);
+/** Where a read leaves the file: its front half, clear of the card standing on it. */
+export const DIR_FILE_OUT: V3 = [CARD_AT[0], 0.03, CARD_AT[2] + 0.18];
+
+/** 2025's open drawer lit: a line round its top (the receipts, all of them). */
+export function drawerEdge(opacity: number, tint: string = CYAN): PathView {
+  const d = drawerAt(L, L.drawers - 1), hw = L.drawer.w / 2 + 0.03, y = 0.375, z0 = d[2] + 0.07, z1 = d[2] + L.drawer.pull - 0.03;
+  return {key: 'drawerEdge', pts: [[d[0] - hw, y, z0], [d[0] + hw, y, z0], [d[0] + hw, y, z1], [d[0] - hw, y, z1], [d[0] - hw, y, z0]], f: 1, tint, dash: false, w: 0.016,
+    gain: 1.8, opacity};
+}
+
+// ---- where a read leaves a table: 2025's open drawer (its receipts), the database's case (the directory read through it)
+export const DRAWER_OUT: V3 = [drawerAt(L, L.drawers - 1)[0], 0.42, drawerAt(L, L.drawers - 1)[2] + L.drawer.pull * 0.55];
+export const CASE_TOP: V3 = [CARD_AT[0], CASE.h + 0.02, CARD_AT[2]];
+
+/** Bytes moving along an arc: three small amber pieces, each fading in and out at the ends. */
+export function bytesOn(chips: ChipView[], key: string, pts: V3[], t: number, from: number, opacity: number, phase: number) {
+  const flow = ease(from, from + 0.3, t) * opacity;
+  if (flow < 0.004) return;
+  for (let n = 0; n < 3; n++) {
+    const u = (((t - from) * 0.55 + n / 3 + phase) % 1 + 1) % 1;
+    chips.push({key: `${key}-${n}`, at: along(pts, u), w: 0.08, d: 0.04, tint: AMBER, show: flow * Math.min(1, u * 8, (1 - u) * 8), lit: 0.6});
+  }
+}
 
 // ---- small helpers
 export const span = (t: number, a: number, b: number, inLen = 0.35, outLen = 0.4) => ease(a, a + inLen, t) * (1 - ease(b, b + outLen, t));

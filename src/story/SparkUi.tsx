@@ -1,5 +1,5 @@
 import React from 'react';
-import type {SparkUiJob, SparkUiLine, SparkUiQuery, SparkUiView} from './model';
+import type {SparkUiDetails, SparkUiJob, SparkUiLine, SparkUiNode, SparkUiQuery, SparkUiView} from './model';
 
 // The Spark UI, close up (the Spark tutorials' "one view that leaves the table"). It is drawn in the channel's dark, not
 // shot from a screen: every word and figure is the UI's own, copied from a saved run (public/<id>/ui.json); a close-up may
@@ -95,6 +95,100 @@ const Query: React.FC<{q: SparkUiQuery; width: number}> = ({q, width}) => {
   );
 };
 
+/** A query's graph with a second input (Episode 5: a join). The chain's nodes above the join stand on the left and the branch's on
+ *  the right, bottom-aligned in rows; the last of each runs into the join on a slanting edge; the join and the nodes below it stand
+ *  in the middle, as the plain chain does. Edges, arrows and their labels look as the plain chain's do. */
+const SLANT = 96;
+const BranchQuery: React.FC<{q: SparkUiQuery; width: number}> = ({q, width}) => {
+  const B = q.branch!, at = B.at, mid = width / 2, off = Math.min(width * 0.2, 210), xs = [mid - off, mid + off];
+  const cols: SparkUiNode[][] = [q.nodes.slice(0, at), B.nodes], R = Math.max(cols[0].length, cols[1].length);
+  const rowOf = (c: number, k: number) => R - cols[c].length + k;
+  const rowH = Array.from({length: R}, (_, r) => Math.max(0, ...cols.flatMap((ns, c) => ns.filter((_, k) => rowOf(c, k) === r).map(nodeH))));
+  const rowTop: number[] = [];
+  let y = 0;
+  rowH.forEach((h, r) => { rowTop.push(y); y += h + (r < R - 1 ? EDGE : SLANT); });
+  const tops: number[] = [];
+  for (let i = at; i < q.nodes.length; i++) { tops[i] = y; y += nodeH(q.nodes[i]) + (i < q.nodes.length - 1 ? EDGE : 0); }
+  const graphH = y;
+  // every box: its node, where it stands, and its edge below (label, lit) as far as the next box in its column
+  type Box = {n: SparkUiNode; x: number; top: number; label: string | null; lit: number; next: number | null};
+  const boxes: Box[] = [];
+  cols.forEach((ns, c) => ns.forEach((n, k) => {
+    const last = k === ns.length - 1;
+    boxes.push({n, x: xs[c], top: rowTop[rowOf(c, k)], label: c === 0 ? q.edges[k] : B.edges[k], lit: (c === 0 ? q.edgeLit?.[k] : B.edgeLit?.[k]) ?? 0,
+      next: last ? null : rowTop[rowOf(c, k + 1)]});
+  }));
+  for (let i = at; i < q.nodes.length; i++) boxes.push({n: q.nodes[i], x: mid, top: tops[i], label: i < q.nodes.length - 1 ? q.edges[i] : null, lit: q.edgeLit?.[i] ?? 0,
+    next: i < q.nodes.length - 1 ? tops[i + 1] : null});
+  const label = (text: string, lit: number, style: React.CSSProperties) => (
+    <div style={{position: 'absolute', font: `600 24px ${SANS}`, fontVariantNumeric: 'tabular-nums', color: mix(C.dim, '#f4fcff', lit), whiteSpace: 'nowrap',
+      textShadow: lit > 0.01 ? `0 0 ${12 * lit}px ${rgba(C.node, 0.6 * lit)}` : undefined, ...style}}>{text}</div>
+  );
+  // the two slanting edges into the join: from the foot of each column's last box to the join's top, an arrow at its end
+  const slants = cols.map((ns, c) => {
+    const k = ns.length - 1, r = rowOf(c, k), x0 = xs[c], y0 = rowTop[r] + nodeH(ns[k]), x1 = mid + (c === 0 ? -26 : 26), y1 = tops[at] - 2;
+    const len = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / len, uy = (y1 - y0) / len;
+    return {x0, y0, x1, y1, ux, uy, text: c === 0 ? q.edges[k] : B.edges[k], lit: (c === 0 ? q.edgeLit?.[k] : B.edgeLit?.[k]) ?? 0, c};
+  });
+  return (
+    <div style={{width, opacity: q.show, transform: `translateY(${(1 - q.show) * 14}px)`}}>
+      <div style={{font: `600 30px ${SANS}`, color: C.head, marginBottom: 10}}>{q.title}</div>
+      {q.head.map((h, i) => (
+        <Line key={i} l={{text: `${h.label}   ${h.value}`, lit: h.lit, tint: h.tint, marks: [{text: h.value, tint: h.tint ?? C.node, on: Math.max(0.35, h.lit ?? 0)}]}} base={C.dim} />
+      ))}
+      <div style={{position: 'relative', height: graphH, marginTop: 24}}>
+        <svg width={width} height={graphH} style={{position: 'absolute', left: 0, top: 0, overflow: 'visible'}}>
+          {slants.map((e) => (
+            <g key={e.c} opacity={0.75}>
+              <line x1={e.x0} y1={e.y0} x2={e.x1 - e.ux * 10} y2={e.y1 - e.uy * 10} stroke={C.edge} strokeWidth={2} />
+              <polygon points={`${e.x1},${e.y1} ${e.x1 - e.ux * 10 - e.uy * 7},${e.y1 - e.uy * 10 + e.ux * 7} ${e.x1 - e.ux * 10 + e.uy * 7},${e.y1 - e.uy * 10 - e.ux * 7}`} fill={C.edge} />
+            </g>
+          ))}
+        </svg>
+        {slants.map((e) => (e.text ? <React.Fragment key={`l${e.c}`}>{label(e.text, e.lit, e.c === 0
+          ? {right: width - (e.x0 + e.x1) / 2 + 16, top: (e.y0 + e.y1) / 2 - 17} : {left: (e.x0 + e.x1) / 2 + 16, top: (e.y0 + e.y1) / 2 - 17})}</React.Fragment> : null))}
+        {boxes.map((b, i) => {
+          const lit = b.n.lit ?? 0, tint = b.n.tint ?? C.node, h = nodeH(b.n);
+          return (
+            <React.Fragment key={i}>
+              {b.next !== null ? (               // the edge below it, in its column, with its rows
+                <>
+                  <div style={{position: 'absolute', left: b.x - 1, top: b.top + h, width: 2, height: b.next - b.top - h - 8, background: C.edge, opacity: 0.75}} />
+                  <div style={{position: 'absolute', left: b.x - 7, top: b.next - 12, width: 0, height: 0, borderLeft: '7px solid transparent', borderRight: '7px solid transparent', borderTop: `10px solid ${C.edge}`, opacity: 0.75}} />
+                  {b.label ? label(b.label, b.lit, {left: b.x + 14, top: (b.top + h + b.next) / 2 - 17}) : null}
+                </>
+              ) : null}
+              <div style={{position: 'absolute', top: b.top, left: b.x, transform: 'translateX(-50%)', minWidth: 120, padding: '0 16px', height: h, boxSizing: 'border-box', borderRadius: 10,
+                border: `2px solid ${mixA(C.node, tint, lit, 0.55 + 0.45 * lit)}`, background: rgba(tint, 0.08 + 0.14 * lit),
+                boxShadow: lit > 0.01 ? `0 0 ${22 * lit}px ${rgba(tint, 0.45 * lit)}` : 'none', textAlign: 'center'}}>
+                <div style={{height: NODE - 4, font: `600 ${q.compact ? 20 : 23}px/${NODE - 4}px ${SANS}`, letterSpacing: -0.1, color: mix('#e2f4fb', '#ffffff', lit), whiteSpace: 'nowrap'}}>{b.n.name}</div>
+                {shownLines(b.n) > 0.01 ? <div style={{textAlign: 'left', paddingBottom: 6, overflow: 'hidden'}}>{b.n.lines!.filter((l) => (l.show ?? 1) > 0.01).map((l, k) => <Line key={k} l={l} />)}</div> : null}
+              </div>
+            </React.Fragment>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+/** A query's Plan Details (Episode 5): the page's title and head where a query's graph page has them, then its plan's text as the
+ *  page prints it, in monospace with its indents; a gap (a faint rule, no text) where the close-up leaves lines out. */
+const DETAIL_SIZE = 26;
+const PlanDetails: React.FC<{d: SparkUiDetails}> = ({d}) => (
+  <div style={{position: 'absolute', left: 20, right: 20, top: NAV + 26, opacity: d.show, transform: `translateY(${(1 - d.show) * 14}px)`}}>
+    <div style={{font: `600 30px ${SANS}`, color: C.head, marginBottom: 10}}>{d.title}</div>
+    {d.head.map((h, i) => <Line key={i} l={{text: `${h.label}   ${h.value}`, lit: h.lit, tint: h.tint, marks: [{text: h.value, tint: h.tint ?? C.node, on: Math.max(0.35, h.lit ?? 0)}]}} base={C.dim} />)}
+    <div style={{font: `600 27px ${SANS}`, color: C.head, margin: '22px 0 12px'}}>{d.heading}</div>
+    <div style={{paddingLeft: 10}}>
+      {d.lines.map((l, i) => ('gap' in l
+        ? <div key={i} style={{height: 22, display: 'flex', alignItems: 'center', opacity: l.show ?? 1}}><div style={{width: 150, height: 2, borderRadius: 1, background: rgba(C.edge, 0.32)}} /></div>
+        : <Line key={i} l={{...l, mono: true}} size={DETAIL_SIZE} />))}
+    </div>
+  </div>
+);
+const GapRow: React.FC = () => <div style={{height: 26, display: 'flex', alignItems: 'center', borderBottom: `1px solid ${C.rule}`}}><div style={{marginLeft: 8, width: 150, height: 2, borderRadius: 1, background: rgba(C.edge, 0.32)}} /></div>;
+
 /** A column's width in the list, and how it is clipped while it comes or goes (nothing changes for a list without colShow). */
 type List = NonNullable<SparkUiView['list']>;
 const colW = (L: List, i: number) => (L.colShow ? L.widths[i] * cl(L.colShow[i]) : L.widths[i]);
@@ -187,7 +281,7 @@ export const SparkUi: React.FC<{ui: SparkUiView}> = ({ui}) => {
           </div>
           {L.rows.map((r, k) => {
             const lit = r.lit ?? 0, tint = r.tint ?? C.node;
-            return (
+            const row = (
               <div key={k} style={{display: 'flex', alignItems: 'center', ...(L.wrap ? {minHeight: 58, padding: '9px 0', boxSizing: 'border-box'} : {height: 58}), borderBottom: `1px solid ${C.rule}`,
                 opacity: r.show ?? 1, background: rgba(tint, 0.12 * lit), boxShadow: lit > 0.01 ? `inset 4px 0 0 ${rgba(tint, lit)}` : 'none'}}>
                 {r.cells.map((c, i) => {
@@ -198,15 +292,17 @@ export const SparkUi: React.FC<{ui: SparkUiView}> = ({ui}) => {
                 })}
               </div>
             );
+            return r.gap ? <React.Fragment key={k}><GapRow />{row}</React.Fragment> : row;
           })}
         </div>
       ) : null}
       {ui.job && ui.job.show > 0.004 ? <JobPage j={ui.job} width={ui.width - 48} /> : null}
       {Q && Q.show > 0.004 ? (
         <div style={{position: 'absolute', left: 20, right: 20, top: NAV + 26, display: 'flex', gap: 20, opacity: Q.show}}>
-          {Q.items.map((q, i) => <Query key={i} q={q} width={Q.widths[i]} />)}
+          {Q.items.map((q, i) => (q.branch ? <BranchQuery key={i} q={q} width={Q.widths[i]} /> : <Query key={i} q={q} width={Q.widths[i]} />))}
         </div>
       ) : null}
+      {ui.details && ui.details.show > 0.004 ? <PlanDetails d={ui.details} /> : null}
     </div>
   );
 };

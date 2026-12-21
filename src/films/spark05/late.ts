@@ -1,14 +1,15 @@
 import {boomCamera, cueTime, ease, lerp, mixHex, type CamPose, type Word} from '../../story/kit';
 import {CYAN, type ModelState, type NotebookCell, type TextView, type V3} from '../../story/model';
-import {AMBER, PART, STEEL, VIOLET, between, broadcast, drawerAt, machineAt, machines, paneAt, slotAt, type ArchiveDrawerView, type ChipView, type PaneLine,
+import {AMBER, PART, STEEL, VIOLET, between, broadcast, machines, paneAt, type ArchiveDrawerView, type ChipView, type PaneLine,
   type PaneNode, type PartLook, type PartView, type PathView, type SheetView, type SparkState, type View} from '../../story/spark/model';
 import {along, arc, task} from '../spark02/stages';
 import {trayEdgePts} from '../spark04/dies';
 import {COST_TINT, NEUTRAL_TINT} from '../spark04/stage';
-import {AQE, BLOCK, BLOCK_H, BOX, CARD_AT, CASE, COLS, COPY, GAUGE, PANE_CARD, castLines, castNode, flash, fileOutline, fileTop, footWord, gaugeH, gaugeLines,
-  outputFiles, planBoxes, RECEIPTS_EDGE, span, sweepAt, topWord, trayMid, type TraySlot} from './parts';
-import {COLLECT_TASK, DIR_BYTES, DIR_REAL, DIR_TASK, READS, READ_TASKS, RECEIPT_BYTES, RECEIPT_TASKS, WAITED} from './run';
-import {COST_VIEW, DB_ESTIMATE, EXEC, L, notebookText, sparkModel, unknownEndCells, unknownEndSpark, unknownEndTexts, viewAt} from './stage';
+import {AQE, BLOCK, BLOCK_H, BOX, CASE_TOP, COLS, COPY, DRAWER_OUT, GAUGE, PANE_CARD, bytesOn, castLines, castNode, flash, fileOutline, fileTop, footWord, gaugeH,
+  gaugeLines, outputFiles, planBoxes, RECEIPTS_EDGE, span, sweepAt, topWord, trayMid} from './parts';
+import {DB_CORE as CORE, DB_OUT as OUT, coreSlot} from './places';
+import {COLLECT_TASK, DIR_BYTES, DIR_REAL, DIR_TASK, READS, RECEIPT_BYTES, RECEIPT_TASKS, WAITED} from './run';
+import {COST_VIEW, DB_ESTIMATE, L, notebookText, sparkModel, unknownEndCells, unknownEndSpark, unknownEndTexts, viewAt} from './stage';
 import type {Spark05Times} from './times';
 
 // Scene 5, Late (the style test): adaptive query execution switches the join, too late for the receipts' shuffle. It starts on
@@ -68,34 +69,9 @@ export function lateCamera(t: number, S: Spark05Times): CamPose {
     v(T.end, COST_VIEW)], t);
 }
 
-// ---- where the run's tasks stood. The run says which executor; which of its two cores is ours to choose (the UI does not say):
-// a task takes the first core of its executor that is free when it starts (a core frees as its task ends).
-type Ev = {id: string; m: number; from: number; to: number};
-const EVENTS: Ev[] = [
-  {id: 'dir', m: DIR_TASK.m, from: DIR_TASK.from, to: DIR_TASK.to},
-  ...RECEIPT_TASKS.map((r, p) => ({id: `r${p}`, m: r.m, from: r.from, to: r.to})),
-  {id: 'collect', m: COLLECT_TASK.m, from: COLLECT_TASK.from, to: COLLECT_TASK.to},
-  ...READ_TASKS.map((r, i) => ({id: `t${i}`, m: r.m, from: r.from, to: r.to})),
-].sort((a, b) => a.from - b.from);
-const CORE: Record<string, number> = (() => {
-  const free = EXEC.map(() => [-1, -1]), out: Record<string, number> = {};
-  for (const e of EVENTS) {
-    const c = free[e.m].findIndex((f) => f <= e.from + 0.005);
-    if (c < 0) throw new Error('Episode 5, Late: a task of the run finds no free core');
-    out[e.id] = c; free[e.m][c] = e.to;
-  }
-  return out;
-})();
-const slotOf = (id: string, m: number): V3 => slotAt(L, m, CORE[id]);
-/** Each map output's place in its executor's tray: the directory's first (it was written first), then the receipts' by partition. */
-const OUT: Record<string, TraySlot> = (() => {
-  const out: Record<string, TraySlot> = {};
-  EXEC.forEach((_, m) => {
-    const ids = [...(DIR_TASK.m === m ? ['dir'] : []), ...RECEIPT_TASKS.map((r, p) => (r.m === m ? `r${p}` : '')).filter(Boolean)];
-    ids.forEach((id, k) => { out[id] = {m, k, n: ids.length}; });
-  });
-  return out;
-})();
+// ---- where the run's tasks stood and where their files lie (places.ts): the run says which executor; a task takes the first
+// core of its executor free when it starts; each executor's tray holds the directory's output first, then the receipts' by partition
+const slotOf = (id: string, m: number): V3 => coreSlot(CORE, id, m);
 /** The share of a pile the directory's task holds: its 2,000 rows against a piece of 2025's (Episodes 3 and 4's piles). */
 const THIN = DIR_TASK.task.shuffleWrite / RECEIPT_TASKS[0].task.records;
 const HOVER = 0.55;
@@ -118,9 +94,6 @@ function beats(T: LateTimes) {
   };
 }
 
-const DRAWER25 = L.drawers - 1;
-const DRAWER_OUT: V3 = [drawerAt(L, DRAWER25)[0], 0.42, drawerAt(L, DRAWER25)[2] + L.drawer.pull * 0.55];
-const CASE_TOP: V3 = [CARD_AT[0], CASE.h + 0.02, CARD_AT[2]];
 const PANE_TINT = VIOLET;
 const MAG = (x: number) => mixHex(PANE_TINT, AQE, x);
 
@@ -339,12 +312,3 @@ export function lateState(t: number, S: Spark05Times): ModelState {
 /** How lit the stacks are on "not as efficient": the receipts written and read back. */
 function stacksLit(t: number, T: LateTimes): number { return 0.9 * flash(t, T.notAs - 0.05, 0.15, 0.8, 0.6); }
 
-/** Bytes moving along an arc: three small amber pieces, each fading in and out at the ends. */
-function bytesOn(chips: ChipView[], key: string, pts: V3[], t: number, from: number, opacity: number, phase: number) {
-  const flow = ease(from, from + 0.3, t) * opacity;
-  if (flow < 0.004) return;
-  for (let n = 0; n < 3; n++) {
-    const u = (((t - from) * 0.55 + n / 3 + phase) % 1 + 1) % 1;
-    chips.push({key: `${key}-${n}`, at: along(pts, u), w: 0.08, d: 0.04, tint: AMBER, show: flow * Math.min(1, u * 8, (1 - u) * 8), lit: 0.6});
-  }
-}

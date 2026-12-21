@@ -53,12 +53,22 @@ export type SparkUiLine = {text: string; mono?: boolean; show?: number; lit?: nu
 export type SparkUiQuery = {
   title: string; show: number;
   head: {label: string; value: string; lit?: number; tint?: string}[];
-  nodes: {name: string; lit?: number; tint?: string; lines?: SparkUiLine[]}[];
+  nodes: SparkUiNode[];
   edges: (string | null)[];         // the label on the edge below each node (none under the last)
   edgeLit?: number[];               // how lit each edge's label is
   card?: {show: number; under: number; lines: SparkUiLine[]};   // node `under`'s details, opened from it over the graph below (as the UI's tooltip does)
   compact?: boolean;                // node names a size smaller (a narrow column: two pages side by side). Left out: the usual size
+  branch?: {at: number; nodes: SparkUiNode[]; edges: (string | null)[]; edgeLit?: number[]};
+                                    // a second input (Episode 5: a join's two sides): the chain's nodes above node `at` stand on the left,
+                                    // the branch's (top to bottom) on the right, and the last of each runs into node `at`, which stands
+                                    // in the middle with the nodes below it. edges: the label under each branch node. Left out: one chain
 };
+/** A node of a query's graph: its name as the UI draws it, and lines of its details shown inside its box. */
+export type SparkUiNode = {name: string; lit?: number; tint?: string; lines?: SparkUiLine[]};
+/** A query's Plan Details (Episode 5), as its page prints them under the graph: the plan's text in monospace, each line exactly as
+ *  printed with its indent. A close-up may leave lines out: a gap (a faint rule, no text) stands where they were. */
+export type SparkUiDetails = {show: number; title: string; head: {label: string; value: string; lit?: number; tint?: string}[]; heading: string;
+  lines: (SparkUiLine | {gap: true; show?: number})[]};
 /** The Spark UI, close up, in the channel's dark: the tab bar, then a list (a table), or queries opened side by side. */
 export type SparkUiView = {
   tabs: string[]; tab: string; tabOn?: number; tabLit?: number;   // tabOn: the open tab is marked (0..1); tabLit: and lit, when talked about
@@ -69,9 +79,11 @@ export type SparkUiView = {
     headLit?: number[];               // each column's heading lit, 0..1 (when its word is talked about)
     wrap?: boolean;                   // cells wrap onto more lines, as the UI wraps a long description, and rows grow to fit. Left out: one line
     rows: {cells: string[]; show?: number; lit?: number; tint?: string; link?: number[];   // link: columns printed as links
-      marks?: {col: number; text: string; tint: string; on: number}[]}[]};   // parts of a cell lit in a colour
+      marks?: {col: number; text: string; tint: string; on: number}[];   // parts of a cell lit in a colour
+      gap?: boolean}[]};                // rows left out above this one (a close-up of a long list): a faint rule stands in for them
   queries?: {show: number; widths: number[]; items: SparkUiQuery[]};
   job?: SparkUiJob;                 // a job's page: its summary and its stages drawn as the UI's DAG visualization draws them
+  details?: SparkUiDetails;         // a query's page, scrolled to its Plan Details (Episode 5)
 };
 /** A job's page (Episode 2): title, summary lines, and the DAG: one box a stage, side by side, each holding the clusters of its
  *  operations (named as the UI names them) with a dot for each RDD; an edge from the last dot of one stage to the first of the

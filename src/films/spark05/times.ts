@@ -1,5 +1,14 @@
 import {cueTime, type Word} from '../../story/kit';
+import {guessesTimes, type GuessesTimes} from './guesses';
+import {hintTimes, type HintTimes} from './hint';
+import {keptTimes, type KeptTimes} from './kept';
+import {proofTimes, type ProofTimes} from './proof';
+import {ruleTimes, type RuleTimes} from './rule';
+import {nextTimes, type NextTimes} from './next';
+import {knownTimes, type KnownTimes} from './known';
 import {lateTimes, type LateTimes} from './late';
+import {twiceTimes, type TwiceTimes} from './twice';
+import {unknownTimes, type UnknownTimes} from './unknown';
 
 // Spark series, Episode 5, "Why is joining a small table to a huge table still slow?": where each scene starts and stops in the
 // narration. Every boundary is the first words of a paragraph of episodes/spark05/script.txt (locked and recorded 19 December
@@ -34,9 +43,21 @@ export function spark05Spans(words: Word[]): Record<SceneKey, Span> {
   return out;
 }
 
-/** The film's table of cue times. Each scene adds its own entry as it is built: Late first (the style test). */
-export type Spark05Times = {spans: Record<SceneKey, Span>; late: LateTimes};
+/** The film's table of cue times. Each scene adds its own entry as it is built: Late first (the style test), then Twice to Unknown, then Hint onwards. */
+export type Spark05Times = {spans: Record<SceneKey, Span>; twice: TwiceTimes; guesses: GuessesTimes; known: KnownTimes; unknown: UnknownTimes; late: LateTimes; hint: HintTimes; kept: KeptTimes; proof: ProofTimes; rule: RuleTimes; next: NextTimes};
 export const spark05Times = (words: Word[], _duration: number): Spark05Times => {
   const spans = spark05Spans(words);
-  return {spans, late: lateTimes(words, spans.late.start, spans.late.end)};
+  return {
+    spans,
+    twice: twiceTimes(words, spans.twice.start, spans.twice.end),
+    guesses: guessesTimes(words, spans.guesses.start, spans.guesses.end),
+    known: knownTimes(words, spans.known.start, spans.known.end),
+    unknown: unknownTimes(words, spans.unknown.start, spans.unknown.end),
+    late: lateTimes(words, spans.late.start, spans.late.end),
+    hint: hintTimes(words, spans.hint.start, spans.hint.end),
+    kept: keptTimes(words, spans.kept.start, spans.kept.end),
+    proof: proofTimes(words, spans.proof.start, spans.proof.end),
+    rule: ruleTimes(words, spans.rule.start, spans.rule.end),
+    next: nextTimes(words, spans.next.start, spans.next.end),
+  };
 };

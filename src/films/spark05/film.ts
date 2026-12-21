@@ -1,5 +1,15 @@
 import type {Film, Scene} from '../../story/film';
+import {guessesCamera, guessesState} from './guesses';
+import {hintCamera, hintState} from './hint';
+import {keptCamera, keptState} from './kept';
+import {proofCamera, proofState} from './proof';
+import {ruleCamera, ruleState} from './rule';
+import {nextCamera, nextState} from './next';
+import {knownCamera, knownState} from './known';
 import {lateCamera, lateState} from './late';
+import {twiceCamera, twiceState} from './twice';
+import {unknownCamera, unknownState} from './unknown';
+import {HEADS, thumbAt} from './thumbs';
 import {spark05Times, type Spark05Times} from './times';
 
 // Spark series, Episode 5: "Why is joining a small table to a huge table still slow?" (a small table Spark can size is copied whole
@@ -17,7 +27,16 @@ import {spark05Times, type Spark05Times} from './times';
 export type {Spark05Times};
 
 export const SCENES: Scene<Spark05Times>[] = [
+  {id: 'Twice', from: (T) => T.spans.twice.start, to: (T) => T.spans.twice.end, at: (t, T) => ({state: twiceState(t, T), pose: twiceCamera(t, T)})},
+  {id: 'Guesses', from: (T) => T.spans.guesses.start, to: (T) => T.spans.guesses.end, at: (t, T) => ({state: guessesState(t, T), pose: guessesCamera(t, T)})},
+  {id: 'Known', from: (T) => T.spans.known.start, to: (T) => T.spans.known.end, at: (t, T) => ({state: knownState(t, T), pose: knownCamera(t, T)})},
+  {id: 'Unknown', from: (T) => T.spans.unknown.start, to: (T) => T.spans.unknown.end, at: (t, T) => ({state: unknownState(t, T), pose: unknownCamera(t, T)})},
   {id: 'Late', from: (T) => T.spans.late.start, to: (T) => T.spans.late.end, at: (t, T) => ({state: lateState(t, T), pose: lateCamera(t, T)})},
+  {id: 'Hint', from: (T) => T.spans.hint.start, to: (T) => T.spans.hint.end, at: (t, T) => ({state: hintState(t, T), pose: hintCamera(t, T)})},
+  {id: 'Kept', from: (T) => T.spans.kept.start, to: (T) => T.spans.kept.end, at: (t, T) => ({state: keptState(t, T), pose: keptCamera(t, T)})},
+  {id: 'Proof', from: (T) => T.spans.proof.start, to: (T) => T.spans.proof.end, at: (t, T) => ({state: proofState(t, T), pose: proofCamera(t, T)})},
+  {id: 'Rule', from: (T) => T.spans.rule.start, to: (T) => T.spans.rule.end, at: (t, T) => ({state: ruleState(t, T), pose: ruleCamera(t, T)})},
+  {id: 'Next', from: (T) => T.spans.next.start, to: (T) => T.spans.next.end, at: (t, T) => ({state: nextState(t, T), pose: nextCamera(t, T)})},
 ];
 
 export const SPARK05: Film<Spark05Times> = {
@@ -27,4 +46,5 @@ export const SPARK05: Film<Spark05Times> = {
   script: 'episodes/spark05/script.txt',
   times: spark05Times,
   scenes: SCENES,
+  thumbs: {at: thumbAt, heads: HEADS},
 };
