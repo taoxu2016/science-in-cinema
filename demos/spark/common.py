@@ -8,7 +8,7 @@ The data is invented (it claims no fact) and goes to out/demo-data/ (not in git)
 A warning learned on the first run: in local mode the Spark UI's input bytes for Parquet are wrong (it reported
 636 KB for a 310 MB table). Use task counts, stage counts, records and plans from here; take byte figures shown in a
 film from a run where they have been checked against the files' real sizes."""
-import json, os, time, urllib.request
+import json, os, shutil, time, urllib.request
 from pyspark.sql import SparkSession, functions as F
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -52,6 +52,37 @@ def receipts(s, rows=4_000_000, first=False):
     if not os.path.exists(csv):
         s.read.parquet(pq).limit(300_000).repartition(4).write.option('header', True).csv(csv)
     return pq, csv
+
+
+HOT_STORE, HOT_EXTRA = 'S-1270', 4_000_000
+
+
+def receipts_skewed(s, pq=None):
+    """Episode 6's archive: receipts_by_year_v2 with one store, S-1270, given far more receipts than all the rest in 2025.
+    Every other year is the v2 archive's own files (hard links, no copy). 2025 is the v2 archive's 400,000 receipts plus
+    4,000,000 more for S-1270 (ids 4,000,000 to 7,999,999, made as the archive makes its rows), mixed through the year's
+    8 files (repartition(8), as the archive was written), so each file holds its share of the store's receipts.
+    S-1270 is the store under Episode 5's last picture's tall bar (bar 1270 of the 2,000). A new folder
+    (receipts_skewed), so no earlier episode's demo can read it by mistake. Made 21 December 2026 (Episode 6)."""
+    pq = pq or receipts(s)[0]
+    out = os.path.join(DATA, 'receipts_skewed')
+    if not os.path.exists(out):
+        tmp = out + '-2025'
+        base = s.read.parquet(pq).filter(F.col('year') == 2025).drop('year')
+        extra = (s.range(4_000_000, 4_000_000 + HOT_EXTRA)
+                 .withColumn('store', F.lit(HOT_STORE))
+                 .withColumn('amount', (F.rand(2) * 100).cast('decimal(8,2)'))
+                 .withColumn('note', F.concat(F.lit('order '), F.col('id').cast('string'), F.lit(' ref:'), F.sha2(F.col('id').cast('string'), 256))))
+        base.unionByName(extra).withColumn('year', F.lit(2025)).repartition(8).write.partitionBy('year').parquet(tmp)
+        os.makedirs(out)
+        for d in sorted(os.listdir(pq)):
+            if not d.startswith('year='): continue
+            src = os.path.join(tmp if d == 'year=2025' else pq, d)
+            os.makedirs(os.path.join(out, d))
+            for f in os.listdir(src):
+                if f.endswith('.parquet'): os.link(os.path.join(src, f), os.path.join(out, d, f))
+        shutil.rmtree(tmp)
+    return out
 
 
 def _get(path=''):
