@@ -40,7 +40,7 @@ Sections:
  5. Last: the directory on the left of a sort-merge join that carries every column. A sort-merge join holds the right
     side's rows for each key while it joins them, here S-1270's four million receipts with their notes, and in the first run
     the executors ran out of memory (exit code 52) until the job was aborted. Recorded for Episode 9, not drawn here.
-It prints what it finds. Checks of the script's figures are added once the script exists."""
+It prints what it finds, then checks each figure and claim the script states (episodes/spark06/script.txt) against the run."""
 import collections, contextlib, glob, html, io, json, os, re, shutil, statistics, subprocess, sys, time, urllib.request, zipfile
 from datetime import datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # works under python3 -I too
@@ -367,6 +367,18 @@ try:
     fig['archive']['storesPerPartition'] = {'min': shares.agg(F.min('count')).collect()[0][0], 'max': shares.agg(F.max('count')).collect()[0][0],
                                             'partitionsWithStores': shares.count()}
     print(f'   {json.dumps(fig["archive"])}')
+    salts = spark.range(8).select(F.expr(f"pmod(hash('{HOT_STORE}', id), {SHUFFLE_PARTITIONS})").alias('p')).collect()
+    fig['archive']['saltedPartitions'] = sorted(r['p'] for r in salts)
+    top = y2025.filter(col('store') == HOT_STORE).agg(F.max('amount').alias('m')).collect()[0]['m']
+    fig['archive']['hotTop'] = {'amount': str(top), 'receipts': y2025.filter((col('store') == HOT_STORE) & (col('amount') == top)).count()}
+    mb = 1024 * 1024; sizes = fig['archive']['y2025FileBytes']                       # Episode 3's rule, as its demo checked it
+    cap = min(128 * mb, max(4 * mb, (sum(sizes) + 4 * mb * len(sizes)) / 4))
+    packed, cur = [], None
+    for z in sorted(sizes, reverse=True):
+        if cur is None or cur + z > cap: packed.append(0); cur = 0
+        packed[-1] += 1; cur += z + 4 * mb
+    fig['archive']['piecesByRule'] = {'maxSplitBytes': cap, 'filesPerPiece': packed}
+    print(f'   salted partitions {fig["archive"]["saltedPartitions"]}; top amount {fig["archive"]["hotTop"]}; pieces by rule {packed}')
 
     print('== Warm-up')
     ns = namespace(spark)
@@ -541,6 +553,115 @@ for k, p in fig['drawn'].items():
              f'spilled {r["spillDisk"]:,} B to disk' if r else 'no shuffle read')
           + f' | {[a["desc"][:30] for a in p["aqeRead"]]}')
 print(f'   medians: {fig["medians"]}')
+
+# ---- Checks: each figure or claim the script (episodes/spark06/script.txt) states, against this run ----
+print('== Checks against the script')
+checks = []
+def check(said, ok, measured):
+    checks.append({'said': said, 'ok': bool(ok), 'measured': measured})
+    print(f'   [{"ok" if ok else "FAIL"}] {said}\n         {measured}')
+D, W, AR = fig['drawn'], fig['where'], fig['archive']
+TOT, FILE, KEPT, FIRSTP, NAMED_P, OFF, RUN_P, PY, SALT = (D[k] for k in (
+    'a. totals by store', 'b. the join from the file', 'd. every store, kept', 'e. every store, added up first',
+    'f. every receipt named, sort-merge', 'g. the same, skew handling off', 'h. a running total for each store',
+    'i. each store\'s biggest receipt, in Python', 'j. every store, kept, salted'))
+def stage_where(p, **want): return [x for x in p['stages'] if x['status'] == 'COMPLETE' and all(x[k] == v for k, v in want.items())]
+def tasks_of(p, x): return p['tasks'][f'{x["id"]}.{x["attempt"]}']
+def mib(text, which):
+    """A size from the UI's "partition data size" line, total (min, med, max): which = 0 total, 1 min, 2 med, 3 max, in MiB."""
+    v = re.findall(r'([\d.]+) (B|KiB|MiB|GiB)', text)
+    v = v[min(which, len(v) - 1)]
+    return float(v[0]) * {'B': 1 / 1024 ** 2, 'KiB': 1 / 1024, 'MiB': 1, 'GiB': 1024}[v[1]]
+def skewed(p): return [a for a in p['aqeRead'] if 'skewed' in a['desc']]
+def recs(p): return p['reads']['records']
+hot, others = AR['hotReceipts'], AR['others']
+check('[Real] every store had two hundred receipts in 2025 (Episode 5\'s archive); one store now has four million and two hundred: ten times as many as all the other stores together',
+      hot == 4_000_200 and others['min'] == others['max'] == 200 and others['stores'] == 1999 and 9.5 <= hot / others['sum'] < 10.5,
+      f'S-1270 {hot:,}; the other {others["stores"]:,} stores {others["min"]} to {others["max"]} each, {others["sum"]:,} together; ratio {hot / others["sum"]:.3f}')
+check('[Real] on the same cluster, at Spark\'s own settings: two executors of two cores, skew settings at their defaults',
+      len([e for e in fig['executorsAtStart'] if e['id'] != 'driver' and e['cores'] == 2]) == 2 and fig['settings']['spark.sql.adaptive.enabled'] == 'true'
+      and fig['settings']['spark.sql.adaptive.skewJoin.enabled'] == 'true' and fig['settings']['spark.sql.adaptive.skewJoin.skewedPartitionFactor'] == '5.0'
+      and fig['settings']['spark.sql.adaptive.skewJoin.skewedPartitionThresholdInBytes'] == '268435456b'
+      and fig['settings']['spark.sql.adaptive.advisoryPartitionSizeInBytes'] == '67108864b',
+      f'executors {[(e["id"], e["cores"]) for e in fig["executorsAtStart"]]}; settings {fig["settings"]}')
+check('[Real] some shared the store\'s receipts among their tasks; others gave them all to one task',
+      max(recs(TOT)) == 8000 and max(recs(FILE)) == 20 and max(recs(KEPT)) > hot,
+      f'totals: busiest task read {max(recs(TOT)):,}; the broadcast join {max(recs(FILE)):,}; the left join {max(recs(KEPT)):,}')
+mp = stage_where(TOT, inputRecords=4_400_000)[0]
+check('[Pieces] twenty twenty-five is read in four pieces by their bytes, as Episode 3 showed; each piece holds about a million of the store\'s receipts',
+      len(AR['pieces']) == 4 == mp['tasks'] == len(AR['piecesByRule']['filesPerPiece']) and all(990_000 <= x['hot'] <= 1_010_000 for x in AR['pieces']),
+      f'pieces {[(x["rows"], x["hot"]) for x in AR["pieces"]]}; the totals\' map stage {mp["tasks"]} tasks; Episode 3\'s rule gives {AR["piecesByRule"]}')
+check('[Pieces] each task adds up its own piece first; each sends on two thousand partial totals; one task adds the eight thousand together',
+      sorted(t['shuffleWrite'] for t in tasks_of(TOT, mp)) == [2000] * 4 and TOT['reads']['tasks'] == 1 and recs(TOT) == [8000]
+      and any('partial_sum' in l for l in TOT['planBefore'].splitlines()),
+      f'map tasks wrote {[t["shuffleWrite"] for t in tasks_of(TOT, mp)]}; the next stage {TOT["reads"]["tasks"]} task reading {recs(TOT)}')
+check('[Pieces] Episode 5\'s broadcast join: each task joins its own piece, and only twenty partial totals cross',
+      join_node(FILE) == 'BroadcastHashJoin' and sum(x['shuffleWriteRecords'] for x in FILE['stages'] if x['status'] == 'COMPLETE') == 20
+      and stage_where(FILE, inputRecords=4_400_000)[0]['tasks'] == 4,
+      f'{join_node(FILE)}; shuffle records written {sum(x["shuffleWriteRecords"] for x in FILE["stages"] if x["status"] == "COMPLETE")}')
+check('[Meet] Episode 5\'s left join is a sort-merge join; every receipt shuffled by store into two hundred partitions',
+      join_node(KEPT) == 'SortMergeJoin' and re.search(r'hashpartitioning\(store#\d+, 200\)', KEPT['planBefore'])
+      and stage_where(KEPT, inputRecords=4_400_000)[0]['shuffleWriteRecords'] == 4_400_000,
+      f'{join_node(KEPT)}; receipts written {stage_where(KEPT, inputRecords=4_400_000)[0]["shuffleWriteRecords"]:,}')
+check('[Meet] this store\'s receipts go to partition one hundred and forty-four, with ten other stores; in each map task\'s file that segment holds about a million receipts',
+      AR['hotPartition'] == 144 and AR['storesInHotPartition'] == 11 and all(990_000 <= x['hot'] <= 1_010_000 for x in AR['pieces']),
+      f'pmod(hash(store), 200) = {AR["hotPartition"]}; stores in it {AR["storesInHotPartition"]}; each map task\'s piece holds {[x["hot"] for x in AR["pieces"]]} of S-1270\'s')
+ks = KEPT['reads']
+check('[Meet] three tasks; the one with partition 144 read just over four million records; the other two under three hundred thousand each',
+      ks['tasks'] == 3 and 4_000_000 < ks['records'][0] < 4_010_000 and all(r < 300_000 for r in ks['records'][1:]) and not skewed(KEPT),
+      f'tasks {ks["tasks"]}, records {ks["records"]}; AQE reads {[a["desc"] for a in KEPT["aqeRead"]]}')
+js = stage_where(KEPT, shuffleReadRecords=sum(ks['records']))[0]; jt = sorted(tasks_of(KEPT, js), key=lambda t: t['end'])
+check('[Meet] they finished, and the third worked on alone; a stage waits for its slowest task',
+      jt[-1]['shuffleRead'] == ks['records'][0] and max(t['start'] for t in jt) < jt[0]['end'] and js['completed'] >= jt[-1]['end'] - 0.001,
+      f'tasks start {[round(t["start"] - js["submitted"], 2) for t in jt]} end {[round(t["end"] - js["submitted"], 2) for t in jt]} s from the stage\'s start; the stage ended {js["completed"] - js["submitted"]:.2f} s')
+check('[Meet] in every trial the busiest task read the same, and ran several times as long as the median',
+      all(t['reads']['records'] == ks['records'] and t['reads']['maxRunMs'] >= 3 * t['reads']['medianRunMs'] for t in fig['trials']['kept']),
+      f'{[(t["reads"]["maxRunMs"], t["reads"]["medianRunMs"]) for t in fig["trials"]["kept"]]}')
+kd = [a for a in KEPT['aqeRead'] if 'partition data size' in a and mib(a['partition data size'], 3) > 10][0]
+check('[Split] split only when it is big: over two hundred and fifty-six megabytes, and over five times the median; this one is twenty-one megabytes, because the join shuffles only the store and the amount',
+      fig['settings']['spark.sql.adaptive.skewJoin.skewedPartitionThresholdInBytes'] == '268435456b' and fig['settings']['spark.sql.adaptive.skewJoin.skewedPartitionFactor'] == '5.0'
+      and 20.5 <= mib(kd['partition data size'], 3) < 21.5 and re.search(r'ReadSchema: struct<store:string,amount:decimal\(8,2\)>', KEPT['planBefore']),
+      f'its partition {mib(kd["partition data size"], 3):.1f} MiB (UI: {kd["partition data size"]!r}); receipts read {re.findall(r"ReadSchema: struct<[^>]*>", KEPT["planBefore"])}')
+lk, lr = W['small: left outer, directory kept (d)'], W['small: left outer, receipts kept']
+check('[Split] a left join can split only the side it keeps: here, the directory (sizes lowered to 1 MB, not drawn)',
+      not any('skewed' in a['desc'] for a in lk['aqeRead']) and any('skewed' in a['desc'] for a in lr['aqeRead']) and lk['reads']['maxRecords'] > hot,
+      f'directory kept: {[a["desc"] for a in lk["aqeRead"]]}, busiest {lk["reads"]["maxRecords"]:,}; receipts kept: {[a["desc"] for a in lr["aqeRead"]]}, busiest {lr["reads"]["maxRecords"]:,}')
+od = [a for a in OFF['aqeRead'] if 'partition data size' in a and mib(a['partition data size'], 3) > 100][0]
+sk = skewed(NAMED_P)[0]; nm = stage_where(NAMED_P, inputRecords=4_400_000)[0]
+check('[Split] every receipt with its region and all its columns, a sort-merge join asked for with a hint: partition 144 is three hundred and thirty-eight megabytes',
+      'SortMergeJoin' in (join_node(NAMED_P) or '') and 'hint' in NAMED and 337.5 <= mib(od['partition data size'], 3) < 338.5,
+      f'{join_node(NAMED_P)}; the partition with skew handling off: {mib(od["partition data size"], 3):.1f} MiB ({od["partition data size"]!r})')
+dirx = [n for n in NAMED_P['sql'][-1]['nodes'] if n['name'] == 'Exchange' and n['metrics'].get('shuffle records written') == '2,000']
+check('[Split] split into four, one piece for each map task\'s segment, each read by its own task; the directory\'s rows for that partition copied to all four',
+      sk.get('number of skewed partitions') == '1' and sk.get('number of skewed partition splits') == '4' == str(nm['tasks'])
+      and recs(NAMED_P)[:4] == sorted(recs(NAMED_P)[:4], reverse=True) and all(1_000_000 < r < 1_001_000 for r in recs(NAMED_P)[:4])
+      and dirx and dirx[0]['metrics'].get('records read') == f'{2000 + 3 * AR["storesInHotPartition"]:,}',
+      f'{sk}; map tasks {nm["tasks"]}; pieces read {recs(NAMED_P)[:4]}; the directory\'s exchange read {dirx[0]["metrics"].get("records read") if dirx else None}')
+check('[Split] turn the split off, and one task reads all four million receipts again',
+      join_node(OFF) == 'SortMergeJoin' and recs(OFF)[0] == ks['records'][0] and not skewed(OFF) and OFF['conf'] == {'spark.sql.adaptive.skewJoin.enabled': 'false'},
+      f'{join_node(OFF)}; records {recs(OFF)}; {OFF["conf"]}')
+check('[Whole] a running total for each store, and a Python function given each store\'s receipts: one task gets all four million, and adaptive query execution leaves them whole',
+      recs(RUN_P)[0] == recs(PY)[0] == hot + 2000 and not skewed(RUN_P) and not skewed(PY)
+      and any('Window' in n['name'] for n in RUN_P['sql'][-1]['nodes']) and any('FlatMapGroupsInPandas' in n['name'] for n in PY['sql'][-1]['nodes']),
+      f'running total {recs(RUN_P)}; Python {recs(PY)} (S-1270\'s {hot:,} and ten other stores\' 2,000)')
+check('[Fix] add up the receipts by store, then join the directory to those two thousand totals: one task reads eight thousand partial totals',
+      recs(FIRSTP) == [8000] and FIRSTP['rowCount'] == 2000, f'{recs(FIRSTP)}; rows {FIRSTP.get("rowCount")}')
+check('[Fix] a salt from its id, zero to seven; each store\'s row copied once for each salt; the busy store\'s receipts go to eight partitions; the busiest task about a million; the same totals, row for row',
+      len(set(AR['saltedPartitions'])) == 8 and 900_000 <= recs(SALT)[0] <= 1_200_000 and fig['answers']['saltedSameAsKept']
+      and any(x['shuffleWriteRecords'] == 16_000 for x in SALT['stages'] if x['status'] == 'COMPLETE'),
+      f'S-1270 with salts 0 to 7 goes to partitions {AR["saltedPartitions"]}; busiest {recs(SALT)[0]:,}; same as the left join: {fig["answers"]["saltedSameAsKept"]}')
+summ = KEPT['summaries'][f'{js["id"]}.{js["attempt"]}']
+check('[Proof] the left join\'s stage page: three tasks; the slowest read over four million records, and ran for most of the stage',
+      js['tasks'] == 3 and summ['shuffleReadMetrics']['readRecords'][-1] > 4_000_000 and jt[-1]['ms'] >= 0.75 * js['durationMs'],
+      f'tasks {js["tasks"]}; summary read records {summ["shuffleReadMetrics"]["readRecords"]}; durations {summ["duration"]}; the slowest {jt[-1]["ms"]} ms of a {js["durationMs"]} ms stage')
+check('[Proof] in the SQL tab: the sort-merge join marked skew equals true; its shuffle read: one skewed partition, split into four',
+      'SortMergeJoin(skew=true)' in fig['uiText']['f. every receipt named, sort-merge']['graphLabels']
+      and sk.get('number of skewed partitions') == '1' and sk.get('number of skewed partition splits') == '4',
+      f'graph labels {[l for l in fig["uiText"]["f. every receipt named, sort-merge"]["graphLabels"] if "Join" in l]}; {sk}')
+check('[Next] for the busy store, two hundred and twenty-one receipts share the top amount',
+      AR['hotTop']['receipts'] == 221, f'{AR["hotTop"]}')
+fig['checks'] = checks
+print(f'   {sum(c["ok"] for c in checks)} of {len(checks)} as the script says')
 
 out = os.path.join(ROOT, 'public', 'spark06'); os.makedirs(out, exist_ok=True)
 with open(os.path.join(out, 'ui.json'), 'w') as f: json.dump(fig, f, indent=1, default=str)

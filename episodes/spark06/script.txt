@@ -1,0 +1,141 @@
+Episode 5 ended on this question. Every store had two hundred receipts in twenty twenty-five, so no store outweighed the rest.
+
+<break time="0.8s" />
+
+So we gave one store far more. It now has four million and two hundred receipts in twenty twenty-five: ten times as many as all the other stores together.
+
+<break time="1.0s" />
+
+Then we ran Episode 4 and Episode 5's queries again, on the same cluster, at Spark's own settings.
+
+<break time="0.8s" />
+
+Some of them shared the store's receipts among their tasks. Others gave them all to one task, and waited for it.
+
+<break time="1.6s" />
+
+It is natural to think that a store's receipts always end up in one task.
+
+<break time="0.7s" />
+
+Not when Spark reads them. Spark reads twenty twenty-five in four pieces by their bytes, as Episode 3 showed, and the store's receipts are spread through the year's files. So each piece holds about a million of them.
+
+<break time="1.0s" />
+
+Add up the receipts by store, as Episode 4 did, and each task adds up its own piece first, as Episode 0's small numbers did. Each sends on two thousand partial totals, one for each store, and one task adds the eight thousand together.
+
+<break time="0.8s" />
+
+Episode 5's broadcast join is the same. Each task joins its own piece, and only twenty partial totals cross. No task gets all of the store's receipts.
+
+<break time="1.6s" />
+
+One task gets them all when every receipt of a store must meet in one place, with nothing added up first.
+
+<break time="0.6s" />
+
+Episode 5's left join is one: every store's total, even for a store that sold nothing. It is a sort-merge join, so every receipt is shuffled by store into two hundred partitions.
+
+<break time="0.8s" />
+
+A store's rows go to the partition its hash picks. This store's go to partition one hundred and forty-four, with ten other stores. In each map task's file, that segment holds about a million receipts.
+
+<break time="1.0s" />
+
+Adaptive query execution combined the two hundred partitions into three tasks. The task with partition one hundred and forty-four read just over four million records. The other two read under three hundred thousand each.
+
+<break time="1.0s" />
+
+Those two finished, and the third worked on alone. A stage waits for its slowest task.
+
+<break time="1.6s" />
+
+Adaptive query execution can split a partition like this one in a join, but only when it is big: over two hundred and fifty-six megabytes, and over five times the median.
+
+<break time="0.8s" />
+
+This one is twenty-one megabytes, because the join shuffles only the store and the amount. So adaptive query execution leaves it whole.
+
+<break time="0.8s" />
+
+And a left join can split only the side it keeps: here, the directory. Split the receipts, and each piece would need the directory's rows, so a store missing from one piece would come out of that piece as a store that sold nothing.
+
+<break time="1.0s" />
+
+Now join every receipt to its region, and write it out with all its columns. Our directory is small enough to copy, so we ask for a sort-merge join with a hint, as a join of two big tables would get.
+
+<break time="0.8s" />
+
+Partition one hundred and forty-four is now three hundred and thirty-eight megabytes. Adaptive query execution splits it into four, one piece for each map task's segment, each read by its own task. The directory's rows for that partition are copied to all four.
+
+<break time="1.0s" />
+
+It can't cut finer than one map task's segment. Turn the split off, and one task reads all four million receipts again.
+
+<break time="1.6s" />
+
+Adaptive query execution doesn't split everything. A running total for each store adds each receipt to the ones before it, in order. A Python function given each store's receipts gets them as one group. Both need all of a store's receipts in one place.
+
+<break time="0.8s" />
+
+So one task gets all four million of them, whole.
+
+<break time="1.6s" />
+
+So give each task something to add up first. Episode 5's own fix works here too: add up the receipts by store, then join the directory to those two thousand totals. One task reads eight thousand partial totals.
+
+<break time="1.0s" />
+
+Where nothing can be added up first, salt the key. Give each receipt a salt from its id, a number from zero to seven, and copy each store's row in the directory once for each salt.
+
+<break time="0.8s" />
+
+Join on the store and the salt. Each salt's receipts meet their own copy of the store's row, so the busy store's receipts go to eight partitions instead of one. The busiest task reads about a million records, and the totals are the same, row for row.
+
+<break time="1.6s" />
+
+You can see all of this in the Spark UI.
+
+<break time="0.8s" />
+
+On the left join's stage page, the summary metrics show its three tasks. The slowest read over four million records, and ran for most of the stage.
+
+<break time="1.0s" />
+
+In the SQL tab, the join with every column shows its sort-merge join marked skew equals true, and its shuffle read: one skewed partition, split into four.
+
+<break time="1.6s" />
+
+So why is one Spark task taking forever?
+
+<break time="1.0s" />
+
+Because a shuffle sends every row with the same key to the same task.
+
+<break time="0.7s" />
+
+Where each task can add up its own piece first, or a small table is copied, a store with far more is shared out.
+
+<break time="0.8s" />
+
+Where every row of a key must meet in one place, one task gets them all, and the stage waits for it.
+
+<break time="0.8s" />
+
+Adaptive query execution splits such a partition in a join, past a size, along the map tasks' files. Otherwise, add up first, or salt the key.
+
+<break time="1.6s" />
+
+For the busy store, two hundred and twenty-one receipts share the top amount.
+
+<break time="0.7s" />
+
+Ask Spark for one of them. Which one comes back?
+
+<break time="0.8s" />
+
+Why does the same Spark code sometimes produce different results?
+
+<break time="0.9s" />
+
+That is the next episode.
